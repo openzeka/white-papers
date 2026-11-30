@@ -1,7 +1,7 @@
 ---
 title: "System One in productie: besliskwaliteit, betrouwbaarheid en prestaties op DGX Spark met vLLM en SGLang"
 parent: White Papers
-nav_order: 15
+nav_order: 16
 lang: nl
 page_id: system-one-production-readiness
 date: 2026-11-04

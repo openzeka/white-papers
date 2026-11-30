@@ -17,6 +17,14 @@
 
 - date: 2026-11-30
   type: paper
+  page: dgx-spark-switchless-ring-tensor-parallel
+  text:
+    en: "How to move a working four-Spark TP4 recipe from a 200G switch to a direct ring, with NCCL settings and measured first-token latency and decode speed for vLLM and SGLang."
+    tr: "Dört Spark üzerinde çalışan bir TP4 kurulumunu 200G switch’ten doğrudan halka bağlantıya taşımanın adımları, NCCL ayarları ve vLLM ile SGLang için ölçülen ilk token süresi ve cevap üretim hızı."
+    nl: "Hoe u een werkende TP4-configuratie op vier Sparks van een 200G-switch naar een directe ring overzet, met NCCL-instellingen en metingen van de tijd tot het eerste token en de generatiesnelheid voor vLLM en SGLang."
+
+- date: 2026-11-30
+  type: paper
   page: llm-supply-chain-security
   text:
     en: "Supply chain attacks on open-weight models, inference engines, chat templates, adapters, agents and MCP servers: real incidents, a control matrix, an acceptance procedure and a hardening checklist for local and API-based LLM deployments."
