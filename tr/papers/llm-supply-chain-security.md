@@ -768,7 +768,7 @@ Aşama 2 ve 3 birbirinden bağımsız değildir. Model paketini temiz bulmak, mo
 
 ---
 
-## 13. İlk saatler ve ilk hafta
+## 13. Eylem planı
 
 API hizmeti alıyorsanız kendi tarafınızda kalan işler arayüz, ajan ve veri akışıdır; motor ve port maddeleri tedarikçinin sorumluluğundadır.
 

@@ -768,7 +768,7 @@ Stappen 2 en 3 zijn niet onafhankelijk van elkaar. Het modelpakket schoon vinden
 
 ---
 
-## 13. De eerste uren en de eerste week
+## 13. Actieplan
 
 Als u een API-service koopt, is het werk dat aan uw kant overblijft de interface, de agent en de dataflow; de engine- en poortitems zijn de verantwoordelijkheid van de provider.
 

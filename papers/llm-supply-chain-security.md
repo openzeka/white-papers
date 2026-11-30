@@ -768,7 +768,7 @@ Stages 2 and 3 are not independent of each other. Finding the model package clea
 
 ---
 
-## 13. The first hours and the first week
+## 13. Action plan
 
 If you buy an API service, the work remaining on your side is the interface, agent and data flow; the engine and port items are the provider's responsibility.
 
