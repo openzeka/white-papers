@@ -2,7 +2,7 @@
   "id": "deepseek-v4-flash_8spark_nvfp4_sglang_c1",
   "model": "DeepSeek V4 Flash 0731",
   "params": "304B",
-  "intelligence_index": 48.2,
+  "intelligence_index": 48.1,
   "device": "8× DGX Spark",
   "quantization": "NVFP4",
   "engine": "SGLang",

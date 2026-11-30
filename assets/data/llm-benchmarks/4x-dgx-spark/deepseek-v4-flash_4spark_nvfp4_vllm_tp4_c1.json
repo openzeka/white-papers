@@ -2,7 +2,7 @@
   "id": "deepseek-v4-flash_4spark_nvfp4_vllm_tp4_c1",
   "model": "DeepSeek V4 Flash 0731",
   "params": "304B",
-  "intelligence_index": 48.2,
+  "intelligence_index": 48.1,
   "device": "4× DGX Spark",
   "quantization": "NVFP4",
   "engine": "vLLM",

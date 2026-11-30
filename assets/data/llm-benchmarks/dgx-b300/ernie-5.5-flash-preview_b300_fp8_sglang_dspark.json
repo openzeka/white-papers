@@ -2,7 +2,7 @@
   "id": "ernie-5.5-flash-preview_b300_fp8_sglang_dspark",
   "model": "ERNIE-5.5-Flash-Preview",
   "params": "300B",
-  "intelligence_index": 62.2,
+  "intelligence_index": 64.6,
   "device": "DGX B300",
   "quantization": "FP8",
   "engine": "SGLang",
