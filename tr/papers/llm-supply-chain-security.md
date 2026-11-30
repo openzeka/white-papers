@@ -21,7 +21,7 @@ toc: true
 > **Kapsam:** Açık ağırlıklı modellerin kişisel bilgisayarlarda veya şirket içi sunucularda çalıştırılması ve API üzerinden kullanılması
 > **Tarih:** 30 Kasım 2026
 > **Amaç:** Tedarik zinciri saldırılarının bu alanda da var olduğunu göstermek, saldırı yüzeylerini gerçek olaylarla görünür kılmak ve uygulanabilir savunma önlemleri sunmak
-> **Sınırlama:** Bu belge savunma amaçlıdır. Saldırı adımı, istismar paketi veya çalışan zararlı kod içermez.
+> **Sınır:** Bu belge savunma amaçlıdır. Saldırı adımı, istismar paketi veya çalışan zararlı kod içermez.
 
 ---
 
@@ -160,7 +160,7 @@ Asıl savunma, taramaya güvenmek yerine yükleme biçimini değiştirmektir: m�
 
 Tarama araçları (ör. picklescan) faydalıdır ama garanti değildir: dosyayı kendi ayrıştırıcılarıyla okuyup bilinen tehlikeli opcode’ları ararlar; bu nedenle tarayıcının gördüğü içerik ile yükleyicinin gerçekte çalıştırdığı içerik farklı olabilir. Nitekim CVE-2025-1945, picklescan’in özel hazırlanmış ZIP tabanlı pickle paketlerini gözden kaçırabildiğini gösterdi. Bu yüzden tarama, safetensors ve izole yükleme gibi savunmaların yerine değil yanına konur.
 
-### 4.2 GGUF ve üçüncü taraf nicemli paketler
+### 4.2 GGUF ve üçüncü taraf kuantize edilmiş paketler
 
 GGUF, llama.cpp ekosisteminin model biçimidir. Çıkarım yapan birçok yazılım kuantize edilmiş GGUF dosyalarını üçüncü taraf paketlerden alır. Bu, ağırlıkların yeniden yazılması demektir; dönüşümü yapan kişi de tedarik zincirine eklenir.
 
@@ -485,7 +485,7 @@ Kuantizasyonun kendisi bir arka kapı taşıyıcısı da olabilir. Davranışın
 
 Güvenli yaklaşım:
 
-- Kuantizasyonyi, indirdiğiniz tam hassasiyetli paketten kendiniz üretin.
+- Kuantizasyonu, indirdiğiniz tam hassasiyetli paketten kendiniz üretin.
 - Başkasının GGUF paketini kullanacaksanız üreticiyi, kuantizasyon aracını ve sürüm bilgisini kaydedin.
 - Aynı sabit soru setinde tam hassasiyetli ve kuantize edilmiş sürümü karşılaştırın.
 - Beklenen kalite kaybını, beklenmeyen yeni davranıştan ayrı tutun.
@@ -748,7 +748,7 @@ Aşama 2 ve 3 birbirinden bağımsız değildir. Model paketini temiz bulmak, mo
 - [ ] Temel, türev, adapter’lı ve kuantize edilmiş modeller aynı koşullarda karşılaştırılıyor.
 - [ ] Her adapter, ayrı bir paket gibi kaynak, lisans ve davranış açısından inceleniyor.
 - [ ] Ağırlıklar beyan edilen temel modelle karşılaştırılmış; fark varsa kaynağı ve gerekçesi kayıtlı.
-- [ ] Nicemlenmiş sürüm mümkün olduğunca kendi tam hassasiyetli paketinizden üretiliyor.
+- [ ] Kuantize edilmiş sürüm mümkün olduğunca kendi tam hassasiyetli paketinizden üretiliyor.
 - [ ] Abliterated veya kaynağı bilinmeyen steering türevleri ajan üretim ortamında kullanılmıyor.
 - [ ] Alana özgü reddetme testleri yapılıyor.
 - [ ] Model kartları ve depo bağlantıları talimat değil, doğrulanacak veri olarak ele alınıyor.
