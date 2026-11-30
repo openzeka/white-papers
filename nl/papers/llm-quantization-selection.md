@@ -1,7 +1,7 @@
 ---
 title: Keuzegids voor LLM-kwantisatie
 parent: White Papers
-nav_order: 2
+nav_order: 3
 lang: nl
 page_id: llm-quantization-selection
 date: 2026-10-12

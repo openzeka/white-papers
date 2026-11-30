@@ -15,6 +15,7 @@ Aşağıdaki teknik white paper'lar {% include company/block.html name="legal_na
 | Başlık | Konu | Platform |
 | --- | --- | --- |
 | [Yerel LLM Kullanım Rehberi](local-llm-guide) | Donanım → model → yazılım karar rehberi | Jetson, RTX PRO, DGX Spark, DGX/HGX |
+| [LLM Çalıştırma Alanında Tedarik Zinciri Saldırıları](llm-supply-chain-security) | Açık ağırlıklı modeller, çıkarım motorları, sohbet şablonları, adapter'lar, ajanlar ve MCP sunucuları: gerçek olaylar, kontrol matrisi, model kabul prosedürü ve güçlendirme kontrol listesi | Yerel ve API tabanlı LLM kurulumları (vLLM, SGLang, llama.cpp, Ollama) |
 | [LLM Quantization Seçim Rehberi](llm-quantization-selection) | Quantization seçimi: iş yükü × format × GPU mimarisi × checkpoint güvenilirliği; seçim akışı ve vaka örnekleriyle | NVIDIA Ampere → Blackwell (Jetson, RTX, DGX) |
 | [LLM Çıkarımında Engram Offloading](conditional-memory-offloading) | Token başına birkaç satırı okunan büyük embedding tabloları: sistem RAM'ine veya NVMe'ye taşınmaları ve ölçülen sonuçlar | DGX Spark, RTX PRO 6000; DGX B300 bellek mimarisi |
 | [NVIDIA DGX B300 ve GB300 NVL72 Cluster Mimarisi Karşılaştırması](b300-gb300-cluster-architecture) | İki Blackwell Ultra mimarisinin teknik karşılaştırması, iş yükü bazlı platform seçim rehberi | NVIDIA DGX B300, GB300 NVL72 (Blackwell Ultra) |

@@ -16,6 +16,14 @@
 # Check with: python3 _tools/check_changelog.py
 
 - date: 2026-11-30
+  type: paper
+  page: llm-supply-chain-security
+  text:
+    en: "Supply chain attacks on open-weight models, inference engines, chat templates, adapters, agents and MCP servers: real incidents, a control matrix, an acceptance procedure and a hardening checklist for local and API-based LLM deployments."
+    tr: "Açık ağırlıklı modeller, çıkarım motorları, sohbet şablonları, adapter'lar, ajanlar ve MCP sunucuları üzerinden gelen tedarik zinciri saldırıları: gerçek olaylar, kontrol matrisi, model kabul prosedürü ve yerel/API tabanlı kurulumlar için güçlendirme kontrol listesi."
+    nl: "Supplychainaanvallen op open-weight modellen, inferentie-engines, chatsjablonen, adapters, agents en MCP-servers: echte incidenten, een controlmatrix, een acceptatieprocedure en een hardening-checklist voor lokale en API-gebaseerde LLM-deployments."
+
+- date: 2026-11-30
   type: benchmarks
   run: qwen3.8-27b_thor_bf16_vllm
   text:

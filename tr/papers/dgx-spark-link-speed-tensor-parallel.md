@@ -1,7 +1,7 @@
 ---
 title: DGX Spark'lar Üzerinde Tensör Paralel Çıkarım İçin Ağ Bağlantı Hızı (200G ve 100G)
 parent: White Papers
-nav_order: 12
+nav_order: 13
 lang: tr
 page_id: dgx-spark-link-speed-tensor-parallel
 date: 2026-10-15

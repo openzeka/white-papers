@@ -1,7 +1,7 @@
 ---
 title: LMCache ile LLM Çıkarımında KV Cache Taşıma
 parent: White Papers
-nav_order: 11
+nav_order: 12
 lang: tr
 page_id: kv-cache-offloading-lmcache
 date: 2026-10-21

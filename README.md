@@ -18,6 +18,7 @@ Benchmarks, deployment guides, and architecture studies based on real AI infrast
 | Title | Topic | Platform |
 |---|---|---|
 | [Local LLM Usage Guide](https://whitepapers.openzeka.com/papers/local-llm-guide/) | Hardware → model → software decision guide | Jetson, RTX PRO, DGX Spark, DGX/HGX |
+| [Supply Chain Attacks in LLM Runtime Environments](https://whitepapers.openzeka.com/papers/llm-supply-chain-security/) | Supply chain attacks on open-weight models, inference engines, chat templates, adapters, agents and MCP servers: real incidents, a control matrix, an acceptance procedure and a hardening checklist | Local and API-based LLM deployments (vLLM, SGLang, llama.cpp, Ollama) |
 | [LLM Quantization Selection Guide](https://whitepapers.openzeka.com/papers/llm-quantization-selection/) | Quantization selection: workload × format × GPU architecture × checkpoint reliability, with the selection flow and case examples | NVIDIA Ampere → Blackwell (Jetson, RTX, DGX) |
 | [Engram Offloading in LLM Inference](https://whitepapers.openzeka.com/papers/conditional-memory-offloading/) | Large embedding tables read a few rows per token: offloading them to host RAM or NVMe, with measured results | DGX Spark, RTX PRO 6000; DGX B300 memory architecture |
 | [NVIDIA DGX B300 vs GB300 NVL72 Cluster Architecture Comparison](https://whitepapers.openzeka.com/papers/b300-gb300-cluster-architecture/) | Blackwell Ultra architecture comparison and workload-based platform selection | NVIDIA DGX B300 and GB300 NVL72 |

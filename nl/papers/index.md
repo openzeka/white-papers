@@ -15,6 +15,7 @@ De volgende technische whitepapers worden gepubliceerd door {% include company/b
 | Titel | Onderwerp | Platform |
 | --- | --- | --- |
 | [Handleiding voor lokaal LLM-gebruik](local-llm-guide) | Beslisgids hardware → model → software | Jetson, RTX PRO, DGX Spark, DGX/HGX |
+| [Supplychainaanvallen in LLM-uitvoeringsomgevingen](llm-supply-chain-security) | Open-weight modellen, inferentie-engines, chatsjablonen, adapters, agents en MCP-servers: echte incidenten, een controlmatrix, een acceptatieprocedure en een hardening-checklist | Lokale en API-gebaseerde LLM-deployments (vLLM, SGLang, llama.cpp, Ollama) |
 | [Keuzegids voor LLM-kwantisatie](llm-quantization-selection) | Kwantisatiekeuze: workload × formaat × GPU-architectuur × betrouwbaarheid van checkpoints, met de keuzestroom en voorbeelden | NVIDIA Ampere → Blackwell (Jetson, RTX, DGX) |
 | [Engram-offloading bij LLM-inferentie](conditional-memory-offloading) | Grote embeddingtabellen waaruit per token een paar rijen worden gelezen: offloading naar systeem-RAM of NVMe, met meetresultaten | DGX Spark, RTX PRO 6000; geheugenarchitectuur van DGX B300 |
 | [NVIDIA DGX B300 vs GB300 NVL72: vergelijking van clusterarchitecturen](b300-gb300-cluster-architecture) | Technische vergelijking van twee Blackwell Ultra-architecturen, gids voor platformkeuze op basis van de workload | NVIDIA DGX B300, GB300 NVL72 (Blackwell Ultra) |

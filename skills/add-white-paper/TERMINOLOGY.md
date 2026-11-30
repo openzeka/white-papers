@@ -127,6 +127,9 @@ that language's technical writing keeps the English word; write it as shown
 | graphics card | ekran kartı | grafische kaart |
 | fine-tuning | fine-tuning | fine-tuning |
 | open-weight model | açık ağırlıklı model | open-weight model |
+| supply chain; supply chain attack | tedarik zinciri; tedarik zinciri saldırısı | toeleveringsketen; supplychainaanval |
+| runtime environment | çalıştırma ortamı | runtimeomgeving |
+| chat template | sohbet şablonu | chatsjabloon |
 | white paper | white paper | whitepaper |
 | typed decision | typed decision | typed decision |
 | calibration, calibrated | kalibrasyon, kalibre | kalibratie, gekalibreerd |
