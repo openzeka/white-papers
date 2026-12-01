@@ -12,7 +12,7 @@ description: >-
   keep it on the ring with no rebuilt image, and measurements against a 200G switch on
   identically configured Sparks with vLLM and SGLang.
 permalink: /papers/dgx-spark-switchless-ring-tensor-parallel/
-last_modified_date: 2026-11-30
+last_modified_date: 2026-12-01
 toc: true
 ---
 
@@ -44,6 +44,7 @@ toc: true
   - **GLM-5.3-Flash on SGLang:** TTFT 0.69 / 3.04 / 29.71 s on the ring and 0.68 / 2.99 / 28.51 s through the switch. Decode speed differed by 6% or less.
   - **Equivalent link time for a 32K prompt:** the head Spark’s prefill traffic accounted for 1.74 s on the ring and 1.73 s through the switch for DeepSeek, and 1.53 s on both topologies for GLM.
 - **Engine independence.** The change is NCCL settings and host networking only, so it applies to engines that send their cross-node traffic through NCCL and meet the conditions of Section 8.6. Both vLLM and SGLang ran with the same change.
+- **When a switch is still needed.** 200 Gb/s links to storage and other systems, expert parallelism across Sparks, or regrouping Sparks between jobs (Section 10).
 - **Verdict.** Four DGX Sparks run tensor-parallel inference on a ring of direct cables at speeds comparable to those measured through a 200 Gb/s switch. For TP4 on four Sparks, the switch is not needed.
 
 ---
@@ -569,7 +570,7 @@ The ring changes the host network and NCCL's environment, not the engine, so it 
 3. the launcher lets the recipe set NCCL's environment;
 4. only all-reduce, all-gather and reduce-scatter cross the Sparks; serve Mixture-of-Experts models with plain tensor parallelism, as both tested models were.
 
-We tested two engines on purpose, vLLM for DeepSeek-V4.1-Flash and SGLang for GLM-5.3-Flash, each in its own unchanged image, with only the NCCL block changed.
+We tested two engines on purpose, vLLM for DeepSeek-V4.1-Flash and SGLang for GLM-5.3-Flash, each in its own unchanged image, with only the NCCL block changed. Nothing in these conditions is specific to an engine or a launcher. An engine started with MPI, such as TensorRT-LLM, also runs MPI's own handshake, which has to use the management LAN as well (`OMPI_MCA_btl_tcp_if_include=enP7s7` and `UCX_NET_DEVICES=enP7s7`, as in NVIDIA's NCCL playbook).
 
 ## 9. Returning to a Switch
 
@@ -591,12 +592,22 @@ Then recable port 1 of every Spark to its switch port, reboot all four with the 
 
 ---
 
-## 10. What This Means for DGX Spark Clusters
+## 10. Do You Still Need a Switch?
 
-- **Four Sparks need no switch for TP4.** A ring of four direct cables gives tensor-parallel inference prefill and decode performance comparable to a 200 Gb/s switch. This saves the switch and its configuration.
-- **The deployment does not change.** The images, model files and engine settings of a switched deployment run on the ring as they are. Only the host addressing and the NCCL block of the recipe change, and the change can be reversed.
-- **The four-Spark ring has no free port.** Both ports of each Spark are in use, so adding a fifth Spark would require changing the cabling.
-- **A switch is still the right choice** for more than four Sparks in one model instance, for expert parallelism or any other traffic between opposite Sparks, and for clusters that run several different workloads between changing groups of Sparks.
+For the most common use of a four-Spark cluster, **one model served with tensor parallelism across all four Sparks, the ring is enough**. It runs TP4 at the speed of a 200 Gb/s switch (Section 5), and a switched deployment moves over with its images, model files and engine settings unchanged (Section 8).
+
+The ring connects each Spark to its two neighbours only, and it uses both ports of every Spark. Workloads that need more than that still need a switch. In order of how often they matter:
+
+| Workload | Ring | Switch | Why |
+|---|---|---|---|
+| One model, TP4 across all four Sparks (vLLM, SGLang) | ✓ | ✓ | Tensor parallelism sends every transfer to a neighbouring Spark, which the ring connects directly (Section 3.3). |
+| 200 Gb/s access to storage or other systems from the Sparks | ✗ | ✓ | Both ConnectX-7 ports of every Spark are taken by the ring, so network storage, another cluster or any other system is reachable only through the 10 Gb/s management port. Loading or copying model weights from network storage is then limited to about a twentieth of what a 200 Gb/s link allows. Through a switch, the same port that serves inference also reaches the storage. |
+| Expert parallelism across Sparks | ✗ | ✓ | Expert parallelism places different experts of a Mixture-of-Experts model on different Sparks and sends tokens between every pair of Sparks (all-to-all). Spark 1 and Spark 3, and Spark 2 and Spark 4, have no link on the ring, and the middle Spark does not forward RDMA traffic (Section 2.3). Serve such models with plain tensor parallelism on the ring, as both tested models were. |
+| Regrouping Sparks between jobs, or several models on changing groups of Sparks | ✗ | ✓ | On the ring, the cabling fixes which Sparks can work together: two-Spark groups can only be neighbours (Sparks 1 and 2, or 3 and 4, but never 1 and 3), and any other grouping means recabling and new addresses. Through a switch, any group is a software setting. |
+| Disaggregated prefill and decode | ✗ | ✓ | Disaggregated serving processes prompts on some Sparks and generates answers on others, and moves each request's KV cache between them. On the ring that transfer works only between neighbours; through a switch it works between any two Sparks. |
+| Images whose NCCL lacks subnet-aware routing | after an NCCL update | ✓ | Without subnet-aware routing, NCCL cannot pick the cable that leads to each peer (Section 6). The image's NCCL has to be updated before it runs on the ring; through a switch it runs as it is. |
+
+In short: if the cluster will serve one model at a time with tensor parallelism across its four Sparks, as most four-Spark deployments do, the switch can be left out. If it will move data to storage or other systems at full speed, run expert-parallel or disaggregated serving, or share its Sparks between changing workloads, plan for a switch.
 
 ---
 
@@ -604,7 +615,7 @@ Then recable port 1 of every Spark to its switch port, reboot all four with the 
 
 The measurements cover two models with two inference engines, each at TP4 on four Sparks with MTU 9000. Each P1–P4 test used three measured rounds. Section 5 reports the observed performance differences. This comparison is not a statistical test of equivalence. We did not test:
 
-- TensorRT-LLM, launches through Ray, pipeline parallelism, or expert parallelism;
+- pipeline parallelism;
 - rings of more than four Sparks;
 - the tree all-reduce on the switch against the forced ring in isolation; the decode results of Section 5.2 show the combined effect.
 

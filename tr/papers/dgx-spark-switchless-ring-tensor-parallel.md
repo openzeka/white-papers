@@ -12,7 +12,7 @@ description: >-
   imajı yeniden derlemeden uygulanabilen NCCL ayarlarını gösteriyor ve aynı yapılandırmadaki
   Spark'larda vLLM ve SGLang ile halkanın performansını 200G switch ile karşılaştırıyoruz.
 permalink: /papers/dgx-spark-switchless-ring-tensor-parallel/
-last_modified_date: 2026-11-30
+last_modified_date: 2026-12-01
 toc: true
 ---
 
@@ -44,6 +44,7 @@ toc: true
   - **SGLang üzerinde GLM-5.3-Flash:** TTFT halkada 0,69 / 3,04 / 29,71 s, switch üzerinden 0,68 / 2,99 / 28,51 s oldu. Decode hızındaki fark %6'yı geçmedi.
   - **Prefill trafiği ağı ne kadar meşgul ediyor?** 32K token'lık bir prompt için baş düğümün gönderdiği veriyi referans bağlantı hızında taşımak DeepSeek'te halkada 1,74 s, switch'te 1,73 s sürerdi. GLM'de bu süre her iki topolojide de 1,53 s idi.
 - **Çıkarım motoru.** Halkaya geçmek için yalnızca düğümlerin ağ ayarlarını ve NCCL ortam değişkenlerini değiştirdik. Aynı değişiklik hem vLLM'de hem SGLang'de çalıştı. Düğümler arasında NCCL kullanan ve Bölüm 8.6'daki koşulları sağlayan diğer motorlara da uygulanabilir.
+- **Switch'in hâlâ gerektiği durumlar.** Depolamaya ve başka sistemlere 200 Gb/s bağlantı, Spark'lar arasında uzman paralelliği veya Spark'ların işler arasında yeniden gruplanması (Bölüm 10).
 - **Sonuç.** Test edilen iş yüklerinde dört Spark'ı doğrudan kablolarla birbirine bağladığımızda 200 Gb/s switch ile elde ettiğimiz çıkarım hızlarına yakın sonuçlar aldık. Dört Spark üzerinde TP4 için switch gerekmiyor.
 
 ---
@@ -569,7 +570,7 @@ Halkaya geçerken düğümlerin ağ ayarlarını ve NCCL ortam değişkenlerini 
 3. Başlatıcı, reçetedeki NCCL ortam değişkenlerinin uygulanmasına izin vermelidir.
 4. Spark'lar arasında yalnızca all-reduce, all-gather ve reduce-scatter kullanılmalıdır. Test edilen iki modelde olduğu gibi Mixture-of-Experts modellerini standart tensör paralelliğiyle sunun.
 
-Ağ değişikliğinin tek bir motora özgü olup olmadığını görmek için iki farklı motor seçtik. DeepSeek-V4.1-Flash'ı vLLM, GLM-5.3-Flash'ı SGLang ile çalıştırdık. Her iki motorda da imajı olduğu gibi kullandık, yalnızca NCCL bloğunu değiştirdik.
+Ağ değişikliğinin tek bir motora özgü olup olmadığını görmek için iki farklı motor seçtik. DeepSeek-V4.1-Flash'ı vLLM, GLM-5.3-Flash'ı SGLang ile çalıştırdık. Her iki motorda da imajı olduğu gibi kullandık, yalnızca NCCL bloğunu değiştirdik. Bu koşulların hiçbiri belirli bir motora veya başlatıcıya özgü değildir. TensorRT-LLM gibi MPI ile başlatılan bir motorda MPI'ın kendi el sıkışması da yönetim ağı üzerinden yapılmalıdır (NVIDIA'nın NCCL playbook'unda olduğu gibi `OMPI_MCA_btl_tcp_if_include=enP7s7` ve `UCX_NET_DEVICES=enP7s7`).
 
 ## 9. Switch'e Geri Dönüş
 
@@ -591,12 +592,22 @@ Ardından her Spark'ın 1 numaralı portunu yeniden kendi switch portuna bağlay
 
 ---
 
-## 10. Sonuçlar DGX Spark Cluster'ları İçin Ne Anlama Geliyor?
+## 10. Switch'e Hâlâ İhtiyacınız Var mı?
 
-- **Dört Spark üzerinde TP4 için switch gerekmiyor.** Dört doğrudan bağlantı kablosuyla kurulan halka, ölçülen TP4 iş yüklerinde 200 Gb/s switch'e yakın prefill ve decode performansı sağlıyor. Böylece switch'e ve switch yapılandırmasına gerek kalmıyor.
-- **Modelin sunum biçimi değişmiyor.** Switch'li kurulumun imajları, model dosyaları ve motor ayarları halkada da olduğu gibi kullanılır. Yalnızca düğümlerin adresleri ve reçetenin NCCL bloğu değişir. İstenirse önceki kuruluma dönülebilir.
-- **Dört Spark'lık halkada boş port kalmaz.** Her Spark'ın iki portu da kullanıldığı için beşinci bir Spark'ı mevcut bağlantıların hiçbirini değiştirmeden ekleyemezsiniz.
-- **Switch'in uygun olduğu durumlar.** Tek bir model örneğini dörtten fazla Spark'a yaymak, uzman paralelliği kullanmak, karşı köşelerdeki Spark'lar arasında veri aktarmak veya değişen düğüm gruplarında farklı iş yükleri çalıştırmak istiyorsanız switch hâlâ uygun seçimdir.
+Dört Spark'lık bir cluster'ın en yaygın kullanımında, yani **tek bir model dört Spark'a tensör paralelliğiyle dağıtılarak sunulduğunda, halka yeterlidir**. Halka TP4'ü 200 Gb/s switch'le aynı hızda çalıştırır (Bölüm 5). Switch'li bir kurulum da imajları, model dosyaları ve motor ayarları değişmeden halkaya taşınır (Bölüm 8).
+
+Halka her Spark'ı yalnızca iki komşusuna bağlar ve her Spark'ın iki portunu da kullanır. Bundan fazlasına ihtiyaç duyan iş yükleri için switch hâlâ gerekir. Ne kadar sık karşılaşıldıklarına göre sıralandığında:
+
+| İş yükü | Halka | Switch | Neden |
+|---|---|---|---|
+| Tek model, dört Spark'ta TP4 (vLLM, SGLang) | ✓ | ✓ | Tensör paralelliği her aktarımı komşu Spark'a gönderir; halka da bu Spark'ları doğrudan birbirine bağlar (Bölüm 3.3). |
+| Spark'lardan depolamaya veya başka sistemlere 200 Gb/s erişim | ✗ | ✓ | Her Spark'ın iki ConnectX-7 portu da halkada kullanıldığından ağ depolamasına, başka bir cluster'a ya da başka bir sisteme yalnızca 10 Gb/s'lik yönetim portu üzerinden erişilebilir. Model ağırlıklarını ağ depolamasından yüklemek veya kopyalamak, 200 Gb/s'lik bir bağlantının izin verdiği hızın yaklaşık yirmide biriyle sınırlı kalır. Switch'li kurulumda çıkarım trafiğini taşıyan port depolamaya da erişir. |
+| Spark'lar arasında uzman paralelliği | ✗ | ✓ | Uzman paralelliği, bir Mixture-of-Experts modelinin farklı uzmanlarını farklı Spark'lara yerleştirir ve token'ları her Spark çifti arasında gönderir (all-to-all). Halkada Spark 1 ile Spark 3 ve Spark 2 ile Spark 4 arasında bağlantı yoktur, aradaki Spark da RDMA trafiğini iletmez (Bölüm 2.3). Bu modelleri halkada, test edilen iki modelde olduğu gibi standart tensör paralelliğiyle sunun. |
+| Spark'ları işler arasında yeniden gruplamak veya değişen Spark gruplarında birden fazla model çalıştırmak | ✗ | ✓ | Halkada hangi Spark'ların birlikte çalışabileceğini kablolama belirler. İki Spark'lık gruplar yalnızca komşulardan oluşabilir (Spark 1 ile 2 ya da 3 ile 4; hiçbir zaman 1 ile 3). Başka her gruplama yeniden kablolama ve yeni adresler gerektirir. Switch'li kurulumda ise her grup yalnızca bir yazılım ayarıdır. |
+| Ayrıştırılmış prefill ve decode | ✗ | ✓ | Ayrıştırılmış sunumda prompt'lar bazı Spark'larda işlenir, cevaplar başka Spark'larda üretilir ve her isteğin KV cache'i bu Spark'lar arasında taşınır. Halkada bu aktarım yalnızca komşular arasında mümkündür; switch'li kurulumda herhangi iki Spark arasında yapılabilir. |
+| NCCL'i alt ağa göre yönlendirmeyi desteklemeyen imajlar | NCCL güncellendikten sonra | ✓ | Alt ağa göre yönlendirme olmadan NCCL, her eşe giden kabloyu seçemez (Bölüm 6). İmajdaki NCCL, halkada çalışmadan önce güncellenmelidir; switch'li kurulumda imaj olduğu gibi çalışır. |
+
+Kısacası cluster aynı anda tek bir modeli dört Spark'a tensör paralelliğiyle dağıtarak sunacaksa, ki dört Spark'lık kurulumların çoğu böyledir, switch'e gerek yoktur. Depolamaya veya başka sistemlere tam hızda veri taşıyacak, uzman paralelliği ya da ayrıştırılmış sunum kullanacak veya Spark'larını değişen iş yükleri arasında paylaştıracaksa switch'i de planlayın.
 
 ---
 
@@ -604,7 +615,7 @@ Ardından her Spark'ın 1 numaralı portunu yeniden kendi switch portuna bağlay
 
 Ölçümler, MTU 9000 ile dört Spark üzerinde TP4'te çalıştırılan iki model ve iki çıkarım motorunu kapsıyor. P1–P4 testlerinin her birinde üç tur ölçüm aldık. Bölüm 5'te verilen farklar bu koşullarda gözlenen değerlerdir. İki topolojinin istatistiksel olarak eşdeğer olup olmadığını sınamadık. Test kapsamı dışında kalanlar:
 
-- TensorRT-LLM, Ray üzerinden başlatma, pipeline paralelliği veya uzman paralelliği;
+- Pipeline paralelliği;
 - Dörtten fazla Spark'tan oluşan halkalar;
 - Switch üzerinde ağaç all-reduce ile zorunlu halka all-reduce algoritmasının tek başına karşılaştırılması. Bölüm 5.2'deki decode sonuçları bunların da dahil olduğu toplam etkiyi gösteriyor.
 
