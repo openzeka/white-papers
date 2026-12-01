@@ -12,7 +12,7 @@ description: >-
   hoe u dat instelt met de bestaande images en hoe de ring in metingen met vLLM en SGLang
   presteert ten opzichte van een 200G-switch op identiek geconfigureerde Sparks.
 permalink: /papers/dgx-spark-switchless-ring-tensor-parallel/
-last_modified_date: 2026-11-30
+last_modified_date: 2026-12-01
 toc: true
 ---
 
@@ -44,6 +44,7 @@ toc: true
   - **GLM-5.3-Flash op SGLang:** de TTFT bedroeg op de ring 0.69 / 3.04 / 29.71 s en via de switch 0.68 / 2.99 / 28.51 s. De decodesnelheid verschilde hoogstens 6%.
   - **Equivalente transmissietijd bij een prompt van 32K tokens:** voor het prefillverkeer van het hoofdknooppunt kwamen we bij DeepSeek uit op 1.74 s op de ring en 1.73 s via de switch. Bij GLM was dat in beide gevallen 1.53 s.
 - **Toepasbaarheid.** Alleen de netwerkinstellingen op de hosts en de NCCL-instellingen veranderen. De werkwijze geldt voor engines die verkeer tussen knooppunten via NCCL afhandelen en voldoen aan sectie 8.6. Dezelfde aanpassing werkte voor vLLM en SGLang.
+- **Wanneer u nog een switch nodig hebt.** 200 Gb/s-verbindingen naar opslag en andere systemen, expertparallellisme over Sparks of het hergroeperen van Sparks tussen taken (sectie 10).
 - **Conclusie.** Vier rechtstreeks in een ring verbonden DGX Sparks draaien tensorparallelle inferentie met een snelheid die vergelijkbaar is met die van een cluster met een 200 Gb/s-switch. Voor TP4 op vier Sparks kunt u de switch weglaten.
 
 ---
@@ -569,7 +570,7 @@ Voor de ring wijzigen alleen het hostnetwerk en de omgevingsvariabelen van NCCL.
 3. De launcher laat toe dat de startconfiguratie de NCCL-omgevingsvariabelen instelt.
 4. Alleen all-reduce, all-gather en reduce-scatter lopen over de verbindingen tussen Sparks. Gebruik bij Mixture-of-Experts-modellen gewoon tensorparallellisme, zoals bij beide geteste modellen.
 
-Juist om dit te toetsen gebruikten we twee engines, vLLM voor DeepSeek-V4.1-Flash en SGLang voor GLM-5.3-Flash. Beide draaiden in hun eigen ongewijzigde image. In de startconfiguratie veranderde alleen het NCCL-blok.
+Juist om dit te toetsen gebruikten we twee engines, vLLM voor DeepSeek-V4.1-Flash en SGLang voor GLM-5.3-Flash. Beide draaiden in hun eigen ongewijzigde image. In de startconfiguratie veranderde alleen het NCCL-blok. Geen van deze voorwaarden is specifiek voor een engine of een startprogramma. Bij een engine die met MPI wordt gestart, zoals TensorRT-LLM, moet ook de eigen handshake van MPI over het beheernetwerk lopen (`OMPI_MCA_btl_tcp_if_include=enP7s7` en `UCX_NET_DEVICES=enP7s7`, zoals in de NCCL-playbook van NVIDIA).
 
 ## 9. Terug naar de switch
 
@@ -591,12 +592,22 @@ Sluit vervolgens poort 1 van elke Spark weer aan op de bijbehorende switchpoort.
 
 ---
 
-## 10. Wat betekent dit voor een DGX Spark-cluster?
+## 10. Hebt u nog een switch nodig?
 
-- **Voor TP4 op vier Sparks kunt u de switch weglaten.** Met vier rechtstreeks aangesloten kabels in een ring zijn de prestaties tijdens prefill en decode vergelijkbaar met die van een 200 Gb/s-switch. U bespaart de aanschaf en configuratie van de switch.
-- **U kunt de bestaande installatie blijven gebruiken.** De images, modelbestanden en engine-instellingen werken ook op de ring. Alleen de hostadressering en het NCCL-blok van de startconfiguratie veranderen. U kunt deze wijzigingen terugdraaien.
-- **De ring heeft geen vrije poort.** Beide poorten van elke Spark zijn bezet. Voor een vijfde Spark moet u de bekabeling wijzigen.
-- **Een switch blijft de aangewezen keuze** bij meer dan vier Sparks per modelinstantie, bij expertparallellisme of ander verkeer tussen tegenoverliggende Sparks en bij clusters waarin verschillende workloads op wisselende groepen Sparks draaien.
+Voor het meest voorkomende gebruik van een cluster van vier Sparks, **één model dat met tensorparallellisme over alle vier Sparks wordt geserveerd, is de ring voldoende**. De ring draait TP4 even snel als een 200 Gb/s-switch (sectie 5), en een bestaande installatie met switch gaat over met ongewijzigde images, modelbestanden en engine-instellingen (sectie 8).
+
+De ring verbindt elke Spark alleen met zijn twee buren en gebruikt beide poorten van elke Spark. Voor workloads die meer nodig hebben, blijft een switch nodig. Gerangschikt naar hoe vaak ze voorkomen:
+
+| Workload | Ring | Switch | Waarom |
+|---|---|---|---|
+| Eén model, TP4 over alle vier Sparks (vLLM, SGLang) | ✓ | ✓ | Tensorparallellisme stuurt elke overdracht naar een naburige Spark, en de ring verbindt die rechtstreeks (sectie 3.3). |
+| 200 Gb/s-toegang vanaf de Sparks tot opslag of andere systemen | ✗ | ✓ | Beide ConnectX-7-poorten van elke Spark zijn in gebruik voor de ring. Netwerkopslag, een ander cluster of een ander systeem is daarom alleen bereikbaar via de beheerpoort van 10 Gb/s. Het laden of kopiëren van modelgewichten vanaf netwerkopslag is dan beperkt tot ongeveer een twintigste van wat een 200 Gb/s-verbinding toelaat. Via een switch bereikt dezelfde poort die het inferentieverkeer draagt ook de opslag. |
+| Expertparallellisme over Sparks | ✗ | ✓ | Expertparallellisme plaatst verschillende experts van een Mixture-of-Experts-model op verschillende Sparks en stuurt tokens tussen elk paar Sparks (all-to-all). Tussen Spark 1 en 3 en tussen Spark 2 en 4 ligt op de ring geen verbinding, en de Spark ertussen stuurt RDMA-verkeer niet door (sectie 2.3). Serveer zulke modellen op de ring met gewoon tensorparallellisme, zoals beide geteste modellen. |
+| Sparks hergroeperen tussen taken, of meerdere modellen op wisselende groepen Sparks | ✗ | ✓ | Op de ring bepaalt de bekabeling welke Sparks kunnen samenwerken. Groepen van twee kunnen alleen uit buren bestaan (Spark 1 en 2, of 3 en 4, nooit 1 en 3), en elke andere indeling vraagt om nieuwe bekabeling en nieuwe adressen. Via een switch is elke groep een software-instelling. |
+| Gescheiden prefill en decode | ✗ | ✓ | Bij gescheiden serving verwerken sommige Sparks de prompts en genereren andere de antwoorden, en de KV-cache van elk verzoek gaat tussen hen over. Op de ring werkt die overdracht alleen tussen buren; via een switch tussen elke twee Sparks. |
+| Images waarvan de NCCL geen subnetbewuste routering ondersteunt | na een NCCL-update | ✓ | Zonder subnetbewuste routering kan NCCL niet de kabel kiezen die naar elke peer leidt (sectie 6). De NCCL in het image moet worden bijgewerkt voordat het op de ring draait; via een switch draait het image ongewijzigd. |
+
+Kortom: als het cluster één model tegelijk met tensorparallellisme over zijn vier Sparks serveert, zoals de meeste installaties met vier Sparks, kunt u de switch weglaten. Als het gegevens op volle snelheid naar opslag of andere systemen moet verplaatsen, expertparallelle of gescheiden serving gebruikt, of zijn Sparks tussen wisselende workloads deelt, plan dan een switch in.
 
 ---
 
@@ -604,7 +615,7 @@ Sluit vervolgens poort 1 van elke Spark weer aan op de bijbehorende switchpoort.
 
 We maten twee modellen op twee inferentie-engines, beide met TP4 op vier Sparks en MTU 9000. Elke test van P1 tot en met P4 omvatte drie meetrondes. Sectie 5 geeft de waargenomen prestatieverschillen. We hebben geen statistische equivalentietoets uitgevoerd. Ook de volgende situaties vielen buiten de tests.
 
-- TensorRT-LLM, starten via Ray, pipelineparallellisme en expertparallellisme.
+- Pipelineparallellisme.
 - Ringen met meer dan vier Sparks.
 - Een afzonderlijke vergelijking van de boom-all-reduce via de switch met het afgedwongen ringalgoritme. De decodemetingen in sectie 5.2 laten het gezamenlijke effect zien.
 
