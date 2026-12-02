@@ -1,7 +1,7 @@
 ---
 title: TP4 Inference on a 4× DGX Spark Cluster Without a Switch
 parent: White Papers
-nav_order: 14
+nav_order: 15
 lang: en
 page_id: dgx-spark-switchless-ring-tensor-parallel
 date: 2026-11-30
@@ -12,7 +12,7 @@ description: >-
   keep it on the ring with no rebuilt image, and measurements against a 200G switch on
   identically configured Sparks with vLLM and SGLang.
 permalink: /papers/dgx-spark-switchless-ring-tensor-parallel/
-last_modified_date: 2026-12-01
+last_modified_date: 2026-12-02
 toc: true
 ---
 
@@ -271,6 +271,8 @@ On both topologies, the rounds fall into two groups: about 12 s when SGLang proc
 # Part III: Building the Ring
 
 ## 6. Before You Recable
+
+This part moves an existing switched deployment to a ring. To set up a new DGX Spark HPC Developer Kit from scratch, from node preparation to a running model, follow the [DGX Spark HPC Developer Kit Setup Guide]({{ '/papers/dgx-spark-hpc-developer-kit-setup/' | relative_url }}).
 
 Moving a switched TP4 deployment to a ring changes three things: the cables, the host addressing and the NCCL block of the serving recipe. **The image, the model files and the engine settings stay as they are.** Check four things first:
 
@@ -760,6 +762,7 @@ The community figures above come from their own tools and settings, so they are 
 
 - [Network Link Speed for Tensor-Parallel Inference on DGX Sparks (200G vs 100G)]({{ '/papers/dgx-spark-link-speed-tensor-parallel/' | relative_url }})
 - [DGX Spark 4-Node Cluster Setup]({{ '/papers/dgx-spark-4node-cluster-setup/' | relative_url }})
+- [DGX Spark HPC Developer Kit Setup Guide]({{ '/papers/dgx-spark-hpc-developer-kit-setup/' | relative_url }})
 - [DeepSeek-V4.1-Flash on 4× DGX Spark]({{ '/papers/deepseek-v4.1-flash-4spark-deployment/' | relative_url }})
 
 ---

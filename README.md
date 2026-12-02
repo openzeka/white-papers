@@ -25,6 +25,7 @@ Benchmarks, deployment guides, and architecture studies based on real AI infrast
 | [DGX Spark 2-Node AI Cluster Setup Guide](https://whitepapers.openzeka.com/papers/dgx-spark-2node-cluster-setup/) | Point-to-point topology, RoCEv2/RDMA and sparkrun | 2× NVIDIA DGX Spark (GB10) |
 | [DGX Spark 3-Node AI Cluster Setup Guide](https://whitepapers.openzeka.com/papers/dgx-spark-3node-cluster-setup/) | Ring/mesh topology, RoCEv2/RDMA and sparkrun | 3× NVIDIA DGX Spark (GB10) |
 | [DGX Spark 4-Node AI Cluster Setup Guide](https://whitepapers.openzeka.com/papers/dgx-spark-4node-cluster-setup/) | Switch-based cluster, RoCEv2/RDMA, sparkrun and NAS | 4× NVIDIA DGX Spark (GB10) |
+| [DGX Spark HPC Developer Kit Setup Guide](https://whitepapers.openzeka.com/papers/dgx-spark-hpc-developer-kit-setup/) | Switchless four-Spark ring: ring addressing, RDMA tests, sparkrun and a TP4 model | 4× NVIDIA DGX Spark (GB10) |
 | [DGX Spark 8-Node AI Cluster Setup Guide](https://whitepapers.openzeka.com/papers/dgx-spark-8node-cluster-setup/) | Switch-based cluster, RoCEv2/RDMA, sparkrun and NAS | 8× NVIDIA DGX Spark (GB10) |
 | [Qwen3.6-27B DGX Spark Benchmark](https://whitepapers.openzeka.com/papers/qwen3.6-27b-dgx-spark-benchmark/) | LLM quantization comparison: FP8, AWQ, NVFP4 and MTP | NVIDIA DGX Spark (GB10) |
 | [Qwen3.6-27B DGX Spark Cluster Scaling](https://whitepapers.openzeka.com/papers/qwen3.6-27b-dgx-spark-scaling/) | Multi-node scaling (TP1/TP2/TP4) and SLO-driven capacity planning | 1× / 2× / 4× NVIDIA DGX Spark (GB10) |
@@ -412,6 +413,7 @@ The guides cover progressively different network topologies:
 | 2 nodes | Point-to-point | ConnectX-7, RoCEv2/RDMA, SSH, sparkrun |
 | 3 nodes | Ring / mesh | Multi-node networking, RoCEv2/RDMA, distributed execution |
 | 4 nodes | Switch-based | 200GbE fabric, DCB/PFC, RDMA, NAS, NCCL validation |
+| 4 nodes (HPC Developer Kit) | Switchless ring | Ring cabling and addressing, RoCEv2/RDMA, ring NCCL settings, TP4 with sparkrun |
 | 8 nodes | Switch-based | 200GbE fabric, RoCEv2/RDMA, sparkrun, NAS |
 
 ### 4-Node Cluster
@@ -443,6 +445,7 @@ The guide contains actual configuration steps and screenshots from deployment, m
 **[2-Node Setup Guide →](https://whitepapers.openzeka.com/papers/dgx-spark-2node-cluster-setup/)**  
 **[3-Node Setup Guide →](https://whitepapers.openzeka.com/papers/dgx-spark-3node-cluster-setup/)**  
 **[4-Node Setup Guide →](https://whitepapers.openzeka.com/papers/dgx-spark-4node-cluster-setup/)**  
+**[HPC Developer Kit Setup Guide (4-node switchless ring) →](https://whitepapers.openzeka.com/papers/dgx-spark-hpc-developer-kit-setup/)**  
 **[8-Node Setup Guide →](https://whitepapers.openzeka.com/papers/dgx-spark-8node-cluster-setup/)**
 
 ---

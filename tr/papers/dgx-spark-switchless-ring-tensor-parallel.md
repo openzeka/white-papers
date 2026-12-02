@@ -1,7 +1,7 @@
 ---
 title: Dört DGX Spark ile Switch Olmadan TP4 Çıkarım
 parent: White Papers
-nav_order: 14
+nav_order: 15
 lang: tr
 page_id: dgx-spark-switchless-ring-tensor-parallel
 date: 2026-11-30
@@ -12,7 +12,7 @@ description: >-
   imajı yeniden derlemeden uygulanabilen NCCL ayarlarını gösteriyor ve aynı yapılandırmadaki
   Spark'larda vLLM ve SGLang ile halkanın performansını 200G switch ile karşılaştırıyoruz.
 permalink: /papers/dgx-spark-switchless-ring-tensor-parallel/
-last_modified_date: 2026-12-01
+last_modified_date: 2026-12-02
 toc: true
 ---
 
@@ -271,6 +271,8 @@ Her iki topolojide de bir hızlı, iki yavaş tur var. SGLang dört 8K prompt'u 
 # III. Kısım: Halkanın Kurulması
 
 ## 6. Kablolamayı Değiştirmeden Önce
+
+Bu bölüm mevcut switch'li bir kurulumu halkaya taşır. Yeni bir DGX Spark HPC Developer Kit'i düğüm hazırlığından çalışan bir modele kadar sıfırdan kurmak için [DGX Spark HPC Developer Kit Kurulum Rehberi]({{ '/papers/dgx-spark-hpc-developer-kit-setup/' | relative_url }})'ni izleyin.
 
 Switch'li bir TP4 kurulumunu halkaya taşımak için üç şey değişir: kablolar, düğümlerin ağ adresleri ve çalıştırma reçetesindeki NCCL bloğu. **İmaj, model dosyaları ve motor ayarları olduğu gibi kalır.** Önce şu dört koşulu kontrol edin:
 
@@ -760,6 +762,7 @@ Yukarıdaki topluluk sonuçları projelerin kendi araçları ve ayarlarıyla eld
 
 - [DGX Spark'lar Üzerinde Tensör Paralel Çıkarım İçin Ağ Bağlantı Hızı (200G ve 100G)]({{ '/papers/dgx-spark-link-speed-tensor-parallel/' | relative_url }})
 - [4 Düğümlü DGX Spark Cluster Kurulumu]({{ '/papers/dgx-spark-4node-cluster-setup/' | relative_url }})
+- [DGX Spark HPC Developer Kit Kurulum Rehberi]({{ '/papers/dgx-spark-hpc-developer-kit-setup/' | relative_url }})
 - [4× DGX Spark Üzerinde DeepSeek-V4.1-Flash]({{ '/papers/deepseek-v4.1-flash-4spark-deployment/' | relative_url }})
 
 ---
