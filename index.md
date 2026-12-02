@@ -23,7 +23,7 @@ permalink: /
 </p>
 
 <p class="meta">
-  NVIDIA Robotics Türkiye &amp; MEA Authorized Distributor · DGX AI Compute Systems Partner · Omniverse Partner · Visualization Elite Partner
+  NVIDIA Robotics Türkiye &amp; MENA Authorized Distributor · DGX AI Compute Systems Partner · Omniverse Partner · Visualization Elite Partner
 </p>
 
 </div>

@@ -3,14 +3,14 @@ title: Over ons
 nav_order: 2
 lang: nl
 page_id: about
-description: Openzeka Teknoloji A.Ş. — NVIDIA Robotics-distributeur voor Türkiye & MEA, DGX/Omniverse Partner, Visualization Elite Partner.
+description: Openzeka Teknoloji A.Ş. — NVIDIA Robotics-distributeur voor Türkiye & MENA, DGX/Omniverse Partner, Visualization Elite Partner.
 permalink: /about/
 ---
 
 # Over ons
 
 **Openzeka Teknoloji A.Ş.**, opgericht in 2016 in Ankara Bilkent Cyberpark, is de
-officiële **Robotics (Embedded Compute)-distributeur voor Türkiye en de MEA-regio**
+officiële **Robotics (Embedded Compute)-distributeur voor Türkiye en de MENA-regio**
 en een **NVIDIA Elite Partner**.
 
 <div class="partner-badges" markdown="1">
@@ -36,7 +36,7 @@ is Openzeka een van de toonaangevende aanbieders van embedded AI in de regio.
 
 | Autorisatie | Reikwijdte |
 | --- | --- |
-| **Robotics Distributor** | Regio Türkiye & MEA |
+| **Robotics Distributor** | Regio Türkiye & MENA |
 | **DGX AI Compute Systems Partner** | AI-systemen voor het datacenter |
 | **Omniverse Partner** | Digital twin & simulatie |
 | **Visualization Elite Partner** | Professionele GPU's & werkstations |

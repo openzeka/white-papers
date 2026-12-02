@@ -21,7 +21,7 @@ website: https://www.openzeka.com
 privacy_url: https://openzeka.com/gizlilik-kisisel-veri-politikasi/
 
 prepared_by: |-
-  *Prepared by: **Openzeka Teknoloji A.Ş.** — Official Embedded Compute Distributor for NVIDIA Türkiye & MEA, and NVIDIA Elite Partner*
+  *Prepared by: **Openzeka Teknoloji A.Ş.** — Official Embedded Compute Distributor for NVIDIA Türkiye & MENA, and NVIDIA Elite Partner*
 
 prepared_by_short: |-
   *Prepared by: Openzeka Teknoloji A.Ş.*
@@ -39,7 +39,7 @@ footer_with_email: |-
 about_report: |-
   ## About Us — Openzeka
 
-  **Openzeka Teknoloji A.Ş.**, founded in 2016 at Ankara Bilkent Cyberpark; is the **official Embedded Compute distributor for NVIDIA in the Türkiye and MEA region** and an **NVIDIA Elite Partner**. The company distributes NVIDIA **DGX/HGX** servers, data center and professional GPUs, **Jetson** embedded systems, and workstations for artificial intelligence and high-performance computing hardware; while offering real-time video analytics and AI inference solutions at edge and cloud environments with its self-developed **Cordatus AI** platform. With its expertise in deep learning-based artificial intelligence, digital twins, and digital transformation, it is one of the leading embedded AI providers in its region.
+  **Openzeka Teknoloji A.Ş.**, founded in 2016 at Ankara Bilkent Cyberpark; is the **official Embedded Compute distributor for NVIDIA in the Türkiye and MENA region** and an **NVIDIA Elite Partner**. The company distributes NVIDIA **DGX/HGX** servers, data center and professional GPUs, **Jetson** embedded systems, and workstations for artificial intelligence and high-performance computing hardware; while offering real-time video analytics and AI inference solutions at edge and cloud environments with its self-developed **Cordatus AI** platform. With its expertise in deep learning-based artificial intelligence, digital twins, and digital transformation, it is one of the leading embedded AI providers in its region.
 
 contact_table: |-
   | | |
@@ -55,7 +55,7 @@ about_profile: |-
 
   ![OpenZeka](/papers/local-llm-guide/images/openzeka-logo.png)
 
-  **OpenZeka Teknoloji A.Ş.** was founded in 2016 at Ankara Bilkent Cyberpark and offers innovative AI solutions in hardware and software. It is the **Official NVIDIA Robotics Distributor for Turkey and MEA (MENA)**; it is also an **NVIDIA DGX AI Compute Systems** and **NVIDIA Omniverse Partner**, and an **Elite Partner** in the NVIDIA Visualization field.
+  **OpenZeka Teknoloji A.Ş.** was founded in 2016 at Ankara Bilkent Cyberpark and offers innovative AI solutions in hardware and software. It is the **Official NVIDIA Robotics Distributor for Turkey and MENA**; it is also an **NVIDIA DGX AI Compute Systems** and **NVIDIA Omniverse Partner**, and an **Elite Partner** in the NVIDIA Visualization field.
 
   - **Hardware:** DGX/HGX server solutions, professional graphics cards and workstations, NVIDIA Jetson embedded systems (developer kits, ready AI kits, modules, and carrier boards). We design and deploy fully redundant AI infrastructure covering compute, storage, networking, and orchestration.
   - **Software:** With our in-house **Cordatus AI** platform, we deliver industry-specific solutions, especially in intelligent video analytics.

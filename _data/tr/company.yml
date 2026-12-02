@@ -21,10 +21,10 @@ website: https://www.openzeka.com
 privacy_url: https://openzeka.com/gizlilik-kisisel-veri-politikasi/
 
 prepared_by: |-
-  *Hazırlayan: **Openzeka Teknoloji A.Ş.** — NVIDIA Türkiye & MEA Resmî Embedded Compute Distribütörü ve NVIDIA Elite Partner*
+  *Hazırlayan: **Openzeka Teknoloji A.Ş.** — NVIDIA Türkiye & MENA Resmî Embedded Compute Distribütörü ve NVIDIA Elite Partner*
 
 prepared_by_alt: |-
-  *Hazırlayan: **Openzeka Teknoloji A.Ş.** — NVIDIA Türkiye & MEA Resmî Gömülü Hesaplama Distribütörü ve NVIDIA Elite Partner*
+  *Hazırlayan: **Openzeka Teknoloji A.Ş.** — NVIDIA Türkiye & MENA Resmî Gömülü Hesaplama Distribütörü ve NVIDIA Elite Partner*
 
 prepared_by_short: |-
   *Hazırlayan: Openzeka Teknoloji A.Ş.*
@@ -37,7 +37,7 @@ footer: |-
 about_report: |-
   ## Hakkımızda — Openzeka
 
-  **Openzeka Teknoloji A.Ş.**, 2016 yılında Ankara Bilkent Cyberpark'ta kurulan; NVIDIA'nın **Türkiye ve MEA bölgesindeki resmî Embedded Compute distribütörü** ve **NVIDIA Elite Partner**'ıdır. Şirket; NVIDIA **DGX/HGX** sunucuları, veri merkezi ve profesyonel GPU'lar, **Jetson** gömülü sistemler ve iş istasyonları başta olmak üzere yapay zeka ve yüksek başarımlı hesaplama donanımlarının dağıtımını yaparken; kendi geliştirdiği **Cordatus AI** platformu ile uç (edge) ve bulut ortamlarında gerçek zamanlı görüntü analitiği ve yapay zeka çıkarım (inference) çözümleri sunmaktadır. Derin öğrenme tabanlı yapay zeka, dijital ikiz ve dijital dönüşüm alanlarındaki uzmanlığıyla bölgesinin öncü embedded yapay zeka sağlayıcılarından biridir.
+  **Openzeka Teknoloji A.Ş.**, 2016 yılında Ankara Bilkent Cyberpark'ta kurulan; NVIDIA'nın **Türkiye ve MENA bölgesindeki resmî Embedded Compute distribütörü** ve **NVIDIA Elite Partner**'ıdır. Şirket; NVIDIA **DGX/HGX** sunucuları, veri merkezi ve profesyonel GPU'lar, **Jetson** gömülü sistemler ve iş istasyonları başta olmak üzere yapay zeka ve yüksek başarımlı hesaplama donanımlarının dağıtımını yaparken; kendi geliştirdiği **Cordatus AI** platformu ile uç (edge) ve bulut ortamlarında gerçek zamanlı görüntü analitiği ve yapay zeka çıkarım (inference) çözümleri sunmaktadır. Derin öğrenme tabanlı yapay zeka, dijital ikiz ve dijital dönüşüm alanlarındaki uzmanlığıyla bölgesinin öncü embedded yapay zeka sağlayıcılarından biridir.
 
 contact_table: |-
   | | |
@@ -52,7 +52,7 @@ about_profile: |-
 
   ![OpenZeka](/papers/local-llm-guide/images/openzeka-logo.png)
 
-  **OpenZeka Teknoloji A.Ş.**, 2016 yılında Ankara Bilkent Cyberpark'ta kuruldu ve donanım–yazılım alanında yenilikçi yapay zekâ çözümleri sunuyor. **NVIDIA Robotics Türkiye ve MEA (MENA) Resmi Distribütörü**; aynı zamanda **NVIDIA DGX AI Compute Systems** ve **NVIDIA Omniverse Partner'ı**, NVIDIA Visualization alanında **Elite Partner**'dır.
+  **OpenZeka Teknoloji A.Ş.**, 2016 yılında Ankara Bilkent Cyberpark'ta kuruldu ve donanım–yazılım alanında yenilikçi yapay zekâ çözümleri sunuyor. **NVIDIA Robotics Türkiye ve MENA Resmi Distribütörü**; aynı zamanda **NVIDIA DGX AI Compute Systems** ve **NVIDIA Omniverse Partner'ı**, NVIDIA Visualization alanında **Elite Partner**'dır.
 
   - **Donanım:** DGX/HGX sunucu çözümleri, profesyonel ekran kartları ve iş istasyonları, NVIDIA Jetson gömülü sistemleri (geliştirici kitleri, hazır AI kitleri, modüller ve taşıyıcı kartlar). İşlem, depolama, ağ ve orkestrasyonu kapsayan tam yedekli yapay zekâ altyapıları tasarlayıp devreye alıyoruz.
   - **Yazılım:** Kendi geliştirdiğimiz **Cordatus AI** platformuyla akıllı video analitiği başta olmak üzere sektöre özel çözümler üretiyoruz.
