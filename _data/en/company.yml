@@ -73,5 +73,6 @@ purchase_label: Purchase This Product →
 products:
   dgx-spark-bundle: https://openzeka.com/en/product/nvidia-dgx-spark-bundle/
   dgx-spark-triple: https://openzeka.com/en/product/nvidia-dgx-spark-triple/
+  dgx-spark-hpc-developer-kit: https://openzeka.com/urun/nvidia-dgx-spark-hpc-developer-kit/
   dgx-spark-4-node: https://openzeka.com/en/product/nvidia-dgx-spark-quad-ai-cluster-4-node-512-gb-200gbe/
   dgx-spark-8-node: https://openzeka.com/en/product/nvidia-dgx-spark-8-node-ai-cluster-8-node/

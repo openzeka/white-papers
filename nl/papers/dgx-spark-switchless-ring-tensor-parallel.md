@@ -1,7 +1,7 @@
 ---
 title: TP4-inferentie op vier DGX Sparks zonder switch
 parent: White Papers
-nav_order: 14
+nav_order: 15
 lang: nl
 page_id: dgx-spark-switchless-ring-tensor-parallel
 date: 2026-11-30
@@ -12,7 +12,7 @@ description: >-
   hoe u dat instelt met de bestaande images en hoe de ring in metingen met vLLM en SGLang
   presteert ten opzichte van een 200G-switch op identiek geconfigureerde Sparks.
 permalink: /papers/dgx-spark-switchless-ring-tensor-parallel/
-last_modified_date: 2026-12-01
+last_modified_date: 2026-12-02
 toc: true
 ---
 
@@ -271,6 +271,8 @@ Op beide topologieën vallen de rondes in twee groepen uiteen. Als SGLang de vie
 # Deel III: De ring opbouwen
 
 ## 6. Voor u de bekabeling wijzigt
+
+Dit deel zet een bestaande installatie met switch over naar een ring. Om een nieuwe DGX Spark HPC Developer Kit vanaf nul op te zetten, van de voorbereiding van de nodes tot een draaiend model, volgt u de [Installatiehandleiding voor de DGX Spark HPC Developer Kit]({{ '/papers/dgx-spark-hpc-developer-kit-setup/' | relative_url }}).
 
 Als u een TP4-installatie met switch omzet naar een ring, verandert u de bekabeling, het adresplan op de hosts en het NCCL-blok van de startconfiguratie. **U kunt het image, de modelbestanden en de engine-instellingen behouden.** Controleer vooraf de volgende vier punten.
 
@@ -760,6 +762,7 @@ De communityprojecten gebruikten hun eigen meetinstrumenten en instellingen. Een
 
 - [Netwerklinksnelheid voor tensorparallelle inferentie op DGX Sparks (200G vs 100G)]({{ '/papers/dgx-spark-link-speed-tensor-parallel/' | relative_url }})
 - [Installatie van een DGX Spark-cluster met vier knooppunten]({{ '/papers/dgx-spark-4node-cluster-setup/' | relative_url }})
+- [Installatiehandleiding voor de DGX Spark HPC Developer Kit]({{ '/papers/dgx-spark-hpc-developer-kit-setup/' | relative_url }})
 - [DeepSeek-V4.1-Flash op 4× DGX Spark]({{ '/papers/deepseek-v4.1-flash-4spark-deployment/' | relative_url }})
 
 ---

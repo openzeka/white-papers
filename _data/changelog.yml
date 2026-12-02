@@ -15,6 +15,14 @@
 # site features, fixes and corrections, renames, tooling. Running text names no company.
 # Check with: python3 _tools/check_changelog.py
 
+- date: 2026-12-02
+  type: paper
+  page: dgx-spark-hpc-developer-kit-setup
+  text:
+    en: "How to set up the DGX Spark HPC Developer Kit: four DGX Sparks in a switchless ring, from node preparation and ring addressing to RDMA tests and a TP4 model with sparkrun."
+    tr: "DGX Spark HPC Developer Kit'in kurulumu: switch'siz bir halkada dört DGX Spark; düğüm hazırlığı ve halka adreslemesinden RDMA testlerine ve sparkrun ile çalışan bir TP4 modeline kadar."
+    nl: "Zo installeert u de DGX Spark HPC Developer Kit: vier DGX Sparks in een ring zonder switch, van de voorbereiding van de nodes en de ringadressering tot RDMA-tests en een TP4-model met sparkrun."
+
 - date: 2026-11-30
   type: paper
   page: dgx-spark-switchless-ring-tensor-parallel

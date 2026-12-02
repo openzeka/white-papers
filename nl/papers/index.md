@@ -22,6 +22,7 @@ De volgende technische whitepapers worden gepubliceerd door {% include company/b
 | [Installatiehandleiding voor een DGX Spark AI-cluster met 2 nodes](dgx-spark-2node-cluster-setup) | Clusterinstallatie met point-to-point-topologie, RoCEv2/RDMA, sparkrun | 2x NVIDIA DGX Spark (GB10) |
 | [Installatiehandleiding voor een DGX Spark AI-cluster met 3 nodes](dgx-spark-3node-cluster-setup) | Clusterinstallatie met ringtopologie (mesh), RoCEv2/RDMA, sparkrun | 3x NVIDIA DGX Spark (GB10) |
 | [Installatiehandleiding voor een DGX Spark AI-cluster met 4 nodes](dgx-spark-4node-cluster-setup) | Clusterinstallatie op basis van een switch, RoCEv2/RDMA, sparkrun, NAS | 4x NVIDIA DGX Spark (GB10) |
+| [Installatiehandleiding voor de DGX Spark HPC Developer Kit](dgx-spark-hpc-developer-kit-setup) | Installatie zonder switch van vier DGX Sparks in een ring: managementnetwerk, ringadressering, RDMA-tests, sparkrun en een TP4-model met de NCCL-instellingen voor de ring | 4× NVIDIA DGX Spark (GB10) |
 | [Installatiehandleiding voor een DGX Spark AI-cluster met 8 nodes](dgx-spark-8node-cluster-setup) | Clusterinstallatie op basis van een switch, RoCEv2/RDMA, sparkrun, NAS | 8x NVIDIA DGX Spark (GB10) |
 | [Qwen3.6-27B DGX Spark-benchmark](qwen3.6-27b-dgx-spark-benchmark) | Vergelijking van LLM-kwantisatie (FP8/AWQ/NVFP4 + MTP) | NVIDIA DGX Spark (GB10) |
 | [Schaling van Qwen3.6-27B op een DGX Spark-cluster](qwen3.6-27b-dgx-spark-scaling) | Schaling over meerdere nodes (TP1/TP2/TP4), SLO-gestuurde capaciteitsplanning | 1x/2x/4x NVIDIA DGX Spark (GB10) |
