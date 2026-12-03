@@ -15,6 +15,14 @@
 # site features, fixes and corrections, renames, tooling. Running text names no company.
 # Check with: python3 _tools/check_changelog.py
 
+- date: 2026-12-03
+  type: vlm
+  vlm: qwen3.8-27b_agxthor_nvfp4_vllm
+  text:
+    en: "Qwen3.8-27B on Jetson AGX Thor: NVFP4-QAD weights served with vLLM as the model card describes, thinking on, measured with up to 80 cameras and up to 128 images per request."
+    tr: "Qwen3.8-27B, Jetson AGX Thor üzerinde: NVFP4-QAD ağırlıklar model kartında anlatıldığı gibi vLLM ile, düşünme açık sunuldu; 80 kameraya ve istek başına 128 görüntüye kadar ölçüldü."
+    nl: "Qwen3.8-27B op Jetson AGX Thor: NVFP4-QAD-gewichten geserveerd met vLLM zoals de modelkaart beschrijft, met redeneren aan, gemeten met tot 80 camera's en tot 128 beelden per verzoek."
+
 - date: 2026-12-02
   type: paper
   page: dgx-spark-hpc-developer-kit-setup

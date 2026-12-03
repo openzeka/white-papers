@@ -1,0 +1,89 @@
+{
+  "id": "qwen3.8-27b_agxthor_nvfp4_vllm",
+  "model": "Qwen3.8-27B",
+  "device": "Jetson AGX Thor",
+  "quantization": "NVFP4",
+  "engine": "vLLM",
+  "engine_version": "0.34.0rc1.dev1163+geff4de9be",
+  "platform": "L4T R39.2.2",
+  "served_repo": "nvidia/Qwen3.8-27B-NVFP4-QAD",
+  "notes": "prefix cache on, unique images per request; thinking on; max-model-len 262144",
+  "data_points": [
+    {"res": "480p", "images": 1, "c": 1, "ttft_s": 0.286, "tps": 15.48, "requests": 24, "failed": 0},
+    {"res": "480p", "images": 1, "c": 2, "ttft_s": 0.526, "tps": 15.02, "requests": 24, "failed": 0},
+    {"res": "480p", "images": 1, "c": 4, "ttft_s": 0.554, "tps": 14.38, "requests": 24, "failed": 0},
+    {"res": "480p", "images": 1, "c": 8, "ttft_s": 1.074, "tps": 13.22, "requests": 24, "failed": 0},
+    {"res": "480p", "images": 1, "c": 16, "ttft_s": 1.761, "tps": 11.82, "requests": 24, "failed": 0},
+    {"res": "480p", "images": 2, "c": 1, "ttft_s": 0.395, "tps": 15.47, "requests": 5, "failed": 0},
+    {"res": "480p", "images": 4, "c": 1, "ttft_s": 0.697, "tps": 15.43, "requests": 5, "failed": 0},
+    {"res": "480p", "images": 8, "c": 1, "ttft_s": 1.388, "tps": 15.39, "requests": 5, "failed": 0},
+    {"res": "480p", "images": 16, "c": 1, "ttft_s": 3.002, "tps": 15.28, "requests": 5, "failed": 0},
+    {"res": "480p", "images": 32, "c": 1, "ttft_s": 6.483, "tps": 15.09, "requests": 5, "failed": 0},
+    {"res": "720p", "images": 1, "c": 1, "ttft_s": 0.45, "tps": 15.47, "requests": 24, "failed": 0},
+    {"res": "720p", "images": 1, "c": 2, "ttft_s": 0.666, "tps": 15.02, "requests": 24, "failed": 0},
+    {"res": "720p", "images": 1, "c": 4, "ttft_s": 1.236, "tps": 14.22, "requests": 24, "failed": 0},
+    {"res": "720p", "images": 1, "c": 8, "ttft_s": 2.415, "tps": 12.83, "requests": 24, "failed": 0},
+    {"res": "720p", "images": 1, "c": 16, "ttft_s": 4.832, "tps": 10.61, "requests": 32, "failed": 0},
+    {"res": "720p", "images": 1, "c": 32, "ttft_s": 7.576, "tps": 7.15, "requests": 64, "failed": 0},
+    {"res": "720p", "images": 1, "c": 64, "ttft_s": 11.422, "tps": 4.14, "requests": 128, "failed": 0},
+    {"res": "720p", "images": 1, "c": 80, "ttft_s": 13.105, "tps": 3.43, "requests": 160, "failed": 0},
+    {"res": "720p", "images": 2, "c": 1, "ttft_s": 0.865, "tps": 15.43, "requests": 5, "failed": 0},
+    {"res": "720p", "images": 4, "c": 1, "ttft_s": 1.59, "tps": 15.38, "requests": 5, "failed": 0},
+    {"res": "720p", "images": 8, "c": 1, "ttft_s": 3.418, "tps": 15.27, "requests": 5, "failed": 0},
+    {"res": "720p", "images": 16, "c": 1, "ttft_s": 7.574, "tps": 15.05, "requests": 5, "failed": 0},
+    {"res": "720p", "images": 32, "c": 1, "ttft_s": 18.252, "tps": 14.64, "requests": 5, "failed": 0},
+    {"res": "720p", "images": 64, "c": 1, "ttft_s": 46.82, "tps": 13.88, "requests": 3, "failed": 0},
+    {"res": "720p", "images": 128, "c": 1, "ttft_s": 137.323, "tps": 12.56, "requests": 3, "failed": 0},
+    {"res": "1080p", "images": 1, "c": 1, "ttft_s": 1.087, "tps": 15.43, "requests": 24, "failed": 0},
+    {"res": "1080p", "images": 1, "c": 2, "ttft_s": 1.801, "tps": 14.74, "requests": 24, "failed": 0},
+    {"res": "1080p", "images": 1, "c": 4, "ttft_s": 3.711, "tps": 13.89, "requests": 24, "failed": 0},
+    {"res": "1080p", "images": 1, "c": 8, "ttft_s": 7.006, "tps": 12.11, "requests": 24, "failed": 0},
+    {"res": "1080p", "images": 1, "c": 16, "ttft_s": 10.267, "tps": 9.18, "requests": 24, "failed": 0},
+    {"res": "1080p", "images": 2, "c": 1, "ttft_s": 2.238, "tps": 15.35, "requests": 5, "failed": 0},
+    {"res": "1080p", "images": 4, "c": 1, "ttft_s": 4.846, "tps": 15.25, "requests": 5, "failed": 0},
+    {"res": "1080p", "images": 8, "c": 1, "ttft_s": 10.217, "tps": 14.99, "requests": 5, "failed": 0},
+    {"res": "1080p", "images": 16, "c": 1, "ttft_s": 23.729, "tps": 14.51, "requests": 5, "failed": 0},
+    {"res": "1080p", "images": 32, "c": 1, "ttft_s": 64.474, "tps": 13.63, "requests": 5, "failed": 0},
+    {"res": "2K", "images": 1, "c": 1, "ttft_s": 2.273, "tps": 15.37, "requests": 5, "failed": 0},
+    {"res": "2K", "images": 2, "c": 1, "ttft_s": 4.681, "tps": 15.26, "requests": 5, "failed": 0},
+    {"res": "2K", "images": 4, "c": 1, "ttft_s": 9.987, "tps": 15.03, "requests": 5, "failed": 0},
+    {"res": "2K", "images": 8, "c": 1, "ttft_s": 22.565, "tps": 14.62, "requests": 5, "failed": 0},
+    {"res": "2K", "images": 16, "c": 1, "ttft_s": 57.248, "tps": 13.8, "requests": 5, "failed": 0},
+    {"res": "2K", "images": 32, "c": 1, "ttft_s": 161.01, "tps": 12.49, "requests": 5, "failed": 0}
+  ],
+  "limits": {
+    "images": {
+      "720p": 256
+    },
+    "cameras": {
+      "720p": 88
+    }
+  },
+  "extra": {
+    "title": {
+      "en": "About this run",
+      "tr": "Bu ölçüm hakkında",
+      "nl": "Over deze meting"
+    },
+    "before": {
+      "en": [
+        "This row is the NVFP4 checkpoint of Qwen3.8-27B made with quantization-aware distillation (nvidia/Qwen3.8-27B-NVFP4-QAD): most layers in NVFP4, the attention projections and ten of the linear-attention layers in FP8, and an FP8 KV cache. It was served with the vLLM command from its model card — ModelOpt quantization, 256K context, the qwen3 reasoning parser — on a vLLM nightly build. The other Qwen3.8-27B rows are FP8 weights with thinking off.",
+        "The model card's command leaves thinking on, so the model reasons before it answers: its time to first token is the time to its first reasoning token — the images and the prompt are processed by then, as in the other rows — and the 128 output tokens include the reasoning.",
+        "One setting differs from the card: vLLM was given 80% of the memory (gpu-memory-utilization 0.80). With the default it took about 116 of the board's 122.8 GiB, and under 1080p requests the board stopped responding and restarted, because on Thor the CPU and the GPU share the same memory.",
+        "At 720p, 256 images in one request were refused by vLLM's own cap on decoded image data per request, not by memory or context length. Cameras: 80 at 720p got their first token within 30 s (on average after 13.1 s); at 88 cameras 5 of 176 requests waited longer."
+      ],
+      "tr": [
+        "Bu satır, Qwen3.8-27B'nin kuantizasyona duyarlı damıtma ile hazırlanmış NVFP4 checkpoint'idir (nvidia/Qwen3.8-27B-NVFP4-QAD): katmanların çoğu NVFP4, dikkat projeksiyonları ve doğrusal dikkat katmanlarından onu FP8, KV önbelleği FP8. Model kartındaki vLLM komutuyla sunuldu — ModelOpt kuantizasyonu, 256K bağlam, qwen3 akıl yürütme ayrıştırıcısı — ve vLLM'in nightly sürümü kullanıldı. Diğer Qwen3.8-27B satırları FP8 ağırlıklı ve düşünme kapalıdır.",
+        "Model kartındaki komut düşünmeyi açık bırakır, bu yüzden model cevap vermeden önce düşünür: ilk token süresi, ilk düşünme tokenine kadar geçen süredir — görüntüler ve istem bu noktada diğer satırlardaki gibi işlenmiş olur — ve 128 çıktı tokeni düşünmeyi de içerir.",
+        "Karttan farklı tek ayar: vLLM'e belleğin %80'i verildi (gpu-memory-utilization 0.80). Varsayılan ayarla kartın 122,8 GiB belleğinin yaklaşık 116 GiB'ını aldı ve 1080p isteklerinde kart yanıt vermez hale gelip yeniden başladı; Thor'da CPU ile GPU aynı belleği paylaşır.",
+        "720p'de tek istekte 256 görüntü, bellek ya da bağlam uzunluğu yüzünden değil, vLLM'in istek başına çözülen görüntü verisi sınırı yüzünden reddedildi. Kameralar: 720p'de 80 kamera ilk tokeni 30 sn içinde aldı (ortalama 13,1 sn); 88 kamerada 176 isteğin 5'i daha uzun bekledi."
+      ],
+      "nl": [
+        "Deze rij is het NVFP4-checkpoint van Qwen3.8-27B, gemaakt met quantization-aware distillation (nvidia/Qwen3.8-27B-NVFP4-QAD): de meeste lagen in NVFP4, de attention-projecties en tien van de lineaire-attentionlagen in FP8, en een FP8-KV-cache. Het werd geserveerd met het vLLM-commando uit de modelkaart — ModelOpt-kwantisatie, 256K context, de qwen3-redeneerparser — op een nightly build van vLLM. De andere Qwen3.8-27B-rijen zijn FP8-gewichten met redeneren uit.",
+        "Het commando uit de modelkaart laat redeneren aan, dus het model redeneert voordat het antwoordt: de tijd tot het eerste token is de tijd tot het eerste redeneertoken — de afbeeldingen en de prompt zijn dan verwerkt, zoals in de andere rijen — en de 128 uitvoertokens bevatten de redenering.",
+        "Eén instelling wijkt af van de kaart: vLLM kreeg 80% van het geheugen (gpu-memory-utilization 0.80). Met de standaardwaarde nam het ongeveer 116 van de 122,8 GiB van het bord, en bij 1080p-verzoeken reageerde het bord niet meer en startte het opnieuw, omdat CPU en GPU op Thor hetzelfde geheugen delen.",
+        "Bij 720p werden 256 beelden in één verzoek geweigerd door de eigen limiet van vLLM op gedecodeerde beelddata per verzoek, niet door geheugen of contextlengte. Camera's: 80 bij 720p kregen hun eerste token binnen 30 s (gemiddeld na 13,1 s); bij 88 camera's wachtten 5 van de 176 verzoeken langer."
+      ]
+    }
+  }
+}

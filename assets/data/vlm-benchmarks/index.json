@@ -1,7 +1,7 @@
 {
   "source": {
     "tool": "VLM Benchmark Tool",
-    "exported": "2026-11-24T13:06:26"
+    "exported": "2026-12-03T14:16:22"
   },
   "config": {
     "response_target_s": 3,
@@ -720,6 +720,11 @@
           "id": "qwen3.8-27b_agxthor_fp8_vllm",
           "model": "Qwen3.8-27B",
           "path": "jetson-agx-thor/qwen3.8-27b_agxthor_fp8_vllm.json"
+        },
+        {
+          "id": "qwen3.8-27b_agxthor_nvfp4_vllm",
+          "model": "Qwen3.8-27B",
+          "path": "jetson-agx-thor/qwen3.8-27b_agxthor_nvfp4_vllm.json"
         }
       ]
     },

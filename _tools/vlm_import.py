@@ -74,6 +74,7 @@ MODELS = {
     "Qwen3.6-35B-A3B": ("Qwen3.6-35B-A3B", "Qwen/Qwen3.6-35B-A3B", "35B", None),
     "nvidia/Qwen3.6-35B-A3B-NVFP4": ("Qwen3.6-35B-A3B", "Qwen/Qwen3.6-35B-A3B", "35B", "nvidia/Qwen3.6-35B-A3B-NVFP4"),
     "Qwen3.8-27B": ("Qwen3.8-27B", "Qwen/Qwen3.8-27B", "27B", None),
+    "nvidia/Qwen3.8-27B-NVFP4-QAD": ("Qwen3.8-27B", "Qwen/Qwen3.8-27B", "27B", "nvidia/Qwen3.8-27B-NVFP4-QAD"),
     "gemma-4-26B-it": ("Gemma-4-26B-A4B-it", "google/gemma-4-26B-A4B-it", "26B", None),
     "gemma-4-31B-it": ("Gemma-4-31B-it", "google/gemma-4-31B-it", "31B", None),
     "nvidia/Gemma-4-31B-IT-NVFP4": ("Gemma-4-31B-it", "google/gemma-4-31B-it", "31B", "nvidia/Gemma-4-31B-IT-NVFP4"),
@@ -172,6 +173,9 @@ def settings_of(run, conc):
     if "thinking always on" in text:
         # a model whose chat template has no switch: the first token is its first reasoning token
         notes.append("thinking always on")
+    elif "thinking on" in text:
+        # served with the model's default (reasoning on): the first token is its first reasoning token
+        notes.append("thinking on")
     m = re.search(r"DSpark speculative decoding k=(\d+)", text)
     if m:
         notes.append(f"DSpark speculative decoding (k={m.group(1)})")
@@ -188,7 +192,8 @@ def settings_of(run, conc):
         cl = ((conc or {}).get("perf_settings") or {}).get("camera_limit") or {}
         if cl.get("max_num_seqs") and cl.get("levels") and str(cl["max_num_seqs"]) != m.group(1):
             notes[-1] += f" ({cl['resolution']}, {min(cl['levels'])} or more cameras: {cl['max_num_seqs']})"
-    m = re.search(r"max-model-len (\d+)", text) if "shared server as deployed" in text else None
+    m = (re.search(r"max-model-len (\d+)", text)
+         if "shared server as deployed" in text or "model card command" in text else None)
     if m:
         notes.append(f"max-model-len {m.group(1)}")
     if "vllm-omni" in text:
