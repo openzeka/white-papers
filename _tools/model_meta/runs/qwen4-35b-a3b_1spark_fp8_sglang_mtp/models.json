@@ -1,0 +1,14 @@
+{
+  "object": "list",
+  "data": [
+    {
+      "id": "Qwen/Qwen4-35B-A3B-FP8",
+      "object": "model",
+      "created": 1796374710,
+      "owned_by": "sglang",
+      "root": "Qwen/Qwen4-35B-A3B-FP8",
+      "parent": null,
+      "max_model_len": 1048576
+    }
+  ]
+}

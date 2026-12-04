@@ -1,0 +1,21 @@
+{
+  "model": "Amazon-Ergo",
+  "repo": "Amazon-FMR/Ergo-bf16",
+  "revision": "173c7520f36aca27fd694aeb5835c42b1a182827",
+  "config_sha256": "f57d7aae41634f1348aa973799d6309adbf6a3073ea2999b1618c805c86c243b",
+  "fetched": "2026-12-04",
+  "hf": {
+    "created": "2026-11-27T21:38:26.000Z",
+    "last_modified": "2026-12-02T17:57:16.000Z",
+    "gated": false,
+    "license": "other",
+    "base_model": null,
+    "library": "transformers",
+    "pipeline_tag": "text-generation",
+    "safetensors_parameters": 1105550933760,
+    "parameters_by_dtype": {
+      "F32": 2283306752,
+      "BF16": 1103267627008
+    }
+  }
+}

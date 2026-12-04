@@ -1,0 +1,21 @@
+{
+  "model": "Qwen4-35B-A3B",
+  "repo": "Qwen/Qwen4-35B-A3B",
+  "revision": "849378c8db0d4537b7c6731738147378729d8920",
+  "config_sha256": "14f1a7430d1af641c545ad54bff3c0541994dc5a8061cd58245ff6f484a0b1ba",
+  "fetched": "2026-12-04",
+  "hf": {
+    "created": "2026-12-03T02:45:46.000Z",
+    "last_modified": "2026-12-04T04:11:15.000Z",
+    "gated": false,
+    "license": "apache-2.0",
+    "base_model": null,
+    "library": "transformers",
+    "pipeline_tag": "image-text-to-text",
+    "safetensors_parameters": 56823261843,
+    "parameters_by_dtype": {
+      "BF16": 56823261808,
+      "I64": 35
+    }
+  }
+}

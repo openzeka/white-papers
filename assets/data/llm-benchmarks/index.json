@@ -191,6 +191,21 @@
           "id": "inkling-2-mini_1spark_mxfp8_vllm",
           "model": "Inkling-2-Mini",
           "path": "1x-dgx-spark/inkling-2-mini_1spark_mxfp8_vllm.json"
+        },
+        {
+          "id": "qwen4-35b-a3b_1spark_nvfp4_sglang_mtp",
+          "model": "Qwen4-35B-A3B",
+          "path": "1x-dgx-spark/qwen4-35b-a3b_1spark_nvfp4_sglang_mtp.json"
+        },
+        {
+          "id": "qwen4-35b-a3b_1spark_fp8_sglang_mtp",
+          "model": "Qwen4-35B-A3B",
+          "path": "1x-dgx-spark/qwen4-35b-a3b_1spark_fp8_sglang_mtp.json"
+        },
+        {
+          "id": "qwen4-35b-a3b_1spark_fp16_sglang_mtp",
+          "model": "Qwen4-35B-A3B",
+          "path": "1x-dgx-spark/qwen4-35b-a3b_1spark_fp16_sglang_mtp.json"
         }
       ]
     },
@@ -748,6 +763,11 @@
           "id": "ernie-5.5-flash-preview_b300_fp8_sglang_dspark",
           "model": "ERNIE-5.5-Flash-Preview",
           "path": "dgx-b300/ernie-5.5-flash-preview_b300_fp8_sglang_dspark.json"
+        },
+        {
+          "id": "amazon-ergo_b300_mxfp4_vllm_tp4_dspark",
+          "model": "Amazon-Ergo",
+          "path": "dgx-b300/amazon-ergo_b300_mxfp4_vllm_tp4_dspark.json"
         }
       ]
     }

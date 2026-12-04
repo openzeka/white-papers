@@ -16,6 +16,38 @@
 # Check with: python3 _tools/check_changelog.py
 
 - date: 2026-12-04
+  type: benchmarks
+  run: qwen4-35b-a3b_1spark_nvfp4_sglang_mtp
+  text:
+    en: "Qwen4-35B-A3B on a single DGX Spark: NVFP4 weights served with SGLang, with MTP speculative decoding (k=3) and a 1M context, measured up to 16 concurrent requests."
+    tr: "Qwen4-35B-A3B, tek bir DGX Spark üzerinde: NVFP4 ağırlıklar SGLang ile sunuldu, MTP spekülatif kod çözme (k=3) ve 1M bağlam ile 16 eşzamanlı isteğe kadar ölçüldü."
+    nl: "Qwen4-35B-A3B op één DGX Spark: NVFP4-gewichten geserveerd met SGLang, met MTP-speculatieve decodering (k=3) en een context van 1M, gemeten tot 16 gelijktijdige verzoeken."
+
+- date: 2026-12-04
+  type: benchmarks
+  run: qwen4-35b-a3b_1spark_fp8_sglang_mtp
+  text:
+    en: "Qwen4-35B-A3B on a single DGX Spark: FP8 weights served with SGLang, with MTP speculative decoding (k=3) and a 1M context, measured up to 8 concurrent requests."
+    tr: "Qwen4-35B-A3B, tek bir DGX Spark üzerinde: FP8 ağırlıklar SGLang ile sunuldu, MTP spekülatif kod çözme (k=3) ve 1M bağlam ile 8 eşzamanlı isteğe kadar ölçüldü."
+    nl: "Qwen4-35B-A3B op één DGX Spark: FP8-gewichten geserveerd met SGLang, met MTP-speculatieve decodering (k=3) en een context van 1M, gemeten tot 8 gelijktijdige verzoeken."
+
+- date: 2026-12-04
+  type: benchmarks
+  run: qwen4-35b-a3b_1spark_fp16_sglang_mtp
+  text:
+    en: "Qwen4-35B-A3B on a single DGX Spark: FP16 weights served with SGLang, with MTP speculative decoding (k=3) and a 1M context, measured up to 8 concurrent requests."
+    tr: "Qwen4-35B-A3B, tek bir DGX Spark üzerinde: FP16 ağırlıklar SGLang ile sunuldu, MTP spekülatif kod çözme (k=3) ve 1M bağlam ile 8 eşzamanlı isteğe kadar ölçüldü."
+    nl: "Qwen4-35B-A3B op één DGX Spark: FP16-gewichten geserveerd met SGLang, met MTP-speculatieve decodering (k=3) en een context van 1M, gemeten tot 8 gelijktijdige verzoeken."
+
+- date: 2026-12-04
+  type: benchmarks
+  run: amazon-ergo_b300_mxfp4_vllm_tp4_dspark
+  text:
+    en: "Amazon-Ergo on a DGX B300: MXFP4 weights served with vLLM across 4 GPUs, with DSpark speculative decoding (k=8) and a 1M context, measured up to 128 concurrent requests."
+    tr: "Amazon-Ergo, DGX B300 üzerinde: MXFP4 ağırlıklar 4 GPU'da vLLM ile sunuldu, DSpark spekülatif kod çözme (k=8) ve 1M bağlam ile 128 eşzamanlı isteğe kadar ölçüldü."
+    nl: "Amazon-Ergo op DGX B300: MXFP4-gewichten geserveerd met vLLM over 4 GPU's, met DSpark-speculatieve decodering (k=8) en een context van 1M, gemeten tot 128 gelijktijdige verzoeken."
+
+- date: 2026-12-04
   type: vlm
   vlm: qwen3.8-27b_agxorin_nvfp4_vllm
   text:

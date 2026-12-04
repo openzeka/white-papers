@@ -1,0 +1,158 @@
+{
+  "repo": "Qwen/Qwen4-35B-A3B",
+  "revision": "849378c8db0d4537b7c6731738147378729d8920",
+  "fetched": "2026-12-04",
+  "safetensors_bytes": 113646722552,
+  "quantization": {
+    "method": null,
+    "kv_cache": null
+  },
+  "hf": {
+    "created": "2026-12-03T02:45:46.000Z",
+    "last_modified": "2026-12-04T04:11:15.000Z",
+    "gated": false,
+    "license": "apache-2.0",
+    "base_model": null,
+    "library": "transformers",
+    "pipeline_tag": "image-text-to-text",
+    "safetensors_parameters": 56823261843,
+    "parameters_by_dtype": {
+      "BF16": 56823261808,
+      "I64": 35
+    }
+  },
+  "files": [
+    {
+      "path": "model-00001-of-00033.safetensors",
+      "size": 3840087952
+    },
+    {
+      "path": "model-00002-of-00033.safetensors",
+      "size": 3840087968
+    },
+    {
+      "path": "model-00003-of-00033.safetensors",
+      "size": 3840087968
+    },
+    {
+      "path": "model-00004-of-00033.safetensors",
+      "size": 3840087968
+    },
+    {
+      "path": "model-00005-of-00033.safetensors",
+      "size": 3840087968
+    },
+    {
+      "path": "model-00006-of-00033.safetensors",
+      "size": 3840087968
+    },
+    {
+      "path": "model-00007-of-00033.safetensors",
+      "size": 3840087968
+    },
+    {
+      "path": "model-00008-of-00033.safetensors",
+      "size": 3840087968
+    },
+    {
+      "path": "model-00009-of-00033.safetensors",
+      "size": 3840087976
+    },
+    {
+      "path": "model-00010-of-00033.safetensors",
+      "size": 3840087976
+    },
+    {
+      "path": "model-00011-of-00033.safetensors",
+      "size": 3657863056
+    },
+    {
+      "path": "model-00012-of-00033.safetensors",
+      "size": 3758097088
+    },
+    {
+      "path": "model-00013-of-00033.safetensors",
+      "size": 3221226048
+    },
+    {
+      "path": "model-00014-of-00033.safetensors",
+      "size": 3221226048
+    },
+    {
+      "path": "model-00015-of-00033.safetensors",
+      "size": 3221226048
+    },
+    {
+      "path": "model-00016-of-00033.safetensors",
+      "size": 3221226048
+    },
+    {
+      "path": "model-00017-of-00033.safetensors",
+      "size": 3221291720
+    },
+    {
+      "path": "model-00018-of-00033.safetensors",
+      "size": 3221226048
+    },
+    {
+      "path": "model-00019-of-00033.safetensors",
+      "size": 3238003400
+    },
+    {
+      "path": "model-00020-of-00033.safetensors",
+      "size": 3223389032
+    },
+    {
+      "path": "model-00021-of-00033.safetensors",
+      "size": 3225420512
+    },
+    {
+      "path": "model-00022-of-00033.safetensors",
+      "size": 3221226048
+    },
+    {
+      "path": "model-00023-of-00033.safetensors",
+      "size": 3221242576
+    },
+    {
+      "path": "model-00024-of-00033.safetensors",
+      "size": 3221226048
+    },
+    {
+      "path": "model-00025-of-00033.safetensors",
+      "size": 3222274752
+    },
+    {
+      "path": "model-00026-of-00033.safetensors",
+      "size": 3221226048
+    },
+    {
+      "path": "model-00027-of-00033.safetensors",
+      "size": 3292529656
+    },
+    {
+      "path": "model-00028-of-00033.safetensors",
+      "size": 3223323344
+    },
+    {
+      "path": "model-00029-of-00033.safetensors",
+      "size": 3221291736
+    },
+    {
+      "path": "model-00030-of-00033.safetensors",
+      "size": 3221242576
+    },
+    {
+      "path": "model-00031-of-00033.safetensors",
+      "size": 3990681344
+    },
+    {
+      "path": "model-00032-of-00033.safetensors",
+      "size": 3983571640
+    },
+    {
+      "path": "model-00033-of-00033.safetensors",
+      "size": 1775812056
+    }
+  ]
+}
