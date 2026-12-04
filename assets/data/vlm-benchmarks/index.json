@@ -1,7 +1,7 @@
 {
   "source": {
     "tool": "VLM Benchmark Tool",
-    "exported": "2026-12-03T14:16:22"
+    "exported": "2026-12-04T08:04:03"
   },
   "config": {
     "response_target_s": 3,
@@ -447,6 +447,11 @@
           "id": "qwen3.6-27b_agxorin_q4km_llamacpp",
           "model": "Qwen3.6-27B",
           "path": "jetson-agx-orin-32gb-developer-kit/qwen3.6-27b_agxorin_q4km_llamacpp.json"
+        },
+        {
+          "id": "qwen3.8-27b_agxorin_nvfp4_vllm",
+          "model": "Qwen3.8-27B",
+          "path": "jetson-agx-orin-32gb-developer-kit/qwen3.8-27b_agxorin_nvfp4_vllm.json"
         }
       ]
     },

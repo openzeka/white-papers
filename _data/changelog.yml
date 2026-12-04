@@ -15,6 +15,14 @@
 # site features, fixes and corrections, renames, tooling. Running text names no company.
 # Check with: python3 _tools/check_changelog.py
 
+- date: 2026-12-04
+  type: vlm
+  vlm: qwen3.8-27b_agxorin_nvfp4_vllm
+  text:
+    en: "Qwen3.8-27B on Jetson AGX Orin 32GB: the same NVFP4-QAD weights on vLLM 0.19 with a 32K context, thinking on, measured with up to 4 cameras and up to 32 images per request."
+    tr: "Qwen3.8-27B, Jetson AGX Orin 32GB üzerinde: aynı NVFP4-QAD ağırlıklar vLLM 0.19 ile 32K bağlamla, düşünme açık sunuldu; 4 kameraya ve istek başına 32 görüntüye kadar ölçüldü."
+    nl: "Qwen3.8-27B op Jetson AGX Orin 32GB: dezelfde NVFP4-QAD-gewichten op vLLM 0.19 met een context van 32K, met redeneren aan, gemeten met tot 4 camera's en tot 32 beelden per verzoek."
+
 - date: 2026-12-03
   type: vlm
   vlm: qwen3.8-27b_agxthor_nvfp4_vllm

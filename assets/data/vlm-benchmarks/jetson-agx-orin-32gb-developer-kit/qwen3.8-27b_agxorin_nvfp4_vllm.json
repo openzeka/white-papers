@@ -1,0 +1,80 @@
+{
+  "id": "qwen3.8-27b_agxorin_nvfp4_vllm",
+  "model": "Qwen3.8-27B",
+  "device": "Jetson AGX Orin 32GB Developer Kit",
+  "quantization": "NVFP4",
+  "engine": "vLLM",
+  "engine_version": "0.19.0",
+  "platform": "L4T R36.4.4",
+  "served_repo": "nvidia/Qwen3.8-27B-NVFP4-QAD",
+  "notes": "prefix cache on, unique images per request; thinking on; max-num-seqs 8; max-model-len 32928; NVIDIA Jetson vLLM container; 8 loading fixes from vLLM nightly",
+  "data_points": [
+    {"res": "480p", "images": 1, "c": 1, "ttft_s": 1.305, "tps": 9.98, "requests": 24, "failed": 0},
+    {"res": "480p", "images": 1, "c": 2, "ttft_s": 2.225, "tps": 9.58, "requests": 24, "failed": 0},
+    {"res": "480p", "images": 1, "c": 4, "ttft_s": 4.284, "tps": 9.11, "requests": 24, "failed": 0},
+    {"res": "480p", "images": 1, "c": 8, "ttft_s": 14.322, "tps": 8.32, "requests": 24, "failed": 0},
+    {"res": "480p", "images": 1, "c": 16, "ttft_s": 34.005, "tps": 8.6, "requests": 24, "failed": 0},
+    {"res": "480p", "images": 2, "c": 1, "ttft_s": 2.289, "tps": 9.96, "requests": 5, "failed": 0},
+    {"res": "480p", "images": 4, "c": 1, "ttft_s": 4.35, "tps": 9.94, "requests": 5, "failed": 0},
+    {"res": "480p", "images": 8, "c": 1, "ttft_s": 8.432, "tps": 9.91, "requests": 5, "failed": 0},
+    {"res": "480p", "images": 16, "c": 1, "ttft_s": 16.975, "tps": 9.84, "requests": 5, "failed": 0},
+    {"res": "480p", "images": 32, "c": 1, "ttft_s": 35.456, "tps": 9.73, "requests": 5, "failed": 0},
+    {"res": "720p", "images": 1, "c": 1, "ttft_s": 2.483, "tps": 9.97, "requests": 24, "failed": 0},
+    {"res": "720p", "images": 1, "c": 2, "ttft_s": 4.337, "tps": 9.43, "requests": 24, "failed": 0},
+    {"res": "720p", "images": 1, "c": 4, "ttft_s": 8.275, "tps": 8.59, "requests": 8, "failed": 0},
+    {"res": "720p", "images": 2, "c": 1, "ttft_s": 4.682, "tps": 9.94, "requests": 5, "failed": 0},
+    {"res": "720p", "images": 4, "c": 1, "ttft_s": 9.348, "tps": 9.9, "requests": 5, "failed": 0},
+    {"res": "720p", "images": 8, "c": 1, "ttft_s": 18.702, "tps": 9.83, "requests": 5, "failed": 0},
+    {"res": "720p", "images": 16, "c": 1, "ttft_s": 39.297, "tps": 9.71, "requests": 5, "failed": 0},
+    {"res": "720p", "images": 32, "c": 1, "ttft_s": 90.925, "tps": 9.47, "requests": 5, "failed": 0},
+    {"res": "1080p", "images": 1, "c": 1, "ttft_s": 5.745, "tps": 9.94, "requests": 24, "failed": 0},
+    {"res": "1080p", "images": 1, "c": 2, "ttft_s": 10.904, "tps": 9.64, "requests": 24, "failed": 0},
+    {"res": "1080p", "images": 1, "c": 4, "ttft_s": 19.07, "tps": 8.05, "requests": 24, "failed": 0},
+    {"res": "1080p", "images": 1, "c": 8, "ttft_s": 44.013, "tps": 6.1, "requests": 24, "failed": 0},
+    {"res": "1080p", "images": 1, "c": 16, "ttft_s": 87.451, "tps": 6.11, "requests": 24, "failed": 0},
+    {"res": "1080p", "images": 2, "c": 1, "ttft_s": 11.375, "tps": 9.89, "requests": 5, "failed": 0},
+    {"res": "1080p", "images": 4, "c": 1, "ttft_s": 23.212, "tps": 9.81, "requests": 5, "failed": 0},
+    {"res": "1080p", "images": 8, "c": 1, "ttft_s": 48.227, "tps": 9.66, "requests": 5, "failed": 0},
+    {"res": "2K", "images": 1, "c": 1, "ttft_s": 10.443, "tps": 9.9, "requests": 5, "failed": 0},
+    {"res": "2K", "images": 2, "c": 1, "ttft_s": 21.43, "tps": 9.83, "requests": 5, "failed": 0},
+    {"res": "2K", "images": 4, "c": 1, "ttft_s": 44.051, "tps": 9.7, "requests": 5, "failed": 0},
+    {"res": "2K", "images": 8, "c": 1, "ttft_s": 107.629, "tps": 9.46, "requests": 5, "failed": 0}
+  ],
+  "limits": {
+    "images": {
+      "720p": 64,
+      "1080p": 16,
+      "2K": 16
+    },
+    "cameras": {
+      "720p": 8
+    }
+  },
+  "extra": {
+    "title": {
+      "en": "About this run",
+      "tr": "Bu ölçüm hakkında",
+      "nl": "Over deze meting"
+    },
+    "before": {
+      "en": [
+        "The same checkpoint as the Jetson AGX Thor row (nvidia/Qwen3.8-27B-NVFP4-QAD: NVFP4 and FP8 layers, FP8 KV cache), served with the vLLM command from its model card and thinking on, on the vLLM 0.19 container built for JetPack 6. The model card lists only Blackwell GPUs as supported. Orin has no FP4 or FP8 tensor cores, so vLLM runs the layers with its Marlin weight-only kernels (W4A16 and W8A16), which unpack the weights to 16 bit as they compute; output speed stays near 10 tokens/s.",
+        "vLLM 0.19 could not load this checkpoint as it is: 8 loading fixes were copied from the vLLM nightly code, among them letting the FP8 layers run on Orin and writing the FP8 scale to every part of the merged linear-attention projection. Without that last fix the model answered with meaningless text.",
+        "The weights take about 18 GB of the board's 32 GB, which the CPU and the GPU share. The context was fitted to the memory left: max-model-len 32928 instead of 262144, with the KV cache set to 1.18 GiB (kv-cache-memory-bytes), because the size vLLM measured by itself changed from one start to the next on this board (0.37 to 0.69 GiB). vLLM was given 69% of the memory and at most 8 requests at a time (max-num-seqs 8); the board ran without its desktop.",
+        "With one camera, 480p went up to 32 images per request, the end of the test. At 720p 32 images passed and 64 got no answer within 20 minutes. At 1080p and 2K 8 images passed; at 16 images 1080p got no answer within 20 minutes and at 2K the server ran out of memory and the system stopped it. Cameras: 4 at 720p got their first token within 30 s (on average after 8.3 s); at 8 cameras 6 of 16 requests waited longer."
+      ],
+      "tr": [
+        "Jetson AGX Thor satırıyla aynı checkpoint (nvidia/Qwen3.8-27B-NVFP4-QAD: NVFP4 ve FP8 katmanlar, FP8 KV önbelleği), model kartındaki vLLM komutuyla ve düşünme açık olarak, JetPack 6 için derlenmiş vLLM 0.19 container'ında sunuldu. Model kartı desteklenen donanım olarak yalnızca Blackwell GPU'ları sayar. Orin'de FP4 ya da FP8 tensör çekirdeği yoktur; vLLM katmanları Marlin yalnız-ağırlık çekirdekleriyle (W4A16 ve W8A16) çalıştırır, ağırlıklar hesap sırasında 16 bite açılır; çıktı hızı 10 token/sn civarında kalır.",
+        "vLLM 0.19 bu checkpoint'i olduğu gibi yükleyemedi: vLLM nightly kodundan 8 yükleme düzeltmesi alındı; bunların arasında FP8 katmanların Orin'de çalışmasına izin vermek ve FP8 ölçeğini birleştirilmiş doğrusal dikkat projeksiyonunun her parçasına yazmak var. Bu son düzeltme olmadan model anlamsız metin üretiyordu.",
+        "Ağırlıklar, CPU ile GPU'nun paylaştığı 32 GB belleğin yaklaşık 18 GB'ını tutar. Bağlam kalan belleğe göre ayarlandı: 262144 yerine max-model-len 32928, KV önbelleği 1,18 GiB'a sabitlendi (kv-cache-memory-bytes), çünkü vLLM'in kendi ölçtüğü boyut bu kartta her açılışta değişti (0,37 ile 0,69 GiB arası). vLLM'e belleğin %69'u ve aynı anda en fazla 8 istek (max-num-seqs 8) verildi; kart masaüstü kapalı çalıştı.",
+        "Tek kamerayla 480p'de istek başına 32 görüntüye, testin sonuna kadar gidildi. 720p'de 32 görüntü geçti, 64 görüntüye 20 dakika içinde cevap gelmedi. 1080p ve 2K'da 8 görüntü geçti; 16 görüntüde 1080p'ye 20 dakika içinde cevap gelmedi, 2K'da sunucunun belleği yetmedi ve sistem onu durdurdu. Kameralar: 720p'de 4 kamera ilk token'ı 30 sn içinde aldı (ortalama 8,3 sn'de); 8 kamerada 16 isteğin 6'sı daha uzun bekledi."
+      ],
+      "nl": [
+        "Hetzelfde checkpoint als de Jetson AGX Thor-rij (nvidia/Qwen3.8-27B-NVFP4-QAD: NVFP4- en FP8-lagen, FP8-KV-cache), geserveerd met het vLLM-commando uit de modelkaart en met redeneren aan, in de vLLM 0.19-container voor JetPack 6. De modelkaart noemt alleen Blackwell-GPU's als ondersteund. Orin heeft geen FP4- of FP8-tensorcores, dus vLLM draait de lagen met zijn Marlin-kernels die alleen de gewichten kwantiseren (W4A16 en W8A16) en de gewichten tijdens het rekenen naar 16 bit uitpakken; de uitvoersnelheid blijft rond 10 tokens/s.",
+        "vLLM 0.19 kon dit checkpoint niet zonder meer laden: 8 laadcorrecties werden overgenomen uit de nightly-code van vLLM, waaronder het toestaan van de FP8-lagen op Orin en het schrijven van de FP8-schaal naar elk deel van de samengevoegde lineaire-attentionprojectie. Zonder die laatste correctie antwoordde het model met betekenisloze tekst.",
+        "De gewichten nemen ongeveer 18 GB in van de 32 GB van het bord, die CPU en GPU delen. De context werd aangepast aan het resterende geheugen: max-model-len 32928 in plaats van 262144, met de KV-cache vastgezet op 1,18 GiB (kv-cache-memory-bytes), omdat de grootte die vLLM zelf mat op dit bord per start verschilde (0,37 tot 0,69 GiB). vLLM kreeg 69% van het geheugen en ten hoogste 8 verzoeken tegelijk (max-num-seqs 8); het bord draaide zonder bureaublad.",
+        "Met één camera ging 480p tot 32 beelden per verzoek, het einde van de test. Bij 720p slaagden 32 beelden en kregen 64 beelden binnen 20 minuten geen antwoord. Bij 1080p en 2K slaagden 8 beelden; bij 16 beelden kreeg 1080p binnen 20 minuten geen antwoord en had de server bij 2K te weinig geheugen, waarna het systeem hem stopte. Camera's: 4 bij 720p kregen hun eerste token binnen 30 s (gemiddeld na 8,3 s); bij 8 camera's wachtten 6 van de 16 verzoeken langer."
+      ]
+    }
+  }
+}

@@ -202,6 +202,9 @@ def settings_of(run, conc):
         notes.append("CUDA 13.2 compatibility driver on JetPack 6.2")
     if "nvidia-ai-iot/vllm" in text:
         notes.append("NVIDIA Jetson vLLM container")
+    m = re.search(r"(\d+) checkpoint loading fixes backported from vLLM nightly", text)
+    if m:
+        notes.append(f"{m.group(1)} loading fixes from vLLM nightly")
     return "; ".join(notes) or None
 
 
