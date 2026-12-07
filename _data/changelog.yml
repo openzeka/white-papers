@@ -27,9 +27,9 @@
   type: benchmarks
   run: qwen4-35b-a3b_rtxpro6000_nvfp4_sglang
   text:
-    en: "Qwen4-35B-A3B on an RTX PRO 6000: NVFP4 weights served with SGLang, with MTP speculative decoding (k=3) and a 1M context, measured up to 256 concurrent requests."
-    tr: "Qwen4-35B-A3B, bir RTX PRO 6000 üzerinde: NVFP4 ağırlıklar SGLang ile sunuldu, MTP spekülatif kod çözme (k=3) ve 1M bağlam ile 256 eşzamanlı isteğe kadar ölçüldü."
-    nl: "Qwen4-35B-A3B op een RTX PRO 6000: NVFP4-gewichten geserveerd met SGLang, met MTP-speculatieve decodering (k=3) en een context van 1M, gemeten tot 256 gelijktijdige verzoeken."
+    en: "Qwen4-35B-A3B on an RTX PRO 6000: NVFP4 weights served with SGLang, with DFlash2 speculative decoding (k=8) and a 1M context, measured up to 256 concurrent requests."
+    tr: "Qwen4-35B-A3B, bir RTX PRO 6000 üzerinde: NVFP4 ağırlıklar SGLang ile sunuldu, DFlash2 spekülatif kod çözme (k=8) ve 1M bağlam ile 256 eşzamanlı isteğe kadar ölçüldü."
+    nl: "Qwen4-35B-A3B op een RTX PRO 6000: NVFP4-gewichten geserveerd met SGLang, met DFlash2-speculatieve decodering (k=8) en een context van 1M, gemeten tot 256 gelijktijdige verzoeken."
 
 - date: 2026-12-07
   type: benchmarks

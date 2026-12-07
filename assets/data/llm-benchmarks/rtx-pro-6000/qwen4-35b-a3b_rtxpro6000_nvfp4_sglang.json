@@ -7,9 +7,9 @@
   "quantization": "NVFP4",
   "engine": "SGLang",
   "mtp": true,
-  "mtp_k": 3,
+  "mtp_k": 8,
   "tp": 1,
-  "notes": "Speculative MTP k=3, 1M context. Model: RadixArk/Qwen4-35B-A3B-NVFP4",
+  "notes": "DFlash2 k=8, draft model RadixArk/Qwen4-35B-A3B-Dflash2, 1M context. Model: RadixArk/Qwen4-35B-A3B-NVFP4",
   "sources": [],
   "data_points": [
     {
