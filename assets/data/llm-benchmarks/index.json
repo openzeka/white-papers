@@ -428,6 +428,21 @@
       "path": "rtx-pro-6000/device.json",
       "runs": [
         {
+          "id": "qwen4-35b-a3b_rtxpro6000_fp8_vllm",
+          "model": "Qwen4-35B-A3B",
+          "path": "rtx-pro-6000/qwen4-35b-a3b_rtxpro6000_fp8_vllm.json"
+        },
+        {
+          "id": "qwen4-35b-a3b_rtxpro6000_nvfp4_sglang",
+          "model": "Qwen4-35B-A3B",
+          "path": "rtx-pro-6000/qwen4-35b-a3b_rtxpro6000_nvfp4_sglang.json"
+        },
+        {
+          "id": "qwen4-35b-a3b_rtxpro6000_bf16_vllm",
+          "model": "Qwen4-35B-A3B",
+          "path": "rtx-pro-6000/qwen4-35b-a3b_rtxpro6000_bf16_vllm.json"
+        },
+        {
           "id": "inkling-2-mini_rtxpro6000_mxfp8_vllm",
           "model": "Inkling-2-Mini",
           "path": "rtx-pro-6000/inkling-2-mini_rtxpro6000_mxfp8_vllm.json"

@@ -15,6 +15,30 @@
 # site features, fixes and corrections, renames, tooling. Running text names no company.
 # Check with: python3 _tools/check_changelog.py
 
+- date: 2026-12-07
+  type: benchmarks
+  run: qwen4-35b-a3b_rtxpro6000_fp8_vllm
+  text:
+    en: "Qwen4-35B-A3B on an RTX PRO 6000: FP8 weights served with vLLM, with MTP speculative decoding (k=3) and a 1M context, measured up to 256 concurrent requests."
+    tr: "Qwen4-35B-A3B, bir RTX PRO 6000 üzerinde: FP8 ağırlıklar vLLM ile sunuldu, MTP spekülatif kod çözme (k=3) ve 1M bağlam ile 256 eşzamanlı isteğe kadar ölçüldü."
+    nl: "Qwen4-35B-A3B op een RTX PRO 6000: FP8-gewichten geserveerd met vLLM, met MTP-speculatieve decodering (k=3) en een context van 1M, gemeten tot 256 gelijktijdige verzoeken."
+
+- date: 2026-12-07
+  type: benchmarks
+  run: qwen4-35b-a3b_rtxpro6000_nvfp4_sglang
+  text:
+    en: "Qwen4-35B-A3B on an RTX PRO 6000: NVFP4 weights served with SGLang, with MTP speculative decoding (k=3) and a 1M context, measured up to 256 concurrent requests."
+    tr: "Qwen4-35B-A3B, bir RTX PRO 6000 üzerinde: NVFP4 ağırlıklar SGLang ile sunuldu, MTP spekülatif kod çözme (k=3) ve 1M bağlam ile 256 eşzamanlı isteğe kadar ölçüldü."
+    nl: "Qwen4-35B-A3B op een RTX PRO 6000: NVFP4-gewichten geserveerd met SGLang, met MTP-speculatieve decodering (k=3) en een context van 1M, gemeten tot 256 gelijktijdige verzoeken."
+
+- date: 2026-12-07
+  type: benchmarks
+  run: qwen4-35b-a3b_rtxpro6000_bf16_vllm
+  text:
+    en: "Qwen4-35B-A3B on an RTX PRO 6000: BF16 weights served with vLLM, partly offloaded to CPU memory, with MTP speculative decoding (k=3) and a 1M context, measured up to 128 concurrent requests."
+    tr: "Qwen4-35B-A3B, bir RTX PRO 6000 üzerinde: BF16 ağırlıkların bir kısmı CPU belleğine taşınarak (offloading) vLLM ile sunuldu, MTP spekülatif kod çözme (k=3) ve 1M bağlam ile 128 eşzamanlı isteğe kadar ölçüldü."
+    nl: "Qwen4-35B-A3B op een RTX PRO 6000: BF16-gewichten geserveerd met vLLM, deels geoffload naar CPU-geheugen, met MTP-speculatieve decodering (k=3) en een context van 1M, gemeten tot 128 gelijktijdige verzoeken."
+
 - date: 2026-12-04
   type: benchmarks
   run: qwen4-35b-a3b_1spark_nvfp4_sglang_mtp

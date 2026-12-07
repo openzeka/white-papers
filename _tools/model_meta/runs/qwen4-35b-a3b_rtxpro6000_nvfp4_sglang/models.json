@@ -1,0 +1,14 @@
+{
+  "object": "list",
+  "data": [
+    {
+      "id": "RadixArk/Qwen4-35B-A3B-NVFP4",
+      "object": "model",
+      "created": 1796637660,
+      "owned_by": "sglang",
+      "root": "RadixArk/Qwen4-35B-A3B-NVFP4",
+      "parent": null,
+      "max_model_len": 1048576
+    }
+  ]
+}
