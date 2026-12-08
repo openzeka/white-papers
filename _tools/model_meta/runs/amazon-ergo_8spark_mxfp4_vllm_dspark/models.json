@@ -1,0 +1,30 @@
+{
+  "object": "list",
+  "data": [
+    {
+      "id": "Amazon-FMR/Ergo",
+      "object": "model",
+      "created": 1796650761,
+      "owned_by": "vllm",
+      "root": "/cache/huggingface/hub/models--Amazon-FMR--Ergo/snapshots/6c3135eb42c8ef2ae46eb693e1a503f57432ff26",
+      "parent": null,
+      "max_model_len": 262144,
+      "permission": [
+        {
+          "id": "modelperm-a340813058f6c002",
+          "object": "model_permission",
+          "created": 1796650761,
+          "allow_create_engine": false,
+          "allow_sampling": true,
+          "allow_logprobs": true,
+          "allow_search_indices": false,
+          "allow_view": true,
+          "allow_fine_tuning": false,
+          "organization": "*",
+          "group": null,
+          "is_blocking": false
+        }
+      ]
+    }
+  ]
+}

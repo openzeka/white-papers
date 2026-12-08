@@ -16,6 +16,14 @@
 # Check with: python3 _tools/check_changelog.py
 
 - date: 2026-12-08
+  type: benchmarks
+  run: amazon-ergo_8spark_mxfp4_vllm_dspark
+  text:
+    en: "Amazon-Ergo on eight DGX Sparks: MXFP4 weights served with vLLM across 8 nodes at TP=8, with DSpark speculative decoding (k=8) and a 256K context, measured up to 8 concurrent requests."
+    tr: "Amazon-Ergo, sekiz DGX Spark üzerinde: MXFP4 ağırlıklar vLLM ile TP=8 olarak 8 düğüme dağıtıldı; DSpark spekülatif kod çözme (k=8) ve 256K bağlam ile 8 eşzamanlı isteğe kadar ölçüldü."
+    nl: "Amazon-Ergo op acht DGX Sparks: MXFP4-gewichten geserveerd met vLLM over 8 nodes met TP=8, met DSpark-speculatieve decodering (k=8) en een context van 256K, gemeten tot 8 gelijktijdige verzoeken."
+
+- date: 2026-12-08
   type: vlm
   vlm: qwen4-35b-a3b_rtxpro6000_nvfp4_sglang
   text:
