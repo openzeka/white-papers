@@ -75,6 +75,7 @@ MODELS = {
     "nvidia/Qwen3.6-35B-A3B-NVFP4": ("Qwen3.6-35B-A3B", "Qwen/Qwen3.6-35B-A3B", "35B", "nvidia/Qwen3.6-35B-A3B-NVFP4"),
     "Qwen3.8-27B": ("Qwen3.8-27B", "Qwen/Qwen3.8-27B", "27B", None),
     "nvidia/Qwen3.8-27B-NVFP4-QAD": ("Qwen3.8-27B", "Qwen/Qwen3.8-27B", "27B", "nvidia/Qwen3.8-27B-NVFP4-QAD"),
+    "RadixArk/Qwen4-35B-A3B-NVFP4": ("Qwen4-35B-A3B", "Qwen/Qwen4-35B-A3B", "35B", "RadixArk/Qwen4-35B-A3B-NVFP4"),
     "gemma-4-26B-it": ("Gemma-4-26B-A4B-it", "google/gemma-4-26B-A4B-it", "26B", None),
     "gemma-4-31B-it": ("Gemma-4-31B-it", "google/gemma-4-31B-it", "31B", None),
     "nvidia/Gemma-4-31B-IT-NVFP4": ("Gemma-4-31B-it", "google/gemma-4-31B-it", "31B", "nvidia/Gemma-4-31B-IT-NVFP4"),
@@ -149,6 +150,8 @@ def engine_of(s):
         name, m = "llama.cpp", re.match(r"llama\.cpp (\S+)", s)
     elif s.startswith("vLLM"):
         name, m = "vLLM", re.match(r"vLLM (\d[\w.+]*)", s)  # 0.28.0, or a nightly's 0.32.0rc1.dev190+g3f1bcfd82
+    elif s.startswith("SGLang"):
+        name, m = "SGLang", re.match(r"SGLang (\d[\w.+]*)", s)
     else:
         sys.exit(f"unknown engine {s!r}")
     return name, m.group(1) if m else None
@@ -179,6 +182,9 @@ def settings_of(run, conc):
     m = re.search(r"DSpark speculative decoding k=(\d+)", text)
     if m:
         notes.append(f"DSpark speculative decoding (k={m.group(1)})")
+    m = re.search(r"DFlash2 speculative decoding k=(\d+)", text)
+    if m:
+        notes.append(f"DFlash2 speculative decoding (k={m.group(1)})")
     m = re.search(r"(\d+) parallel slots", (conc or {}).get("engine", ""))
     if m:
         notes.append(f"{m.group(1)} parallel slots")
@@ -192,6 +198,9 @@ def settings_of(run, conc):
         cl = ((conc or {}).get("perf_settings") or {}).get("camera_limit") or {}
         if cl.get("max_num_seqs") and cl.get("levels") and str(cl["max_num_seqs"]) != m.group(1):
             notes[-1] += f" ({cl['resolution']}, {min(cl['levels'])} or more cameras: {cl['max_num_seqs']})"
+    m = re.search(r"max-running-requests (\d+)", text)
+    if m:
+        notes.append(f"max-running-requests {m.group(1)}")
     m = (re.search(r"max-model-len (\d+)", text)
          if "shared server as deployed" in text or "model card command" in text else None)
     if m:

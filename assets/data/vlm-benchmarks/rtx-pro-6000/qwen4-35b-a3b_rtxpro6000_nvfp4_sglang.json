@@ -1,0 +1,93 @@
+{
+  "id": "qwen4-35b-a3b_rtxpro6000_nvfp4_sglang",
+  "model": "Qwen4-35B-A3B",
+  "device": "RTX PRO 6000",
+  "quantization": "NVFP4",
+  "engine": "SGLang",
+  "engine_version": "0.5.24.dev1+gcd1dc28",
+  "platform": null,
+  "served_repo": "RadixArk/Qwen4-35B-A3B-NVFP4",
+  "notes": "prefix cache on, unique images per request; thinking on; DFlash2 speculative decoding (k=8); max-running-requests 48; max-model-len 1048576",
+  "data_points": [
+    {"res": "480p", "images": 1, "c": 1, "ttft_s": 0.153, "tps": 262.59, "requests": 24, "failed": 0},
+    {"res": "480p", "images": 1, "c": 2, "ttft_s": 0.174, "tps": 195.87, "requests": 24, "failed": 0},
+    {"res": "480p", "images": 1, "c": 4, "ttft_s": 0.219, "tps": 144.84, "requests": 24, "failed": 0},
+    {"res": "480p", "images": 1, "c": 8, "ttft_s": 0.292, "tps": 115.47, "requests": 24, "failed": 0},
+    {"res": "480p", "images": 1, "c": 16, "ttft_s": 0.523, "tps": 91.01, "requests": 24, "failed": 0},
+    {"res": "480p", "images": 2, "c": 1, "ttft_s": 0.195, "tps": 265.87, "requests": 5, "failed": 0},
+    {"res": "480p", "images": 4, "c": 1, "ttft_s": 0.254, "tps": 262.54, "requests": 5, "failed": 0},
+    {"res": "480p", "images": 8, "c": 1, "ttft_s": 0.444, "tps": 258.11, "requests": 5, "failed": 0},
+    {"res": "480p", "images": 16, "c": 1, "ttft_s": 0.886, "tps": 247.43, "requests": 5, "failed": 0},
+    {"res": "480p", "images": 32, "c": 1, "ttft_s": 1.716, "tps": 248.59, "requests": 5, "failed": 0},
+    {"res": "720p", "images": 1, "c": 1, "ttft_s": 0.185, "tps": 255.08, "requests": 24, "failed": 0},
+    {"res": "720p", "images": 1, "c": 2, "ttft_s": 0.226, "tps": 203.51, "requests": 24, "failed": 0},
+    {"res": "720p", "images": 1, "c": 4, "ttft_s": 0.284, "tps": 147.89, "requests": 24, "failed": 0},
+    {"res": "720p", "images": 1, "c": 8, "ttft_s": 0.463, "tps": 114.29, "requests": 24, "failed": 0},
+    {"res": "720p", "images": 1, "c": 16, "ttft_s": 1.188, "tps": 82.19, "requests": 32, "failed": 0},
+    {"res": "720p", "images": 1, "c": 32, "ttft_s": 1.514, "tps": 42.84, "requests": 64, "failed": 0},
+    {"res": "720p", "images": 1, "c": 64, "ttft_s": 3.688, "tps": 32.42, "requests": 128, "failed": 0},
+    {"res": "720p", "images": 1, "c": 128, "ttft_s": 10.284, "tps": 28.81, "requests": 256, "failed": 0},
+    {"res": "720p", "images": 1, "c": 192, "ttft_s": 16.833, "tps": 26.73, "requests": 384, "failed": 0},
+    {"res": "720p", "images": 1, "c": 224, "ttft_s": 19.844, "tps": 26.32, "requests": 448, "failed": 0},
+    {"res": "720p", "images": 1, "c": 240, "ttft_s": 21.772, "tps": 26.09, "requests": 480, "failed": 0},
+    {"res": "720p", "images": 2, "c": 1, "ttft_s": 0.28, "tps": 269.27, "requests": 5, "failed": 0},
+    {"res": "720p", "images": 4, "c": 1, "ttft_s": 0.553, "tps": 252.53, "requests": 5, "failed": 0},
+    {"res": "720p", "images": 8, "c": 1, "ttft_s": 1.054, "tps": 241.26, "requests": 5, "failed": 0},
+    {"res": "720p", "images": 16, "c": 1, "ttft_s": 2.019, "tps": 287.39, "requests": 5, "failed": 0},
+    {"res": "720p", "images": 32, "c": 1, "ttft_s": 4.067, "tps": 257.67, "requests": 5, "failed": 0},
+    {"res": "720p", "images": 64, "c": 1, "ttft_s": 8.102, "tps": 251.48, "requests": 3, "failed": 0},
+    {"res": "720p", "images": 128, "c": 1, "ttft_s": 16.227, "tps": 234.53, "requests": 3, "failed": 0},
+    {"res": "720p", "images": 256, "c": 1, "ttft_s": 31.978, "tps": 252.82, "requests": 3, "failed": 0},
+    {"res": "1080p", "images": 1, "c": 1, "ttft_s": 0.384, "tps": 251.35, "requests": 24, "failed": 0},
+    {"res": "1080p", "images": 1, "c": 2, "ttft_s": 0.615, "tps": 228.22, "requests": 24, "failed": 0},
+    {"res": "1080p", "images": 1, "c": 4, "ttft_s": 0.951, "tps": 171.33, "requests": 24, "failed": 0},
+    {"res": "1080p", "images": 1, "c": 8, "ttft_s": 1.248, "tps": 90.01, "requests": 24, "failed": 0},
+    {"res": "1080p", "images": 1, "c": 16, "ttft_s": 2.679, "tps": 71.19, "requests": 24, "failed": 0},
+    {"res": "1080p", "images": 2, "c": 1, "ttft_s": 0.765, "tps": 246.44, "requests": 5, "failed": 0},
+    {"res": "1080p", "images": 4, "c": 1, "ttft_s": 1.546, "tps": 278.57, "requests": 5, "failed": 0},
+    {"res": "1080p", "images": 8, "c": 1, "ttft_s": 2.796, "tps": 248.85, "requests": 5, "failed": 0},
+    {"res": "1080p", "images": 16, "c": 1, "ttft_s": 5.634, "tps": 238.38, "requests": 5, "failed": 0},
+    {"res": "1080p", "images": 32, "c": 1, "ttft_s": 11.266, "tps": 250.48, "requests": 5, "failed": 0},
+    {"res": "2K", "images": 1, "c": 1, "ttft_s": 0.844, "tps": 259.08, "requests": 5, "failed": 0},
+    {"res": "2K", "images": 2, "c": 1, "ttft_s": 1.627, "tps": 255.47, "requests": 5, "failed": 0},
+    {"res": "2K", "images": 4, "c": 1, "ttft_s": 3.142, "tps": 255.81, "requests": 5, "failed": 0},
+    {"res": "2K", "images": 8, "c": 1, "ttft_s": 6.161, "tps": 234.89, "requests": 5, "failed": 0},
+    {"res": "2K", "images": 16, "c": 1, "ttft_s": 12.396, "tps": 255.22, "requests": 5, "failed": 0},
+    {"res": "2K", "images": 32, "c": 1, "ttft_s": 24.761, "tps": 238.33, "requests": 5, "failed": 0}
+  ],
+  "limits": {
+    "images": {
+      "720p": 512
+    },
+    "cameras": {
+      "720p": 256
+    }
+  },
+  "extra": {
+    "title": {
+      "en": "About this run",
+      "tr": "Bu ölçüm hakkında",
+      "nl": "Over deze meting"
+    },
+    "before": {
+      "en": [
+        "Measured on a shared RTX PRO 6000 Blackwell Workstation Edition (96 GB, single GPU) as deployed: the RadixArk/Qwen4-35B-A3B-NVFP4 checkpoint served with SGLang 0.5.24 (lmsysorg/sglang:qwen4), DFlash2 speculative decoding (k=8, draft model RadixArk/Qwen4-35B-A3B-Dflash2), and a 1M context window (max-model-len 1048576). Thinking stays on (server default, qwen4 reasoning parser): time to first token is the time to the first reasoning token — image encoding and prefill finish by then — and the 128 output tokens include reasoning. Single-camera output speed stays between 235 and 287 tokens/s across resolutions and image counts.",
+        "The server ran with radix prefix caching enabled (SGLang default), mem-fraction-static 0.85, chunked-prefill-size 8192, and max-running-requests 48 (42 effective running slots). Every request carried unique image pixels so prefix caches never hit. Weights occupy 42.4 GB and the KV cache holds 15.3 GB (790,912 tokens capacity).",
+        "With one camera, 480p, 1080p and 2K all passed up to 32 images per request, the end of the standard grid (1.72 s, 11.27 s and 24.76 s mean TTFT). At 720p, the extended test passed up to 256 images per request (31.98 s mean TTFT, 252.8 tokens/s); at 512 images the server ran out of GPU memory (CUDA OOM with 93.4 GiB allocated) and exited.",
+        "Cameras at 720p (1 image per request): up to 32 cameras stayed within the 3 s target (1.51 s mean TTFT), and up to 240 cameras received their first token within 30 s (21.77 s mean TTFT, 480/480 completed). At 256 cameras, 5 of 512 requests timed out past 30 s as requests queued beyond the 42 effective running slots."
+      ],
+      "tr": [
+        "Paylaşılan bir RTX PRO 6000 Blackwell Workstation Edition (96 GB, tek GPU) üzerinde kurulu olduğu ayarla ölçüldü: RadixArk/Qwen4-35B-A3B-NVFP4 checkpoint'i SGLang 0.5.24 (lmsysorg/sglang:qwen4), DFlash2 spekülatif kod çözme (k=8, draft model RadixArk/Qwen4-35B-A3B-Dflash2) ve 1M bağlam penceresi (max-model-len 1048576) ile sunuldu. Düşünme açıktır (sunucu varsayılanı, qwen4 reasoning parser): ilk token süresi ilk düşünme token'ına kadar geçen süredir — görüntü kodlama ve prefill o ana kadar tamamlanır — ve 128 çıktı token'ına düşünme metni de dahildir. Tek kamerada çıktı hızı çözünürlük ve görüntü sayısı boyunca 235 ile 287 token/s arasında kalır.",
+        "Sunucu radix önek önbelleği açık (SGLang varsayılanı), mem-fraction-static 0.85, chunked-prefill-size 8192 ve max-running-requests 48 (etkin 42 eşzamanlı yuva) ile çalıştı. Önbellek isabetini önlemek için her istekte benzersiz görüntü pikselleri gönderildi. Ağırlıklar 42.4 GB, KV cache 15.3 GB (790,912 token kapasitesi) yer tutar.",
+        "Tek kamerayla 480p, 1080p ve 2K çözünürlüklerinin tamamı standart testin sonu olan istek başına 32 görüntüye kadar geçti (ortalama TTFT sırasıyla 1.72 s, 11.27 s ve 24.76 s). 720p genişletilmiş testte istek başına 256 görüntüye kadar geçildi (ortalama TTFT 31.98 s, 252.8 token/s); 512 görüntüde sunucu GPU belleğini tüketti (93.4 GiB dolu, CUDA OOM) ve kapandı.",
+        "720p kameralar (istek başına 1 görüntü): 32 kameraya kadar 3 s hedefinin altında kalındı (ortalama TTFT 1.51 s) ve 240 kameraya kadar tüm istekler ilk token'ı 30 s içinde aldı (ortalama TTFT 21.77 s, 480/480 tamamlandı). 256 kamerada, etkin 42 yuvanın üzerindeki istekler kuyruklanınca 512 isteğin 5'i 30 s sınırını aştı."
+      ],
+      "nl": [
+        "Gemeten op een gedeelde RTX PRO 6000 Blackwell Workstation Edition (96 GB, enkele GPU) zoals uitgerold: het checkpoint RadixArk/Qwen4-35B-A3B-NVFP4 geserveerd met SGLang 0.5.24 (lmsysorg/sglang:qwen4), DFlash2-speculatieve decodering (k=8, draftmodel RadixArk/Qwen4-35B-A3B-Dflash2) en een contextvenster van 1M (max-model-len 1048576). Redeneren staat aan (serverstandaard, qwen4 reasoning parser): de tijd tot het eerste token is de tijd tot het eerste redeneertoken — beeldcodering en prefill zijn dan afgerond — en de 128 uitvoertokens omvatten de redenering. De uitvoersnelheid met één camera blijft tussen 235 en 287 tokens/s over alle resoluties en aantallen beelden.",
+        "De server draaide met radix-prefixcache aan (SGLang-standaard), mem-fraction-static 0.85, chunked-prefill-size 8192 en max-running-requests 48 (42 effectieve lopende slots). Elk verzoek bevatte unieke beeldpixels zodat de prefixcache nooit trof. De gewichten nemen 42.4 GB in en de KV-cache 15.3 GB (capaciteit 790,912 tokens).",
+        "Met één camera slaagden 480p, 1080p en 2K allemaal tot 32 beelden per verzoek, het einde van het standaardraster (gemiddelde TTFT 1.72 s, 11.27 s en 24.76 s). Bij 720p slaagde de uitgebreide test tot 256 beelden per verzoek (gemiddelde TTFT 31.98 s, 252.8 tokens/s); bij 512 beelden raakte het GPU-geheugen vol (CUDA OOM bij 93.4 GiB in gebruik) en stopte de server.",
+        "Camera's bij 720p (1 beeld per verzoek): tot 32 camera's bleven binnen het doel van 3 s (gemiddelde TTFT 1.51 s), en tot 240 camera's kregen hun eerste token binnen 30 s (gemiddelde TTFT 21.77 s, 480/480 voltooid). Bij 256 camera's overschreden 5 van de 512 verzoeken de grens van 30 s doordat verzoeken boven de 42 effectieve slots in de wachtrij kwamen."
+      ]
+    }
+  }
+}

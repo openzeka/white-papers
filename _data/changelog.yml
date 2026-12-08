@@ -15,6 +15,14 @@
 # site features, fixes and corrections, renames, tooling. Running text names no company.
 # Check with: python3 _tools/check_changelog.py
 
+- date: 2026-12-08
+  type: vlm
+  vlm: qwen4-35b-a3b_rtxpro6000_nvfp4_sglang
+  text:
+    en: "Qwen4-35B-A3B on an RTX PRO 6000: NVFP4 weights served with SGLang, DFlash2 speculative decoding (k=8) and thinking on, measured with up to 240 cameras and up to 256 images per request."
+    tr: "Qwen4-35B-A3B, bir RTX PRO 6000 üzerinde: NVFP4 ağırlıklar SGLang, DFlash2 spekülatif kod çözme (k=8) ve düşünme açık olarak sunuldu; 240 kameraya ve istek başına 256 görüntüye kadar ölçüldü."
+    nl: "Qwen4-35B-A3B op een RTX PRO 6000: NVFP4-gewichten geserveerd met SGLang, DFlash2-speculatieve decodering (k=8) en redeneren aan, gemeten met tot 240 camera's en tot 256 beelden per verzoek."
+
 - date: 2026-12-07
   type: benchmarks
   run: qwen4-35b-a3b_rtxpro6000_fp8_vllm
