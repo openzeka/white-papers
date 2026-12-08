@@ -2,7 +2,7 @@
   "id": "qwen4-35b-a3b_1spark_fp16_sglang_mtp",
   "model": "Qwen4-35B-A3B",
   "params": "35B",
-  "intelligence_index": null,
+  "intelligence_index": 45.5,
   "device": "1× DGX Spark",
   "quantization": "FP16",
   "engine": "SGLang",

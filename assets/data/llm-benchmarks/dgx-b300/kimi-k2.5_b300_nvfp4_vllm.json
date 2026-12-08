@@ -2,7 +2,7 @@
   "id": "kimi-k2.5_b300_nvfp4_vllm",
   "model": "Kimi-K2.5",
   "params": "1.03T",
-  "intelligence_index": 27.1,
+  "intelligence_index": 27.2,
   "device": "DGX B300",
   "quantization": "NVFP4",
   "engine": "vLLM",

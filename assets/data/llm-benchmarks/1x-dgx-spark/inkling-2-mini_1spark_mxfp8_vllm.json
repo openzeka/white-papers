@@ -2,7 +2,7 @@
   "id": "inkling-2-mini_1spark_mxfp8_vllm",
   "model": "Inkling-2-Mini",
   "params": "26.4B",
-  "intelligence_index": 41.1,
+  "intelligence_index": 41.6,
   "device": "1× DGX Spark",
   "quantization": "MXFP8",
   "engine": "vLLM",

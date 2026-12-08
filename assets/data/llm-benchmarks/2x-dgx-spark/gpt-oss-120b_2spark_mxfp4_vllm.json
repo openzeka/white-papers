@@ -2,7 +2,7 @@
   "id": "gpt-oss-120b_2spark_mxfp4_vllm",
   "model": "GPT-OSS 120B",
   "params": "120B",
-  "intelligence_index": 14.9,
+  "intelligence_index": 15.0,
   "device": "2× DGX Spark",
   "quantization": "MXFP4",
   "engine": "vLLM",

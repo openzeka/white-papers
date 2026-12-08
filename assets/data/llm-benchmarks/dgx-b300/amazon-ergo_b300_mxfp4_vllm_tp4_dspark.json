@@ -2,7 +2,7 @@
   "id": "amazon-ergo_b300_mxfp4_vllm_tp4_dspark",
   "model": "Amazon-Ergo",
   "params": "1.1T",
-  "intelligence_index": null,
+  "intelligence_index": 63.0,
   "device": "DGX B300",
   "quantization": "MXFP4",
   "engine": "vLLM",

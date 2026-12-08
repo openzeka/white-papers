@@ -2,7 +2,7 @@
   "id": "qwen4-35b-a3b_rtxpro6000_bf16_vllm",
   "model": "Qwen4-35B-A3B",
   "params": "35B",
-  "intelligence_index": null,
+  "intelligence_index": 45.5,
   "device": "RTX PRO 6000",
   "quantization": "BF16",
   "engine": "vLLM",

@@ -2,7 +2,7 @@
   "id": "nemotron-3-ultra_b300_default_vllm",
   "model": "Nemotron-3-Ultra",
   "params": "550B",
-  "intelligence_index": 23.6,
+  "intelligence_index": 23.7,
   "device": "DGX B300",
   "quantization": "BF16",
   "engine": "vLLM",

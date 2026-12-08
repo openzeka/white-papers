@@ -2,7 +2,7 @@
   "id": "gpt-oss-120b_rtxpro6000_mxfp4_vllm",
   "model": "GPT-OSS 120B",
   "params": "120B",
-  "intelligence_index": 14.9,
+  "intelligence_index": 15.0,
   "device": "RTX PRO 6000",
   "quantization": "MXFP4",
   "engine": "vLLM",
