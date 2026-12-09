@@ -12,13 +12,15 @@ description: >-
   het mechanisme en vergelijkt een schatting op basis van de modelarchitectuur met metingen van GLM-5.3 op TP8 en GLM-5.3-Flash
   op TP4 met echte 100G-links.
 permalink: /papers/dgx-spark-link-speed-tensor-parallel/
-last_modified_date: 2026-11-23
+last_modified_date: 2026-11-26
 toc: true
 ---
 
 > **Publicatiedatum:** oktober 2026
 > **Reikwijdte:** Hoe tensorparallelle (TP) inferentie het netwerk tussen DGX Spark-systemen gebruikt, hoe u het effect van een gehalveerde linksnelheid schat op basis van de architectuur van het model en de instellingen van de inferentie-engine, een gemeten vergelijking van 200 Gb/s-links en geëmuleerde 100 Gb/s-links op 8× DGX Spark met GLM-5.3 op TP8, en van 200 Gb/s-links en echte 100 Gb/s-links op 4× DGX Spark met GLM-5.3-Flash op TP4.
 > **Opmerking:** De metingen gelden voor de modellen, de inferentie-engines, de versies en de instellingen in Secties 7 en 12. De schattingsmethode van Secties 3–6 is overdraagbaar naar andere modellen en instellingen; de gemeten getallen zijn dat niet.
+
+{% include updates.html %}
 
 {% include company/block.html name="prepared_by" %}
 
@@ -474,7 +476,7 @@ Dit is een projectie. GLM-5.3 is niet getest op 2 of 4 Sparks. Met de ingestelde
 
 # Deel III: Echte 100 Gb/s-links
 
-## 11. Echte 100 Gb/s-links opbouwen
+## 11. Echte 100 Gb/s-links opbouwen {#real-100g-links}
 
 Als de workload op de geëmuleerde link aan uw eisen voldoet, kunt u echte 100 Gb/s-links testen. Het experiment met vier Sparks laat zien hoe nauwkeurig dezelfde methode de extra wachttijd tot het eerste token op echte kabels voorspelt.
 
@@ -630,7 +632,7 @@ Bij beide linksnelheden verdeelde NCCL zijn verkeer gelijkmatig over de twee net
 
 ---
 
-## 13. Resultaten: 200 Gb/s versus echte 100 Gb/s op TP4
+## 13. Resultaten: 200 Gb/s versus echte 100 Gb/s op TP4 {#real-100g-results}
 
 ### 13.1. Het verkeer in elke test
 

@@ -12,7 +12,7 @@ description: >-
   bir kameranın yanıtı için ne kadar bekleyebileceğini belirleyin ve her
   yapılandırmanın kaç kameraya yetiştiğini görün.
 permalink: /vlm-inference-benchmarks/
-last_modified_date: 2026-10-13
+last_modified_date: 2026-11-17
 toc: false
 ---
 
@@ -23,6 +23,8 @@ izleyebilir? Kameralarınızın gönderdiği görüntü boyutunu seçin ve bir k
 yanıtı için ne kadar bekleyebileceğini belirleyin; tablo, ölçtüğümüz her
 yapılandırma için güncellenir. Bir satırın her kamera sayısındaki ölçümlerini,
 sonuçların açıklamasını ve grafiğini görmek için satırı açabilirsiniz.
+
+{% include updates.html compact=true %}
 
 <details class="bt-howto">
 <summary>Benchmark gezgini nasıl kullanılır?</summary>

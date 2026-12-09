@@ -1,0 +1,56 @@
+{%- comment -%}
+  The white paper contents, by category (_data/paper_categories.yml): per
+  category a heading, one line of description and a table of its papers,
+  newest first — Title | Topic | Platform | Published, as the /papers/ table
+  always had (Published added). The explorers follow in a table of their own.
+
+    {% include paper-catalog.html %}      /papers/: every category, then the explorers
+
+  A category is a heading here and a label in the sidebar, never a page or a
+  link (Emre, 8 Dec 2026). Papers are found by oz_category and ordered by
+  oz_rank, both set by _plugins/paper_categories.rb (publication date, newest
+  first), so these tables and the sidebar agree. Topic and platform come from the data file; title,
+  date and link from the paper. A paper with updates
+  (_data/updates/<page_id>.yml) also shows the month of its latest.
+
+  The tables are the theme's markdown-table markup (div.table-wrapper >
+  table), so they look like every other table on the site; .oz-ptable adds
+  the column widths and the narrow-screen layout. Links are permalinks;
+  relative_url adds the /tr or /nl prefix.
+{%- endcomment -%}
+{%- assign cat_data = site.data.paper_categories -%}
+{%- assign s = site.data[page.lang].strings.catalog -%}
+{%- assign months = site.data[page.lang].strings.months -%}
+{%- assign upd_label = site.data[page.lang].strings.updates.card_updated -%}
+{%- assign langpages = site.pages | where: "lang", page.lang -%}
+{%- capture thead -%}
+<thead><tr><th>{{ s.col_title }}</th><th>{{ s.col_topic }}</th><th>{{ s.col_platform }}</th><th>{{ s.col_date }}</th></tr></thead>
+{%- endcapture -%}
+<div class="oz-catalog">
+{%- for c in cat_data.categories %}
+{%- assign items = langpages | where: "oz_category", c.id | sort: "oz_rank" %}
+<h2 class="oz-cat-h" id="{{ c.id }}">{{ c.title[page.lang] }} <span class="oz-cat-n">{{ s.count | replace: "%n", items.size }}</span></h2>
+<p class="oz-cat-desc">{{ c.description[page.lang] }}</p>
+<div class="table-wrapper"><table class="oz-ptable">
+{{ thead }}
+<tbody>
+{%- for p in items %}
+{%- assign e = c.papers | where: "id", p.page_id | first %}
+{%- include paper-catalog-row.html p=p e=e %}
+{%- endfor %}
+</tbody>
+</table></div>
+{%- endfor %}
+
+<h2 class="oz-cat-h" id="explorers">{{ s.explorers }} <span class="oz-cat-n">{{ s.explorers_count | replace: "%n", cat_data.explorers.size }}</span></h2>
+<p class="oz-cat-desc">{{ s.explorers_desc }}</p>
+<div class="table-wrapper"><table class="oz-ptable">
+{{ thead }}
+<tbody>
+{%- for e in cat_data.explorers %}
+{%- assign p = langpages | where: "page_id", e.id | first %}
+{%- include paper-catalog-row.html p=p e=e %}
+{%- endfor %}
+</tbody>
+</table></div>
+</div>

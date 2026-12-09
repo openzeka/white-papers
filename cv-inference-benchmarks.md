@@ -11,7 +11,7 @@ description: >-
   sustains, how it falls as cameras are added, and how many cameras it carries
   at your target FPS.
 permalink: /cv-inference-benchmarks/
-last_modified_date: 2026-09-24
+last_modified_date: 2026-11-04
 toc: false
 ---
 
@@ -21,6 +21,8 @@ How many cameras can this device run this model on, and at what frame rate?
 Pick a device and a model, set the frame rate you consider acceptable, and the
 table answers for every configuration we have measured. Expand a row to see the
 full camera sweep and its curve.
+
+{% include updates.html compact=true %}
 
 <details class="bt-howto">
 <summary>How to use the benchmark explorer</summary>

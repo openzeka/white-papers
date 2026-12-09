@@ -20,6 +20,8 @@ toc: true
 > **Reikwijdte:** Een integrale beslisgids die begint bij de vraag waarom een lokale LLM nodig is en voor wie, en doorloopt tot en met de keuze van hardware → model → software.
 > **Opmerking:** Dit vakgebied verandert zelfs op korte termijn zeer sterk. De productnamen, prijzen en benchmarkresultaten hieronder gelden per juni 2026; wat blijft, zijn niet de namen, maar de categorieën en de beslislogica. Aan de hardwarekant wordt bewust alleen NVIDIA behandeld — de belangrijkste reden is het CUDA-ecosysteem (zie paragraaf 4.1).
 
+{% include updates.html %}
+
 ---
 
 {:.no_toc}
@@ -129,7 +131,7 @@ De belangrijkste reden om voor lokale LLM-hardware voor NVIDIA te kiezen, is **C
 
 Daarom wordt in deze hele handleiding aan de hardwarekant alleen NVIDIA behandeld; alternatieve platforms hebben dit niveau van volwassenheid en ecosysteembreedte nog niet bereikt. Waar in de klassieke IT CPU + RAM + opslag vaak volstaat, bepaalt bij LLM's **de GPU-keuze rechtstreeks of het model überhaupt kan draaien**: VRAM bepaalt de modelgrootte die kan draaien, geheugenbandbreedte (memory bandwidth) bepaalt de snelheid van tokengeneratie en FLOPS bepalen de snelheid van training en inferentie. Verkeerde GPU = het model draait helemaal niet of zeer traag.
 
-### 4.2. Eerste beslissing: training of inferentie?
+### 4.2. Eerste beslissing: training of inferentie? {#training-or-inference}
 
 Dit is de **belangrijkste vraag** die de hardwarevereisten bepaalt. Het antwoord op "Wordt er getraind?" bepaalt vanaf het begin de schaal van de hardware die u nodig hebt.
 

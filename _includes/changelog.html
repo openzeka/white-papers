@@ -5,6 +5,10 @@
     {% include changelog.html %}            /changelog/: every entry, by month, with type filters
     {% include changelog.html limit=5 %}    home page: the newest five, and a link to the rest
 
+  Update entries (type "update", from _data/updates/) carry a kind — paper or
+  explorer — that picks their tag: "Updated white paper" / "Updated explorer";
+  their filter button says "Updates".
+
   Links are permalinks; relative_url adds the /tr or /nl prefix. No heading
   inside a link (see _includes/paper-grid.html for why).
 {%- endcomment -%}
@@ -16,7 +20,7 @@
 <ol class="oz-cl-list">
 {%- for e in list limit: include.limit %}
 {%- assign m = e.date | date: "%-m" | minus: 1 %}
-<li class="oz-cl-entry" data-type="{{ e.type }}"><span class="oz-cl-date">{{ e.date | date: "%-d" }} {{ months[m] }} {{ e.date | date: "%Y" }}</span><span class="oz-cl-tag oz-cl-tag--{{ e.type }}">{% assign tk = "type_" | append: e.type %}{{ t[tk] }}</span><span class="oz-cl-body">{% if e.link %}<a class="oz-cl-title" href="{{ e.link.url | relative_url }}">{{ e.link.title }}</a>{% endif %}<span class="oz-cl-text">{{ e.text }}</span></span></li>
+<li class="oz-cl-entry" data-type="{{ e.type }}"><span class="oz-cl-date">{{ e.date | date: "%-d" }} {{ months[m] }} {{ e.date | date: "%Y" }}</span><span class="oz-cl-tag oz-cl-tag--{{ e.type }}">{% assign tk = "type_" | append: e.type %}{% if e.kind %}{% assign tk = tk | append: "_" | append: e.kind %}{% endif %}{{ t[tk] }}</span><span class="oz-cl-body">{% if e.link %}<a class="oz-cl-title" href="{{ e.link.url | relative_url }}">{{ e.link.title }}</a>{% endif %}<span class="oz-cl-text">{{ e.text }}</span></span></li>
 {%- endfor %}
 </ol>
 <p class="oz-cl-more"><a href="{{ '/changelog/' | relative_url }}">{{ t.all }} →</a></p>
@@ -25,7 +29,7 @@
 <div class="oz-changelog" data-oz-changelog>
 <div class="oz-cl-filters" role="group">
 <button type="button" class="oz-cl-filter is-active" data-filter="">{{ t.filter_all }}</button>
-{%- assign kinds = "paper,benchmarks,vlm,cv" | split: "," %}
+{%- assign kinds = "update,paper,benchmarks,vlm,cv" | split: "," %}
 {%- for k in kinds %}
 <button type="button" class="oz-cl-filter oz-cl-tag--{{ k }}" data-filter="{{ k }}">{% assign tk = "type_" | append: k %}{{ t[tk] }}</button>
 {%- endfor %}
@@ -45,7 +49,7 @@
 {%- assign cur = ym %}
 {%- endif %}
 {%- assign m = e.date | date: "%-m" | minus: 1 %}
-<li class="oz-cl-entry" id="{{ e.anchor }}" data-type="{{ e.type }}"><span class="oz-cl-date">{{ e.date | date: "%-d" }} {{ months[m] }}</span><span class="oz-cl-tag oz-cl-tag--{{ e.type }}">{% assign tk = "type_" | append: e.type %}{{ t[tk] }}</span><span class="oz-cl-body">{% if e.link %}<a class="oz-cl-title" href="{{ e.link.url | relative_url }}">{{ e.link.title }}</a>{% endif %}<span class="oz-cl-text">{{ e.text }}</span></span></li>
+<li class="oz-cl-entry" id="{{ e.anchor }}" data-type="{{ e.type }}"><span class="oz-cl-date">{{ e.date | date: "%-d" }} {{ months[m] }}</span><span class="oz-cl-tag oz-cl-tag--{{ e.type }}">{% assign tk = "type_" | append: e.type %}{% if e.kind %}{% assign tk = tk | append: "_" | append: e.kind %}{% endif %}{{ t[tk] }}</span><span class="oz-cl-body">{% if e.link %}<a class="oz-cl-title" href="{{ e.link.url | relative_url }}">{{ e.link.title }}</a>{% endif %}<span class="oz-cl-text">{{ e.text }}</span></span></li>
 {%- if forloop.last %}
 </ol>
 </section>

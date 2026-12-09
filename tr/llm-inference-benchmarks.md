@@ -11,7 +11,7 @@ description: >-
   cihaza, kuantizasyona ve eşzamanlılığa göre filtreleyin, kendi performans
   hedeflerinizi girin.
 permalink: /llm-inference-benchmarks/
-last_modified_date: 2026-09-26
+last_modified_date: 2026-11-27
 toc: false
 ---
 
@@ -22,6 +22,8 @@ yerde karşılaştırın. Filtreleri kullanarak karşılaştırmak istediğiniz
 yapılandırmaları seçin; eşzamanlılık seviyesini ve performans hedeflerinizi
 değiştirdiğinizde tablo otomatik olarak güncellenir. Bir yapılandırmanın
 ayrıntılı sonuçlarını görmek için ilgili satırı açabilirsiniz.
+
+{% include updates.html compact=true %}
 
 <details class="bt-howto">
 <summary>Benchmark gezgini nasıl kullanılır?</summary>

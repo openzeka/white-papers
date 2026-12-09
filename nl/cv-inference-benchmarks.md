@@ -11,7 +11,7 @@ description: >-
   framerate het volhoudt, hoe die daalt naarmate er camera's bijkomen, en hoeveel
   camera's het draagt bij uw doel-FPS.
 permalink: /cv-inference-benchmarks/
-last_modified_date: 2026-09-24
+last_modified_date: 2026-11-04
 toc: false
 ---
 
@@ -22,6 +22,8 @@ framerate? Kies een apparaat en een model, stel de framerate in die u acceptabel
 vindt, en de tabel geeft het antwoord voor elke configuratie die we hebben
 gemeten. Klap een rij uit om de volledige camerareeks en de bijbehorende curve te
 zien.
+
+{% include updates.html compact=true %}
 
 <details class="bt-howto">
 <summary>Hoe u de benchmark explorer gebruikt</summary>

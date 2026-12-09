@@ -1,0 +1,69 @@
+# Updates to this page since publication, newest first — shown in its panel,
+# under every section an update names, and in the changelog
+# (_includes/updates.html, _plugins/updates.rb). Only additions a reader should
+# hear about: fixes, retitles and wording changes are never recorded.
+# New runs are not updates: each has its own changelog entry.
+# Format and rules: skills/add-white-paper/SKILL.md, "Updating a published
+# paper or explorer". Check with: python3 _tools/check_updates.py
+
+updates:
+  - date: 2026-11-27
+    type: method
+    text:
+      en: "The Intelligence Index is now computed from the benchmark scores published by ai-leaderboard.dev, which cover more of the models in the table; the Agentic Index column was removed. An opened row shows the TTFT and TPS targets its results are judged against, and lets you change them."
+      tr: "Intelligence Index artık ai-leaderboard.dev'in yayımladığı benchmark puanlarından hesaplanıyor; bu puanlar tablodaki modellerin daha fazlasını kapsıyor. Agentic Index sütunu kaldırıldı. Açılan bir satır, sonuçlarının hangi TTFT ve TPS hedeflerine göre değerlendirildiğini gösteriyor ve bu hedefleri değiştirmenize izin veriyor."
+      nl: "De Intelligence Index wordt nu berekend uit de benchmarkscores die ai-leaderboard.dev publiceert, die meer modellen in de tabel dekken; de kolom Agentic Index is verwijderd. Een geopende rij toont de TTFT- en TPS-doelen waaraan de resultaten worden getoetst, en laat u die aanpassen."
+  - date: 2026-10-15
+    type: method
+    text:
+      en: "TPS is now the decode speed: tokens per second once the answer has started, from the time between tokens, without the time to first token. Every run's values were recalculated to this definition."
+      tr: "TPS artık decode hızı: yanıt başladıktan sonra saniye başına üretilen token, token'lar arası süreden hesaplanıyor ve ilk token'a kadar geçen süreyi içermiyor. Tüm çalıştırmaların değerleri bu tanıma göre yeniden hesaplandı."
+      nl: "TPS is nu de decodesnelheid: tokens per seconde zodra het antwoord is begonnen, berekend uit de tijd tussen tokens, zonder de tijd tot het eerste token. De waarden van alle runs zijn volgens deze definitie herberekend."
+  - date: 2026-09-30
+    type: method
+    text:
+      en: "Every run has a permanent page of its own, linked from its opened row, so a configuration can be shared and found by search."
+      tr: "Her çalıştırmanın artık açılan satırından bağlantı verilen kalıcı bir sayfası var; böylece bir yapılandırma paylaşılabiliyor ve aramada bulunabiliyor."
+      nl: "Elke run heeft een eigen permanente pagina, gelinkt vanuit de geopende rij, zodat een configuratie gedeeld en via zoekmachines gevonden kan worden."
+  - date: 2026-09-29
+    type: method
+    text:
+      en: "An opened row explains its results in plain language beside the capacity box: the speed for one user, the highest concurrency that meets your targets and the estimated number of users."
+      tr: "Açılan bir satır, sonuçlarını kapasite kutusunun yanında sade bir dille açıklıyor: tek kullanıcı için hız, hedeflerinizi karşılayan en yüksek eşzamanlılık ve tahmini kullanıcı sayısı."
+      nl: "Een geopende rij licht de resultaten naast het capaciteitsvak in gewone taal toe: de snelheid voor één gebruiker, de hoogste gelijktijdigheid die aan uw doelen voldoet en het geschatte aantal gebruikers."
+  - date: 2026-09-28
+    type: method
+    text:
+      en: "When a run meets the targets even at its highest tested concurrency, Max C and a capacity set by speed show a plus (64+): the real maximum was not reached. Weights and KV cache may now use 90% of the engine's memory (was 80%), and the Intelligence and Agentic Index values come from version 4.3 of the Artificial Analysis index."
+      tr: "Bir çalıştırma test edilen en yüksek eşzamanlılıkta bile hedefleri karşılıyorsa Max C ve hızın belirlediği kapasite artı işaretiyle gösteriliyor (64+): gerçek üst sınıra ulaşılmadı. Ağırlıklar ve KV cache artık motorun belleğinin %90'ını kullanabiliyor (önceden %80); Intelligence ve Agentic Index değerleri Artificial Analysis endeksinin 4.3 sürümünden alınıyor."
+      nl: "Als een run zelfs bij de hoogste geteste gelijktijdigheid aan de doelen voldoet, tonen Max C en een door snelheid bepaalde capaciteit een plusteken (64+): het echte maximum is niet bereikt. Gewichten en KV-cache mogen nu 90% van het geheugen van de engine gebruiken (was 80%), en de waarden van de Intelligence en Agentic Index komen uit versie 4.3 van de Artificial Analysis-index."
+  - date: 2026-09-27
+    type: method
+    text:
+      en: "New default assumptions for the capacity estimate: chat and agentic sessions of 16K and 64K tokens (were 32K and 128K), and 85% of unified memory for the inference engine (was 80%)."
+      tr: "Kapasite tahmininin varsayılanları değişti: sohbet ve agentic oturumlar 16K ve 64K token (önceden 32K ve 128K), birleşik bellekte (unified memory) çıkarım motoruna ayrılan pay %85 (önceden %80)."
+      nl: "Nieuwe standaardaannames voor de capaciteitsschatting: chat- en agentic sessies van 16K en 64K tokens (was 32K en 128K), en 85% van het unified memory voor de inferentie-engine (was 80%)."
+  - date: 2026-09-26
+    type: method
+    text:
+      en: "The KV cache memory limit now uses each served checkpoint's real size and the model's own configuration, counts the fixed per-session state of linear-attention and Mamba layers, and assumes an FP8 KV cache for every row. The default TPS target is now 20 tok/s (was 15)."
+      tr: "KV cache bellek sınırı artık sunulan checkpoint'in gerçek boyutunu ve modelin kendi yapılandırmasını kullanıyor, linear attention ve Mamba katmanlarının oturum başına sabit durumunu hesaba katıyor ve her satır için FP8 KV cache varsayıyor. Varsayılan TPS hedefi artık 20 tok/s (önceden 15)."
+      nl: "De KV-cachegeheugengrens gebruikt nu de werkelijke grootte van elk geserveerd checkpoint en de eigen configuratie van het model, telt de vaste toestand per sessie van linear-attention- en Mamba-lagen mee en gaat voor elke rij uit van een FP8-KV-cache. Het standaard-TPS-doel is nu 20 tok/s (was 15)."
+  - date: 2026-09-24
+    type: method
+    text:
+      en: "Estimated capacity is now the smaller of two limits: how many users the measured speed serves at your targets, and how many chat or agentic sessions fit in the KV cache memory left after the model's weights."
+      tr: "Tahmini kapasite artık iki sınırın küçüğü: ölçülen hızın hedeflerinizde kaç kullanıcıya yettiği ve modelin ağırlıklarından sonra kalan KV cache belleğine kaç sohbet ya da agentic oturumun sığdığı."
+      nl: "De geschatte capaciteit is nu de kleinste van twee grenzen: hoeveel gebruikers de gemeten snelheid bij uw doelen bedient, en hoeveel chat- of agentic sessies passen in het KV-cachegeheugen dat na de modelgewichten overblijft."
+  - date: 2026-09-04
+    type: section
+    text:
+      en: "The how-to explains how the numbers were measured (128 input and 128 output tokens, ten rounds per level, mean values), that TPS is per request rather than aggregate, how to read the figures for longer prompts, and what the table does not tell you."
+      tr: "Kullanım açıklaması artık sayıların nasıl ölçüldüğünü (128 girdi ve 128 çıktı token'ı, her seviyede on tur, ortalama değerler), TPS'in toplam değil istek başına olduğunu, rakamların daha uzun prompt'larda nasıl okunacağını ve tablonun neyi söylemediğini anlatıyor."
+      nl: "De uitleg beschrijft hoe de cijfers zijn gemeten (128 invoer- en 128 uitvoertokens, tien rondes per niveau, gemiddelde waarden), dat TPS per verzoek geldt en niet opgeteld, hoe u de cijfers bij langere prompts leest en wat de tabel niet vertelt."
+  - date: 2026-09-02
+    type: method
+    text:
+      en: "Three new columns: Parameters, and the Intelligence and Agentic Index from Artificial Analysis, which rate each model beside its measured speed. A slider beside the model search filters by model size."
+      tr: "Üç yeni sütun: Parametreler ile her modeli ölçülen hızının yanında puanlayan, Artificial Analysis'ten alınan Intelligence ve Agentic Index. Model aramasının yanındaki bir kaydırıcı modelleri boyuta göre süzüyor."
+      nl: "Drie nieuwe kolommen: Parameters, en de Intelligence en Agentic Index van Artificial Analysis, die elk model naast de gemeten snelheid beoordelen. Een schuifregelaar naast het zoekveld voor modellen filtert op modelgrootte."

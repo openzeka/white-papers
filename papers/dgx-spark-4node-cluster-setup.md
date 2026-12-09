@@ -16,6 +16,8 @@ last_modified_date: 2026-09-30
 toc: true
 ---
 
+{% include updates.html %}
+
 ## Table of Contents
 
 - [Architecture Overview](#architecture-overview)

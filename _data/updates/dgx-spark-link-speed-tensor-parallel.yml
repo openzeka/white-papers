@@ -1,0 +1,15 @@
+# Updates to this page since publication, newest first — shown in its panel,
+# under every section an update names, and in the changelog
+# (_includes/updates.html, _plugins/updates.rb). Only additions a reader should
+# hear about: fixes, retitles and wording changes are never recorded.
+# Format and rules: skills/add-white-paper/SKILL.md, "Updating a published
+# paper or explorer". Check with: python3 _tools/check_updates.py
+
+updates:
+  - date: 2026-11-24
+    type: measurements
+    sections: [real-100g-links, real-100g-results]
+    text:
+      en: "A third part measures real 100 Gb/s links: how four Sparks were moved onto one 4 × 100G breakout cable, and 200 Gb/s against real 100 Gb/s on 4× DGX Spark with GLM-5.3-Flash at TP4, compared with the estimate."
+      tr: "Üçüncü bir kısım gerçek 100 Gb/s bağlantıları ölçüyor: dört Spark'ın tek bir 4 × 100G breakout kablosuna nasıl taşındığı ve 4× DGX Spark üzerinde GLM-5.3-Flash ile TP4'te 200 Gb/s'nin gerçek 100 Gb/s ile karşılaştırması, tahminle birlikte."
+      nl: "Een derde deel meet echte 100 Gb/s-links: hoe vier Sparks naar één 4 × 100G-breakoutkabel zijn verplaatst, en 200 Gb/s tegenover echte 100 Gb/s op 4× DGX Spark met GLM-5.3-Flash op TP4, vergeleken met de schatting."

@@ -6,10 +6,13 @@
 For each papers/<slug>.md it checks: a twin exists in every translation
 language (tr/papers/<slug>.md, nl/papers/<slug>.md); all carry the required
 front matter; the twins agree on page_id, permalink, parent, nav_order and
-date; no two papers share a nav_order; and every papers/index.md table (one
-per language) and the README library table list the papers in nav_order
-order. Whether the twins are faithful translations is
-_tools/check_translation.py's job.
+date; no two papers share a nav_order; the README library table lists the
+papers in nav_order order; and _data/paper_categories.yml puts every paper
+in exactly one category, with a title and description in every language,
+and gives every paper a topic in every language and a platform (the /papers/
+tables and the sidebar groups are built from it;
+every papers/index.md must include _includes/paper-catalog.html). Whether the
+twins are faithful translations is _tools/check_translation.py's job.
 
 It also checks the company-identity blocks: every
 {% include company/block.html name="…" %} and
@@ -38,9 +41,47 @@ def front(path):
     return fm
 
 
-def table_order(path):
-    rows = re.findall(r"^\| \[[^\]]*\]\(([^)]+)\)", io.open(path, encoding="utf-8").read(), re.M)
-    return [r for r in rows if "{{" not in r]   # benchmark explorer rows are not papers
+def mini_yaml(path):
+    """The subset of YAML _data/paper_categories.yml uses (maps, lists of maps,
+    quoted or plain scalars, # comments), so the check needs only the standard
+    library."""
+    lines = []
+    for raw in io.open(path, encoding="utf-8"):
+        t = raw.rstrip("\n")
+        if not t.strip() or t.lstrip().startswith("#"):
+            continue
+        lines.append(t)
+    pos = 0
+
+    def scalar(v):
+        v = v.strip()
+        return v[1:-1].replace('\\"', '"') if len(v) > 1 and v[0] == v[-1] == '"' else v
+
+    def ind(t):
+        return len(t) - len(t.lstrip(" "))
+
+    def block(level):
+        nonlocal pos
+        if lines[pos].lstrip().startswith("- "):
+            out = []
+            while pos < len(lines) and ind(lines[pos]) == level and lines[pos].lstrip().startswith("- "):
+                t = lines[pos]
+                lines[pos] = " " * (level + 2) + t.lstrip()[2:]
+                out.append(block(level + 2))
+            return out
+        out = {}
+        while pos < len(lines) and ind(lines[pos]) == level and not lines[pos].lstrip().startswith("- "):
+            k, _, v = lines[pos].strip().partition(":")
+            pos += 1
+            if v.strip():
+                out[k] = scalar(v)
+            elif pos < len(lines) and ind(lines[pos]) >= level:
+                out[k] = block(ind(lines[pos]))
+            else:
+                out[k] = None
+        return out
+
+    return block(0) if lines else {}
 
 
 errors = []
@@ -91,29 +132,59 @@ def readme_order(path="README.md"):
 
 
 expected = sorted(papers, key=papers.get)
-indexes = [("papers/index.md", table_order("papers/index.md"))]
-indexes += [(f"{l}/papers/index.md", table_order(f"{l}/papers/index.md"))
-            for l in LANGS if os.path.exists(f"{l}/papers/index.md")]
-indexes += [(f"{l}/papers/index.md", None) for l in LANGS if not os.path.exists(f"{l}/papers/index.md")]
 # The sidebar groups a paper under the page whose title equals its `parent`,
 # so every language's papers index must carry that exact title — a translated
 # title leaves that language's papers out of the group.
 parents = {front(p).get("parent") for p in glob.glob("papers/*.md") if not p.endswith("index.md")}
 for idx in ["papers/index.md"] + [f"{l}/papers/index.md" for l in LANGS]:
-    if os.path.exists(idx) and front(idx).get("title") not in parents:
-        errors.append(f"{idx}: title {front(idx).get('title')!r} must be the papers' parent {sorted(parents)} — the sidebar matches them by name")
-
-for idx, got in indexes + [("README.md library table", readme_order())]:
-    if got is None:
+    if not os.path.exists(idx):
         errors.append(f"{idx} is missing")
         continue
-    if got != expected:
-        missing = [s for s in expected if s not in got]
-        extra = [s for s in got if s not in expected]
-        errors.append(f"{idx}: table rows do not match nav_order"
-                      + (f" — missing {missing}" if missing else "")
-                      + (f" — unknown {extra}" if extra else "")
-                      + ("" if missing or extra else f" — expected {expected}"))
+    if front(idx).get("title") not in parents:
+        errors.append(f"{idx}: title {front(idx).get('title')!r} must be the papers' parent {sorted(parents)} — the sidebar matches them by name")
+    if "{% include paper-catalog.html %}" not in io.open(idx, encoding="utf-8").read():
+        errors.append(f"{idx}: must include {{% include paper-catalog.html %}} — the contents are built from _data/paper_categories.yml")
+
+got = readme_order()
+if got != expected:
+    missing = [s for s in expected if s not in got]
+    extra = [s for s in got if s not in expected]
+    errors.append("README.md library table: rows do not match nav_order"
+                  + (f" — missing {missing}" if missing else "")
+                  + (f" — unknown {extra}" if extra else "")
+                  + ("" if missing or extra else f" — expected {expected}"))
+
+# ── Categories (_data/paper_categories.yml) ─────────────────────────────
+CATS = "_data/paper_categories.yml"
+cat_data = mini_yaml(CATS) if os.path.exists(CATS) else {}
+by_slug = {s: front(f"papers/{s}.md").get("page_id") for s in papers}
+page_ids = set(by_slug.values())
+placed = {}
+for c in (cat_data.get("categories") or []):
+    cid = c.get("id")
+    for k in ["title", "description"]:
+        for l in ["en"] + LANGS:
+            if not (c.get(k) or {}).get(l):
+                errors.append(f"{CATS}: category {cid} has no {k} in {l}")
+    for e in (c.get("papers") or []):
+        pid = e.get("id")
+        if pid not in page_ids:
+            errors.append(f"{CATS}: {cid} lists {pid}, which is no paper's page_id")
+        if pid in placed:
+            errors.append(f"{CATS}: {pid} is in both {placed[pid]} and {cid}")
+        placed[pid] = cid
+        for l in ["en"] + LANGS:
+            if not (e.get("topic") or {}).get(l):
+                errors.append(f"{CATS}: {pid} has no topic in {l}")
+        if not e.get("platform"):
+            errors.append(f"{CATS}: {pid} has no platform")
+for pid in sorted(page_ids - set(placed)):
+    errors.append(f"{CATS}: {pid} is in no category — add it under one")
+for e in (cat_data.get("explorers") or []):
+    if not all((e.get("topic") or {}).get(l) for l in ["en"] + LANGS) or not e.get("platform"):
+        errors.append(f"{CATS}: explorer {e.get('id')} needs a topic in every language and a platform")
+    if not glob.glob(f"{e.get('id')}.md"):
+        errors.append(f"{CATS}: explorer {e.get('id')} has no page {e.get('id')}.md")
 
 # ── Company identity ─────────────────────────────────────────────────────
 # company.yml is read with a regex rather than a YAML library, so the check

@@ -1,0 +1,15 @@
+# Updates to this page since publication, newest first — shown in its panel,
+# under every section an update names, and in the changelog
+# (_includes/updates.html, _plugins/updates.rb). Only additions a reader should
+# hear about: fixes, retitles and wording changes are never recorded.
+# Format and rules: skills/add-white-paper/SKILL.md, "Updating a published
+# paper or explorer". Check with: python3 _tools/check_updates.py
+
+updates:
+  - date: 2026-12-01
+    type: section
+    sections: [still-need-a-switch]
+    text:
+      en: "Section 10 now answers whether you still need a switch: the ring is enough for one model with tensor parallelism across all four Sparks, and a table lists the workloads that still need one."
+      tr: "Bölüm 10 artık switch'e hâlâ ihtiyaç olup olmadığını yanıtlıyor: dört Spark'a yayılan tensör paralel tek bir model için halka yeterli; switch gerektiren iş yükleri bir tabloda listeleniyor."
+      nl: "Sectie 10 beantwoordt nu of u nog een switch nodig hebt: voor één model met tensorparallellisme over alle vier Sparks volstaat de ring, en een tabel noemt de workloads waarvoor nog wel een switch nodig is."

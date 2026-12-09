@@ -10,40 +10,29 @@ description: >-
 permalink: /
 ---
 
-<div class="hero" markdown="1">
+<div class="hero hero--band" markdown="1">
+<div class="hero-text" markdown="1">
 
 # Openzeka Technical White Papers
 
-<p class="subtitle">
-  In-depth technical analysis on artificial intelligence, high-performance computing,
-  and embedded systems. From NVIDIA <strong>DGX/HGX</strong> data center solutions to
-  <strong>Jetson</strong>-based edge inference, from <strong>DGX Spark</strong>
-  mini supercomputers to the <strong>Cordatus AI</strong> real-time video
-  analytics platform.
-</p>
-
-<p class="meta">
-  NVIDIA Robotics Türkiye &amp; MENA Authorized Distributor · DGX AI Compute Systems Partner · Omniverse Partner · Visualization Elite Partner
-</p>
+<p class="subtitle">In-depth technical analysis of AI, high-performance computing and embedded systems&nbsp;— from <strong>DGX/HGX</strong> data centers and <strong>DGX Spark</strong> to <strong>Jetson</strong> at the edge.</p>
 
 </div>
-
-<div class="partner-badges" markdown="1">
-
-![NVIDIA Preferred Partner]({{ '/assets/images/partner-preferred.png' | relative_url }}){: .partner-badge}
-![NVIDIA Elite Partner]({{ '/assets/images/partner-elite.png' | relative_url }}){: .partner-badge}
-![NVIDIA Partner]({{ '/assets/images/partner.png' | relative_url }}){: .partner-badge}
-![NVIDIA Omniverse Partner]({{ '/assets/images/partner-omniverse.png' | relative_url }}){: .partner-badge}
-
+<div class="hero-badges">
+<img src="{{ '/assets/images/partner-preferred.png' | relative_url }}" alt="NVIDIA Preferred Partner" width="77" height="36">
+<img src="{{ '/assets/images/partner-elite.png' | relative_url }}" alt="NVIDIA Elite Partner" width="77" height="36">
+<img src="{{ '/assets/images/partner.png' | relative_url }}" alt="NVIDIA Partner" width="77" height="36">
+<img src="{{ '/assets/images/partner-omniverse.png' | relative_url }}" alt="NVIDIA Omniverse Partner" width="77" height="36">
+</div>
 </div>
 
-## Latest White Papers
+## What's new
+
+{% include whats-new.html %}
+
+## All White Papers
 
 {% include paper-grid.html %}
-
-## Latest changes
-
-{% include changelog.html limit=5 %}
 
 ## Areas of Expertise
 

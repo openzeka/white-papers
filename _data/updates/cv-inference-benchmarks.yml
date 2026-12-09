@@ -1,0 +1,21 @@
+# Updates to this page since publication, newest first — shown in its panel,
+# under every section an update names, and in the changelog
+# (_includes/updates.html, _plugins/updates.rb). Only additions a reader should
+# hear about: fixes, retitles and wording changes are never recorded.
+# New runs and results are not updates: each has its own changelog entry.
+# Format and rules: skills/add-white-paper/SKILL.md, "Updating a published
+# paper or explorer". Check with: python3 _tools/check_updates.py
+
+updates:
+  - date: 2026-10-01
+    type: method
+    text:
+      en: "Every result has a permanent page of its own, linked from its opened row, and a link to a row (#id) opens it in the explorer."
+      tr: "Her sonucun artık açılan satırından bağlantı verilen kalıcı bir sayfası var; bir satırın bağlantısı (#id) da o satırı gezginde açıyor."
+      nl: "Elk resultaat heeft een eigen permanente pagina, gelinkt vanuit de geopende rij, en een link naar een rij (#id) opent die rij in de explorer."
+  - date: 2026-09-24
+    type: method
+    text:
+      en: "The explorer works like the LLM explorer: every column and filter explains itself in a tooltip, devices are picked with buttons and models from a searchable list, every column sorts, and the how-to follows the LLM page."
+      tr: "Gezgin artık LLM gezgini gibi çalışıyor: her sütun ve filtre bir ipucunda kendini açıklıyor, cihazlar düğmelerle, modeller aranabilir bir listeden seçiliyor, her sütun sıralanabiliyor ve kullanım açıklaması LLM sayfasını izliyor."
+      nl: "De explorer werkt nu zoals de LLM-explorer: elke kolom en elk filter licht zichzelf toe in een tooltip, apparaten kiest u met knoppen en modellen uit een doorzoekbare lijst, elke kolom is sorteerbaar en de uitleg volgt de LLM-pagina."

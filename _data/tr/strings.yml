@@ -126,3 +126,45 @@ changelog:
   type_benchmarks: "Yeni LLM benchmark"
   type_vlm: "Yeni VLM benchmark"
   type_cv: "Yeni CV benchmark"
+  type_update: "Güncellemeler"
+  type_update_paper: "White paper güncellemesi"
+  type_update_explorer: "Gezgin güncellemesi"
+
+# Updates to a white paper or an explorer (_data/updates/): the panel
+# (_includes/updates.html), the marks _plugins/updates.rb writes under updated
+# headings ("<mark_…> 5 October 2026"), and the home-page cards (card_updated).
+updates:
+  label: "Bu sayfadaki güncellemeler"
+  published: "Yayın:"
+  updated: "Son güncelleme:"
+  earlier: "Önceki güncellemeler"
+  type_section: "Yeni bölüm"
+  type_measurements: "Yeni ölçümler"
+  type_method: "Yöntem güncellendi"
+  mark_section: "Eklendi:"
+  mark_measurements: "Ölçümler eklendi:"
+  mark_method: "Yöntem güncellendi:"
+  card_updated: "Güncelleme:"
+
+# The home page: "What's new" (_includes/whats-new.html, data from
+# _plugins/changelog.rb). %n is a count.
+whats_new:
+  also: "Ayrıca yeni"
+  all: "Tüm değişiklikler"
+  new_since: "Son ziyaretinizden beri yeni"
+  cta_paper: "White paper'ı okuyun"
+  cta_update: "Eklenenleri görün"
+  cta_runs: "Explorer'da açın"
+  more: "+%n tane daha"
+
+# White paper içindekiler (_includes/paper-catalog.html, /papers/ ve kategori
+# sayfaları; kategoriler _data/paper_categories.yml içinde). %n bir sayıdır.
+catalog:
+  col_title: "Başlık"
+  col_topic: "Konu"
+  col_platform: "Platform"
+  col_date: "Yayın"
+  count: "%n white paper"
+  explorers_count: "%n gezgin"
+  explorers: "Etkileşimli gezginler"
+  explorers_desc: "Filtreleyip ayarlayabileceğiniz benchmark tabloları: bir cihaz, bir model ve kendi hedeflerinizi seçin, herhangi bir yapılandırmanın ölçümünü bütünüyle açın."

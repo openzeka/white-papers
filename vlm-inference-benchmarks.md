@@ -11,7 +11,7 @@ description: >-
   may wait for its answer, and see how many cameras each configuration keeps up
   with.
 permalink: /vlm-inference-benchmarks/
-last_modified_date: 2026-10-13
+last_modified_date: 2026-11-17
 toc: false
 ---
 
@@ -22,6 +22,8 @@ the image size your cameras send and set how long a camera may wait for its
 answer; the table updates for every configuration we have measured. Expand any
 row to see its measurements for every number of cameras, the results explained
 and a chart.
+
+{% include updates.html compact=true %}
 
 <details class="bt-howto">
 <summary>How to use the benchmark explorer</summary>

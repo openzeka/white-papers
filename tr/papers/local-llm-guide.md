@@ -20,6 +20,8 @@ toc: true
 > **Kapsam:** Yerel LLM'in neden ve kimler için gerekli olduğundan başlayıp, donanım → model → yazılım seçimine kadar uçtan uca bir karar rehberi.
 > **Not:** Bu alan kısa sürede çok ciddi değişikler oluyor. Aşağıdaki ürün isimleri, fiyatlar ve benchmark sonuçları Haziran 2026 itibarıyla geçerlidir; kalıcı olan isimler değil, kategoriler ve karar mantığıdır. Donanım tarafında bilinçli olarak yalnızca NVIDIA ele alınmıştır — temel sebebi CUDA ekosistemidir (bkz. Bölüm 4.1).
 
+{% include updates.html %}
+
 ---
 
 {:.no_toc}
@@ -129,7 +131,7 @@ Yerel LLM donanımında NVIDIA tercihinin ana sebebi **CUDA**'dır. CUDA, NVIDIA
 
 Bu nedenle bu rehber boyunca donanım tarafında yalnızca NVIDIA ele alınmıştır; alternatif platformlar bu olgunluk ve ekosistem genişliğine henüz ulaşmamıştır. Klasik IT'de CPU + RAM + depolama çoğu zaman yeterliyken, LLM'de **GPU seçimi doğrudan modelin çalışabilirliğini belirler**: VRAM çalıştırılabilecek model boyutunu, bellek bant genişliği token üretme hızını, FLOPS ise eğitim/çıkarım hızını belirler. Yanlış GPU = model ya hiç çalışmaz ya da çok yavaş çalışır.
 
-### 4.2. İlk karar: Eğitim mi, Inference (çıkarım) mı?
+### 4.2. İlk karar: Eğitim mi, Inference (çıkarım) mı? {#training-or-inference}
 
 Donanım ihtiyacını belirleyen **en önemli soru** budur. "Eğitim yapılacak mı?" sorusunun cevabı, ihtiyaç duyacağınız donanımın ölçeğini baştan belirler.
 

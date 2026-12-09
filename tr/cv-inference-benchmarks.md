@@ -11,7 +11,7 @@ description: >-
   cihazın hangi kare hızını sürdürdüğünü, kamera eklendikçe nasıl düştüğünü ve
   hedef FPS'inizde kaç kamera taşıdığını görün.
 permalink: /cv-inference-benchmarks/
-last_modified_date: 2026-09-24
+last_modified_date: 2026-11-04
 toc: false
 ---
 
@@ -21,6 +21,8 @@ Bu cihaz bu modeli kaç kamerada, hangi kare hızıyla çalıştırabilir? Bir c
 bir model seçin, kabul edilebilir saydığınız kare hızını girin; tablo ölçtüğümüz
 her yapılandırma için cevabı versin. Bir satırı açtığınızda o yapılandırmanın tüm
 kamera taramasını ve eğrisini görürsünüz.
+
+{% include updates.html compact=true %}
 
 <details class="bt-howto">
 <summary>Benchmark gezgini nasıl kullanılır</summary>

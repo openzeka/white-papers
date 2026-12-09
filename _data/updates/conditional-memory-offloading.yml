@@ -1,0 +1,15 @@
+# Updates to this page since publication, newest first — shown in its panel,
+# under every section an update names, and in the changelog
+# (_includes/updates.html, _plugins/updates.rb). Only additions a reader should
+# hear about: fixes, retitles and wording changes are never recorded.
+# Format and rules: skills/add-white-paper/SKILL.md, "Updating a published
+# paper or explorer". Check with: python3 _tools/check_updates.py
+
+updates:
+  - date: 2026-10-05
+    type: section
+    sections: [what-offloading-makes-possible]
+    text:
+      en: "A section ties the offloaded runs to the LLM Inference Benchmark Explorer: Intelligence Index, decode speed, Max C and estimated users for each model that offloading lets a device serve."
+      tr: "Taşınan (offloaded) çalıştırmaları LLM Inference Benchmark Explorer'a bağlayan bir bölüm eklendi: taşımanın bir cihaza sığdırdığı her model için Intelligence Index, decode hızı, Max C ve tahmini kullanıcı sayısı."
+      nl: "Een sectie verbindt de geoffloade runs met de LLM Inference Benchmark Explorer: Intelligence Index, decodeersnelheid, Max C en geschatte gebruikers voor elk model dat een apparaat dankzij offloading kan serveren."

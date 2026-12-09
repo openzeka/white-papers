@@ -10,40 +10,29 @@ description: >-
 permalink: /
 ---
 
-<div class="hero" markdown="1">
+<div class="hero hero--band" markdown="1">
+<div class="hero-text" markdown="1">
 
 # Technische whitepapers van Openzeka
 
-<p class="subtitle">
-  Diepgaande technische analyses over kunstmatige intelligentie, high-performance computing
-  en embedded systemen. Van NVIDIA <strong>DGX/HGX</strong>-datacenteroplossingen tot
-  <strong>Jetson</strong>-gebaseerde edge-inferentie, van <strong>DGX Spark</strong>
-  mini-supercomputers tot het <strong>Cordatus AI</strong>-platform voor realtime
-  videoanalyse.
-</p>
-
-<p class="meta">
-  Geautoriseerde NVIDIA Robotics-distributeur voor Türkiye &amp; MENA · DGX AI Compute Systems Partner · Omniverse Partner · Visualization Elite Partner
-</p>
+<p class="subtitle">Diepgaande technische analyses over AI, high-performance computing en embedded systemen&nbsp;— van <strong>DGX/HGX</strong>-datacenters en <strong>DGX Spark</strong> tot <strong>Jetson</strong> aan de edge.</p>
 
 </div>
-
-<div class="partner-badges" markdown="1">
-
-![NVIDIA Preferred Partner]({{ '/assets/images/partner-preferred.png' | relative_url }}){: .partner-badge}
-![NVIDIA Elite Partner]({{ '/assets/images/partner-elite.png' | relative_url }}){: .partner-badge}
-![NVIDIA Partner]({{ '/assets/images/partner.png' | relative_url }}){: .partner-badge}
-![NVIDIA Omniverse Partner]({{ '/assets/images/partner-omniverse.png' | relative_url }}){: .partner-badge}
-
+<div class="hero-badges">
+<img src="{{ '/assets/images/partner-preferred.png' | relative_url }}" alt="NVIDIA Preferred Partner" width="77" height="36">
+<img src="{{ '/assets/images/partner-elite.png' | relative_url }}" alt="NVIDIA Elite Partner" width="77" height="36">
+<img src="{{ '/assets/images/partner.png' | relative_url }}" alt="NVIDIA Partner" width="77" height="36">
+<img src="{{ '/assets/images/partner-omniverse.png' | relative_url }}" alt="NVIDIA Omniverse Partner" width="77" height="36">
+</div>
 </div>
 
-## Nieuwste whitepapers
+## Wat is er nieuw
+
+{% include whats-new.html %}
+
+## Alle whitepapers
 
 {% include paper-grid.html %}
-
-## Laatste wijzigingen
-
-{% include changelog.html limit=5 %}
 
 ## Expertisegebieden
 
