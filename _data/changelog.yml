@@ -24,6 +24,14 @@
 # Running text names no company.
 # Check with: python3 _tools/check_changelog.py
 
+- date: 2026-12-09
+  type: benchmarks
+  run: deepseek-v4.1-flash-1017_4spark_fp8_vllm_tp4
+  text:
+    en: "DeepSeek-V4.1-Flash-1017 on four DGX Sparks: FP8 weights served with vLLM at TP=4, with DSpark speculative decoding (k=5) and a 1M context, measured up to 16 concurrent requests."
+    tr: "DeepSeek-V4.1-Flash-1017, dört DGX Spark üzerinde: FP8 ağırlıklar vLLM ile TP=4 olarak sunuldu; DSpark spekülatif kod çözme (k=5) ve 1M bağlam ile 16 eşzamanlı isteğe kadar ölçüldü."
+    nl: "DeepSeek-V4.1-Flash-1017 op vier DGX Sparks: FP8-gewichten geserveerd met vLLM met TP=4, met DSpark-speculatieve decodering (k=5) en een context van 1M, gemeten tot 16 gelijktijdige verzoeken."
+
 - date: 2026-12-08
   type: benchmarks
   run: amazon-ergo_8spark_mxfp4_vllm_dspark

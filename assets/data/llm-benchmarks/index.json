@@ -362,6 +362,11 @@
           "id": "minimax-m3.1-flash_4spark_nvfp4_vllm_tp4",
           "model": "MiniMax-M3.1-Flash",
           "path": "4x-dgx-spark/minimax-m3.1-flash_4spark_nvfp4_vllm_tp4.json"
+        },
+        {
+          "id": "deepseek-v4.1-flash-1017_4spark_fp8_vllm_tp4",
+          "model": "DeepSeek-V4.1-Flash-1017",
+          "path": "4x-dgx-spark/deepseek-v4.1-flash-1017_4spark_fp8_vllm_tp4.json"
         }
       ]
     },
