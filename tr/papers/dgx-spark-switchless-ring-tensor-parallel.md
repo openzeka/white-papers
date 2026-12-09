@@ -12,7 +12,7 @@ description: >-
   imajı yeniden derlemeden uygulanabilen NCCL ayarlarını gösteriyor ve aynı yapılandırmadaki
   Spark'larda vLLM ve SGLang ile halkanın performansını 200G switch ile karşılaştırıyoruz.
 permalink: /papers/dgx-spark-switchless-ring-tensor-parallel/
-last_modified_date: 2026-12-02
+last_modified_date: 2026-12-09
 toc: true
 ---
 
@@ -37,7 +37,7 @@ toc: true
 ## Yönetici Özeti
 
 - **Soru.** NVIDIA'nın [DGX Spark HPC Developer Kit](https://blogs.nvidia.com/blog/dgx-spark-hpc-developer-kit-sc26/) ürününde dört Spark bir halka oluşturuyor. Arada switch yok; her Spark yalnızca iki komşusuna bağlı. Tek bir büyük modeli bu dört Spark'a paylaştırıp çalıştırabilir miyiz? Çalıştırırsak ilk token için ne kadar bekleriz, yanıt hangi hızda gelir?
-- **Komşu bağlantıları neden yeterli?** Tensör paralelliğinde Spark'lar her katmanda iki kez *all-reduce* işlemiyle kısmi sonuçlarını toplar. NCCL bu işlem için *halka* algoritmasını kullandığında her Spark yalnızca sıradaki komşusuna veri gönderir. Dört kabloyu halka biçiminde bağlamak bu aktarımların tamamı için yeterlidir. Her Spark, 200G switch portuna hangi hızda veri gönderebiliyorsa komşusuna da tek kablo üzerinden aynı hızda gönderebilir.
+- **Komşu bağlantıları neden yeterli?** NCCL, switch üzerinden yapılan büyük all-reduce işlemlerinde zaten mantıksal bir halka kullanır. Her Spark yalnızca sıradaki komşusuna veri gönderir ve doğrudan 200G kablo aynı bağlantıyı sağlar. Fiziksel halka prefill veya decode sırasında yeni bir ağ darboğazı oluşturmaz.
 - **Halkanın sınırı.** Spark 1 ile Spark 3 arasında kablo yoktur. Aynı durum Spark 2 ile Spark 4 için de geçerlidir. NCCL'in bu kurulumda oluşturduğu ağaç all-reduce ve Spark'lar arasında uzman paralelliğinde kullanılan all-to-all işlemi, karşıdaki Spark'a doğrudan erişim gerektirdiği için çalışmaz.
 - **Kurulum.** Dört kabloyu takıp Spark'ları yeniden başlatın. Adresleri NVIDIA'nın ağ rehberindeki gibi verin ve modelin çalıştırma reçetesine NCCL'in halka bağlantılarını seçmesini sağlayan ortam değişkenlerini ekleyin. **İmajları yeniden derlemek, yamalı NCCL yüklemek ya da motorun veya modelin kodunu değiştirmek gerekmiyor.** İki imajla da gelen NCCL 2.30.7 bu ayarların tamamını destekliyor.
 - **Önceki kurulumlardan farkı.** Topluluğun geliştirdiği bazı çözümlerde NCCL'e yama uygulamak, kütüphaneyi yeniden derlemek ve container'da imajla gelen sürümün yerine yüklemek gerekiyordu. İlk sürümlerden biri port başına iki PCIe bağlantısından yalnızca birini kullanıyordu. Bu da kablonun sağlayabildiği bant genişliğini yaklaşık yarıya indiriyordu. Biz imajla gelen NCCL ile her Spark'ın dört RDMA cihazını da kullanarak kablo başına tam bant genişliğine ulaştık (Ek A).
@@ -47,7 +47,7 @@ toc: true
   - **Prefill trafiği ağı ne kadar meşgul ediyor?** 32K token'lık bir prompt için baş düğümün gönderdiği veriyi referans bağlantı hızında taşımak DeepSeek'te halkada 1,74 s, switch'te 1,73 s sürerdi. GLM'de bu süre her iki topolojide de 1,53 s idi.
 - **Çıkarım motoru.** Halkaya geçmek için yalnızca düğümlerin ağ ayarlarını ve NCCL ortam değişkenlerini değiştirdik. Aynı değişiklik hem vLLM'de hem SGLang'de çalıştı. Düğümler arasında NCCL kullanan ve Bölüm 8.6'daki koşulları sağlayan diğer motorlara da uygulanabilir.
 - **Switch'in hâlâ gerektiği durumlar.** Depolamaya ve başka sistemlere 200 Gb/s bağlantı, Spark'lar arasında uzman paralelliği veya Spark'ların işler arasında yeniden gruplanması (Bölüm 10).
-- **Sonuç.** Test edilen iş yüklerinde dört Spark'ı doğrudan kablolarla birbirine bağladığımızda 200 Gb/s switch ile elde ettiğimiz çıkarım hızlarına yakın sonuçlar aldık. Dört Spark üzerinde TP4 için switch gerekmiyor.
+- **Sonuç.** Doğrudan kablolu halka TP4 için yeni bir ağ darboğazı oluşturmaz. İki topolojiden biri sürekli daha hızlı çıkmadı. Switch ölçümü tekrarlandığında benzer büyüklükte farklar görüldü.
 
 ---
 
@@ -145,7 +145,7 @@ Halka seçimini sabitlemek en çok küçük aktarımları etkileyebilir. Büyük
 [Bağlantı hızı çalışmasının]({{ '/papers/dgx-spark-link-speed-tensor-parallel/' | relative_url }}) 4. bölümünde gösterildiği gibi prefill, hattı kısa sürelerle dolduran büyük bloklar gönderir. Bu aktarımları **bant genişliği** sınırlar. Decode ise adım başına kilobaytlar düzeyinde veri gönderir ve küçük aktarımlarda **gecikme** belirleyicidir. Buradan iki sonuç çıkar:
 
 - **Prefill sırasında** iki topolojide de aynı miktarda veri, aynı komşular arasında aynı bağlantı hızında taşınır. Bu nedenle ilk token süresinin değişmemesi beklenir.
-- **Decode** sırasında küçük aktarımlarda halkanın zorunlu tutulması bir fark yaratabilir (Bölüm 3.4). Öte yandan switch'in her aktarıma eklediği iletim gecikmesi doğrudan kabloda yoktur. Bu nedenle küçük bir fark görülebilir ve iki bağlantıdan biri lehine olabilir.
+- **Decode**. Halka all-reduce sırasında gecikmeye duyarlı küçük decode aktarımları tek kabloyla doğrudan sıradaki Spark’a gider. Fiziksel halka ek bir atlama veya iletim gecikmesi getirmez. Halkanın zorunlu tutulması, NCCL’in küçük mesajlar için seçebileceği algoritmaları değiştirir (Bölüm 3.4).
 
 ---
 
@@ -176,18 +176,22 @@ Her iki topolojide de aynı şekilde yapılandırılmış DGX Spark'ları kullan
 |---|---|---|---|
 | P1 | 1 | 1.024 → 1.024 | Kısa bir prompt |
 | P2 | 1 | 8.192 → 1.024 | Tipik bir uzun prompt |
-| P3 | 1 | 32.768 → 1.024 | Uzun bir belge |
+| P3 | 1 | 32.768 → 1.024 | Belge uzunluğunda bir prompt |
 | P4 | Aynı anda gelen 4 istek | 4 × 8.192 → 1.024 | Birden fazla eşzamanlı istek |
-| Kısa prompt'lar | Aynı anda 1, 2, 4 ve 8 istek, her düzeyde 10 tur | 128 → 128 | Çok sayıda kısa sohbet isteği; küçük aktarımlardaki adım gecikmesine en duyarlı test |
+| Kısa prompt'lar | Aynı anda 1, 2, 4 ve 8 istek, her düzeyde 10 tur | 68–86 → 128 | Çok sayıda kısa sohbet isteği; küçük aktarımlardaki adım gecikmesine en duyarlı test |
 
-P1–P4 testlerinin her birinde önce bir ısınma turu, ardından üç ölçüm turu çalıştırdık. Isınma turunu sonuçlara katmadık. İki topolojide de aynı prompt kümesini ve aynı rastgele sayı tohumunu kullandık. Her istek için çıktı uzunluğunu tam 1.024 token'a sabitledik. Kısa prompt'ları [LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark) ile test ettik.
+**P1–P4.** [netinfermon](https://github.com/openzeka/netinfermon) öncesindeki ölçüm aracını iki topolojide de aynı test planı ve rastgele sayı tohumu ile kullandık. Her testte bir ısınma turu ve üç ölçüm turu vardı. Model ve topoloji başına P1–P3’te üçer, P4’te 12 istek ölçtük. Her istek 100 sorudan biriyle başladı. Hedef uzunluğa ulaşmak için diğer sorulardan alınan metinleri her istekte yeniden karıştırdık. Çıktı uzunluğu 1.024 token’a sabitlendi.
+
+Her koşu yeni başlatılmış bir modelle başladı. Dolgu metninin karıştırılması KV cache üzerinden olası önek kullanımını baştaki yaklaşık 60–150 token’lık soruyla sınırladı. Uzun prompt testinde benzersiz önek etiketi veya motorun cache isabet sayaçları kullanılmadı.
+
+**Kısa prompt’lar.** [LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark) soruları dolgu eklemeden gönderdi ve soru önekinin yeniden kullanılmasını önlemek için başa koşu kimliği ile istek numarasından türetilen benzersiz bir etiket koydu. Ölçülen girdiler 68–86 token, sabit çıktılar 128 token uzunluğundaydı. Her eşzamanlılık düzeyinde (1, 2, 4 ve 8) on tur, model ve topoloji başına 150 ölçülen istek verdi.
 
 ### 4.4. Ölçülen değerler
 
 - **İlk token'a kadar geçen süre (TTFT):** İsteği gönderdiğimiz anda ölçüme başlarız. Tek istekte ilk token geldiğinde, P4'te ise dört isteğin sonuncusu da ilk token'ını aldığında ölçümü bitiririz.
 - **Decode hızı:** İlk token'dan sonra istek başına saniyede üretilen token sayısı.
 - **Ağ trafiği:** Baş düğümdeki Spark'ın adaptöründeki RDMA sayaçlarını milisaniye çözünürlüğünde okuduk. İsteklerin ve sayaç okumalarının zamanını aynı saatle kaydettik ([netinfermon](https://github.com/openzeka/netinfermon) da aynı yöntemle kayıt alır).
-- **Medyanlar:** P1–P4 için üç ölçüm turu kullanılır. P4'te ilk token süresi için tur değerlerinin medyanı, decode hızı için istek başına hızların medyanı alınır. Kısa prompt testinde her eşzamanlılık düzeyinde 10 tur çalıştırılır.
+- **Medyanlar:** P1–P4 için üç ölçüm turu kullanılır. P4'te ilk token süresi için tur değerlerinin medyanı, decode hızı için istek başına hızların medyanı alınır. Medyan, sıra dışı hızlı veya yavaş turların etkisini sınırlar. Kısa prompt testinde her eşzamanlılık düzeyinde 10 tur çalıştırılır.
 
 ---
 
@@ -202,7 +206,7 @@ P1–P4 testlerinin her birinde önce bir ısınma turu, ardından üç ölçüm
 | P3: 32K | 15,78 | 15,94 | 29,71 | 28,51 |
 | P4: 4 × 8K, son isteğin ilk token'ına kadar geçen süre | 15,64 | 15,47 | 20,33 | 24,12 |
 
-Her iki modelde de tek başına gönderilen 1K–32K token'lık prompt'larda TTFT farkı %5'i geçmedi. Bir topoloji her durumda daha hızlı değildi. Örneğin DeepSeek'te tek istek için ilk token halkada biraz daha erken gelirken dört istek birlikte gönderildiğinde son isteğin ilk token'ı switch'te biraz daha erken geldi. GLM'in dört eşzamanlı istekteki sonucunu Bölüm 5.5'te inceliyoruz.
+1K–32K token’lık tekil prompt’larda medyan TTFT farkı %5’in altında kaldı. İki model genelinde bir topoloji sürekli daha hızlı değildi. Aşağıdaki switch tekrarı, ayrı çalıştırmalarda ölçümün ne kadar değişebildiğini gösteriyor. GLM’in P4 sonucu Bölüm 5.5’te ele alınıyor.
 
 <p><img src="{{ '/papers/dgx-spark-switchless-ring-tensor-parallel/images/ttft.png' | relative_url }}" alt="vLLM üzerinde DeepSeek-V4.1-Flash ve SGLang üzerinde GLM-5.3-Flash için halkada ve switch'te medyan ilk token süresi" width="820"/></p>
 <sub><i>Şekil 4: Halka ve switch için medyan ilk token süresi (P4'te son isteğin ilk token'ına kadar geçen süre).</i></sub>
@@ -223,21 +227,21 @@ Decode hızındaki fark DeepSeek'te en fazla %8, GLM'de %6 oldu. Hangi topolojin
 
 ### 5.3. Daha fazla eşzamanlı istekle kısa prompt'lar
 
-| 128 → 128 token | DeepSeek-V4.1-Flash · vLLM, halka | DeepSeek-V4.1-Flash · vLLM, switch | GLM-5.3-Flash · SGLang, halka | GLM-5.3-Flash · SGLang, switch |
+| 68–86 → 128 token | DeepSeek-V4.1-Flash · vLLM, halka | DeepSeek-V4.1-Flash · vLLM, switch | GLM-5.3-Flash · SGLang, halka | GLM-5.3-Flash · SGLang, switch |
 |---|---|---|---|---|
 | 1 istek: TTFT p50 (ms) / decode (token/s) | 343 / 31,5 | 339 / 32,6 | 377 / 46,6 | 386 / 44,0 |
 | 2 istek | 437 / 21,1 | 440 / 21,7 | 473 / 32,5 | 464 / 30,2 |
 | 4 istek | 619 / 13,0 | 611 / 12,9 | 644 / 19,7 | 680 / 19,2 |
 | 8 istek | 821 / 8,8 | 827 / 8,6 | 938 / 14,6 | 930 / 14,2 |
 
-128 token'lık prompt'larda ağ yalnızca küçük aktarımlar taşır. Bu nedenle Bölüm 3.4'te açıklanan adım başına gecikmeye en duyarlı test budur. İki modelde de TTFT farkı %6'yı geçmedi. DeepSeek'te decode hızı farkı %5'in altında kaldı. GLM'de halka bir ve iki istekte %8'e kadar daha hızlıydı; dört ve sekiz istekte fark %3'ü geçmedi.
+68–86 token’lık girdilerde ağ yalnızca küçük aktarımlar taşır. Bu nedenle Bölüm 3.4'te açıklanan adım başına gecikmeye en duyarlı test budur. İki modelde de TTFT farkı %6'yı geçmedi. DeepSeek'te decode hızı farkı %5'in altında kaldı. GLM'de halka bir ve iki istekte %8'e kadar daha hızlıydı; dört ve sekiz istekte fark %3'ü geçmedi.
 
 <p><img src="{{ '/papers/dgx-spark-switchless-ring-tensor-parallel/images/short-prompts.png' | relative_url }}" alt="Halka ve switch'te 1, 2, 4 ve 8 eşzamanlı kısa istek için TTFT ve decode hızı" width="820"/></p>
-<sub><i>Şekil 6: Aynı anda 1, 2, 4 ve 8 kısa istekte (128 → 128 token) halka ve switch karşılaştırması: üstte TTFT p50, altta istek başına medyan decode hızı.</i></sub>
+<sub><i>Şekil 6: Aynı anda 1, 2, 4 ve 8 kısa istekte (68–86 → 128 token) halka ve switch karşılaştırması: üstte TTFT p50, altta istek başına medyan decode hızı.</i></sub>
 
 ### 5.4. Halkadaki trafik
 
-Trafik sayaçları, iki topolojinin neden birbirine yakın sonuç verdiğini gösteriyor. Prefill sırasında bir Spark'ın prompt token'ı başına gönderdiği veri miktarı her iki topolojide de aynıydı: DeepSeek'te 1,29 MB, GLM'de 1,14 MB. Bu veriyi bağlantının referans hızında taşımak için gereken süreler de birbirine yakındı:
+Trafik sayaçları, iki topolojinin neden birbirine yakın sonuç verdiğini gösteriyor. Prefill sırasında bir Spark'ın prompt token'ı başına gönderdiği veri miktarı her iki topolojide de aynıydı: DeepSeek'te 1,29 MB, GLM'de 1,14 MB. Bu veriyi bağlantının referans hızında taşımak için gereken süreler de birbirine yakındı: Bağlantı hızı makalesinde switch üzerinden yapılan GLM koşusunun trafiği, halka all-reduce tahminine %2 içinde uydu ve dört Spark’ın gönderdiği veri miktarları arasındaki fark %0,02’yi geçmedi. Burada her iki topolojide prompt token’ı başına aynı trafiği ölçmemiz de prefill sırasında aynı halka düzeninin kullanıldığına işaret ediyor.
 
 | Prefill trafiğinin eşdeğer aktarım süresi (s) | DeepSeek, halka | DeepSeek, switch | GLM, halka | GLM, switch |
 |---|---|---|---|---|
@@ -267,6 +271,10 @@ P4'te GLM için ölçülen ilk token süreleri diğer sonuçlardan ayrılıyor. 
 | Switch | 11,6 | 24,1 | 24,1 | 24,12 |
 
 Her iki topolojide de bir hızlı, iki yavaş tur var. SGLang dört 8K prompt'u birlikte işlediğinde son isteğin ilk token'ı yaklaşık 12 s içinde geldi. Kalan prompt'lar, ilk istekler yanıt üretmeye başladıktan sonra sırayla işlendiğinde bu süre 20–24 s'ye çıktı. İsteklerin zamanlayıcıya hangi anda ulaştığı bu ayrımı etkileyebilir. Prefill trafiğinin eşdeğer aktarım süresi iki topolojide de 1,53 s idi. Bu sonuçlar, son isteğin bekleme süresinde motorun zamanlamasının rol oynadığı açıklamasıyla uyumlu. vLLM üzerinde DeepSeek'te böyle bir ayrım görülmedi; iki topolojide de P4 turları 15,3–16,1 s sürdü.
+
+### 5.6. Switch ile ayrı çalıştırmalar arasındaki değişkenlik {#switched-launch-variability}
+
+30 Kasım’daki switch tekrarı, halkada kullanılan dört Spark’ta aynı DeepSeek reçetesiyle yapıldı. 32K TTFT ilk switch ölçümünde 15,94 s, tekrarda 15,47 s oldu. Halkanın 15,78 s sonucu bu iki değerin arasında kaldı. 1K’da medyan decode hızı iki switch ölçümünde 34,8 ve 32,3 token/s, halkada 33,0 token/s oldu. İki switch ölçümü arasındaki fark 32K TTFT’de yaklaşık %3, 1K decode hızında yaklaşık %8. Bu fark, hangi topolojinin daha hızlı göründüğünü değiştirecek büyüklükte.
 
 ---
 
@@ -598,7 +606,7 @@ Ardından her Spark'ın 1 numaralı portunu yeniden kendi switch portuna bağlay
 
 ## 10. Switch'e Hâlâ İhtiyacınız Var mı? {#still-need-a-switch}
 
-Dört Spark'lık bir cluster'ın en yaygın kullanımında, yani **tek bir model dört Spark'a tensör paralelliğiyle dağıtılarak sunulduğunda, halka yeterlidir**. Halka TP4'ü 200 Gb/s switch'le aynı hızda çalıştırır (Bölüm 5). Switch'li bir kurulum da imajları, model dosyaları ve motor ayarları değişmeden halkaya taşınır (Bölüm 8).
+Dört Spark'lık bir cluster'ın en yaygın kullanımında, yani **tek bir model dört Spark'a tensör paralelliğiyle dağıtılarak sunulduğunda, halka yeterlidir**. Her iki kablolama da halka all-reduce için gereken bağlantıların tamamını tam bağlantı hızında sağlar (Bölüm 5). Switch’li kurulum aynı imajlar, model dosyaları ve motor ayarlarıyla halkaya taşınabilir (Bölüm 8).
 
 Halka her Spark'ı yalnızca iki komşusuna bağlar ve her Spark'ın iki portunu da kullanır. Bundan fazlasına ihtiyaç duyan iş yükleri için switch hâlâ gerekir. Ne kadar sık karşılaşıldıklarına göre sıralandığında:
 
@@ -617,7 +625,7 @@ Kısacası cluster aynı anda tek bir modeli dört Spark'a tensör paralelliğiy
 
 ## 11. Sınırlar ve Dikkate Alınması Gerekenler
 
-Ölçümler, MTU 9000 ile dört Spark üzerinde TP4'te çalıştırılan iki model ve iki çıkarım motorunu kapsıyor. P1–P4 testlerinin her birinde üç tur ölçüm aldık. Bölüm 5'te verilen farklar bu koşullarda gözlenen değerlerdir. İki topolojinin istatistiksel olarak eşdeğer olup olmadığını sınamadık. Test kapsamı dışında kalanlar:
+Ölçümler, MTU 9000 ile dört Spark üzerinde TP4 kullanan iki modeli ve iki çıkarım motorunu kapsıyor. Aşağıdaki durumlar test kapsamı dışında kaldı.
 
 - Pipeline paralelliği;
 - Dörtten fazla Spark'tan oluşan halkalar;
@@ -649,7 +657,7 @@ Kısacası cluster aynı anda tek bir modeli dört Spark'a tensör paralelliğiy
 
 NCCL'in halka all-reduce algoritmasında bir Spark'ın veri göndereceği tek düğüm sıradaki komşusudur. Dört DGX Spark'ı birinin 0 numaralı portu diğerinin 1 numaralı portuna gelecek şekilde bağladığımızda, algoritmanın her adımı için switch portuyla aynı hızda bir kablo bulunur. Karşı köşelerdeki Spark'lar arasında doğrudan bağlantı gerekmez. Bunun çalışması için NCCL'e dört RDMA cihazını da tanıtın, komşuya giden cihazı alt ağa göre seçmesini sağlayın ve cihazları ayrı tutun. Halka algoritmasını seçip bağlantıları ihtiyaç anında açacak şekilde ayarladığınızda NCCL başlangıçta ağacın karşı köşeye giden bağlantısını kurmaya çalışmaz.
 
-Aynı yazılım ve reçetelerle DeepSeek-V4.1-Flash'ı vLLM, GLM-5.3-Flash'ı SGLang üzerinde çalıştırdık. Tek başına gönderilen 1K–32K token'lık prompt'larda halka ile 200 Gb/s switch arasındaki ilk token süresi farkı %5'i, decode hızı farkı da %8'i geçmedi. Prefill sırasında gönderilen verinin eşdeğer aktarım süreleri de birbirine yakındı. İki motor da imajla gelen NCCL'i kullandı. İmajları yeniden derlemek veya NCCL'e yama uygulamak gerekmedi.
+Doğrudan kablolu halka TP4 çıkarımında yeni bir ağ darboğazı oluşturmaz. Büyük prefill all-reduce işlemleri switch üzerinden de mantıksal halkayı izler. Fiziksel halkada küçük decode aktarımları sıradaki Spark’a tek kablo üzerinden ulaşır. Sayaçlar prefill sırasında token başına aynı veri miktarını ve hemen hemen aynı eşdeğer aktarım süresini gösteriyor. Switch tekrarı, gözlenen TTFT ve decode farklarının koşular arası değişkenlikle uyumlu olduğunu gösteriyor. Her iki motor da imajla gelen NCCL ile çalıştı.
 
 NVIDIA'nın DGX Spark HPC Developer Kit ürünü dahil, dört DGX Spark üzerinde tensör paralel çıkarım için switch gerekmiyor.
 
@@ -693,7 +701,7 @@ Yukarıdaki topluluk sonuçları projelerin kendi araçları ve ayarlarıyla eld
 | Halka kurulumu | [eugr/spark-vllm-docker](https://github.com/eugr/spark-vllm-docker) `setup-cluster.sh --topology ring`, commit `e8969e2`; MTU 9000 |
 | Halkada NCCL | Bölüm 8.1–8.3 |
 | Switch'te NCCL | 1 numaralı portun iki RDMA cihazı; RoCE v2 |
-| Plan | P1–P4 testleri (Bölüm 4.3), 1 ısınma ve 3 ölçüm turu, sabit prompt kümesi ve rastgele sayı tohumu, 1.024 çıktı token'ı; kısa prompt testinde 1, 2, 4 ve 8 eşzamanlı istek, 128 → 128 token, her düzeyde 10 tur |
+| Plan | Bölüm 4.3’teki P1–P4: bir ısınma ve üç ölçüm turu, sabit soru kümesi ve rastgele sayı tohumu, karıştırılmış dolgu, 1.024 çıktı token’ı. Kısa sorular: benzersiz başlangıç etiketli 68–86 girdi token’ı, 128 çıktı token’ı, 1, 2, 4 ve 8 eşzamanlı istek için onar tur |
 | Ön kontrol | Her Spark'ta BF16 matris çarpımı ≥ 80 TFLOPS, swap temiz, yeni model örneği |
 
 ---
