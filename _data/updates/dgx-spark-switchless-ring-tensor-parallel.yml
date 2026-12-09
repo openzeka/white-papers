@@ -6,13 +6,6 @@
 # paper or explorer". Check with: python3 _tools/check_updates.py
 
 updates:
-  - date: 2026-12-09
-    type: measurements
-    sections: [switched-launch-variability]
-    text:
-      en: "Repeated the switched DeepSeek benchmark and compared launch-to-launch variation in 32K first-token time and 1K decode speed with the ring results."
-      tr: "DeepSeek testi switch üzerinden tekrarlandı. Ayrı çalıştırmalar arasında 32K ilk token süresi ve 1K decode hızındaki değişim halka sonuçlarıyla karşılaştırıldı."
-      nl: "We herhaalden de DeepSeek-benchmark via de switch en vergeleken de variatie tussen starts in de tijd tot het eerste token bij 32K en de decodesnelheid bij 1K met de ringresultaten."
   - date: 2026-12-01
     type: section
     sections: [still-need-a-switch]

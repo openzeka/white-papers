@@ -47,7 +47,7 @@ toc: true
   - **Equivalente transmissietijd bij een prompt van 32K tokens:** voor het prefillverkeer van het hoofdknooppunt kwamen we bij DeepSeek uit op 1.74 s op de ring en 1.73 s via de switch. Bij GLM was dat in beide gevallen 1.53 s.
 - **Toepasbaarheid.** Alleen de netwerkinstellingen op de hosts en de NCCL-instellingen veranderen. De werkwijze geldt voor engines die verkeer tussen knooppunten via NCCL afhandelen en voldoen aan sectie 8.6. Dezelfde aanpassing werkte voor vLLM en SGLang.
 - **Wanneer u nog een switch nodig hebt.** 200 Gb/s-verbindingen naar opslag en andere systemen, expertparallellisme over Sparks of het hergroeperen van Sparks tussen taken (sectie 10).
-- **Conclusie.** De rechtstreeks bekabelde ring introduceert geen netwerkknelpunt voor TP4. Geen van beide topologieën is steeds sneller. Een herhaling via de switch levert verschillen van dezelfde orde op.
+- **Conclusie.** Voor TP4 op vier Sparks introduceert de fysieke ring geen inherent netwerkknelpunt. De gemeten verschillen gaan beide kanten op en passen bij meetvariatie.
 
 ---
 
@@ -145,7 +145,7 @@ Het afdwingen van de ring heeft naar verwachting vooral effect op kleine overdra
 Sectie 4 van de [paper over linksnelheid]({{ '/papers/dgx-spark-link-speed-tensor-parallel/' | relative_url }}) laat zien dat grote prefilloverdrachten de verbinding in bursts vullen en **bandbreedtegebonden** zijn. Tijdens decode gaat het om kilobytes per stap en zijn de overdrachten **latentiegebonden**. Voor de ring verwachten we daarom het volgende.
 
 - **Prefill.** Dezelfde buren wisselen evenveel bytes uit met dezelfde linksnelheid als via de switch. De tijd tot het eerste token zou dus gelijk moeten blijven.
-- **Decode.** Bij de ring-all-reduce gaat elke kleine, latentiegebonden decodeoverdracht via één kabel rechtstreeks naar de volgende Spark. De fysieke ring voegt geen tussenschakel of doorstuurvertraging toe. Het afdwingen van de ring verandert wel uit welke algoritmen NCCL voor kleine berichten kan kiezen (sectie 3.4).
+- **Decode.** Hier kan het afdwingen van de ring bij kleine overdrachten een verschil maken (sectie 3.4). Daar staat tegenover dat een switch bij elke overdracht tijd nodig heeft om het pakket door te sturen. Een rechtstreekse kabel heeft die vertraging niet. In beide richtingen verwachten we een klein verschil.
 
 ---
 
@@ -176,7 +176,7 @@ Voor beide topologieën gebruikten we identiek geconfigureerde DGX Sparks met de
 |---|---|---|---|
 | P1 | 1 | 1,024 → 1,024 | Korte prompt |
 | P2 | 1 | 8,192 → 1,024 | Gangbare lange prompt |
-| P3 | 1 | 32,768 → 1,024 | Prompt ter lengte van een document |
+| P3 | 1 | 32,768 → 1,024 | Lang document |
 | P4 | 4 tegelijk ingediend | 4 × 8,192 → 1,024 | Meerdere gelijktijdige verzoeken |
 | Korte prompts | 1, 2, 4 en 8 tegelijk, telkens 10 rondes | 68–86 → 128 | Veel korte chatverzoeken, het gevoeligst voor de vertraging per stap bij kleine overdrachten |
 
@@ -191,7 +191,7 @@ Elke run begon met een nieuw gestart model. Door de vultekst te schudden kon de 
 - **TTFT (time to first token):** de tijd tussen het verzenden van het verzoek en de ontvangst van het eerste token. Bij P4 meten we tot het moment waarop ook het laatste van de vier verzoeken zijn eerste token heeft ontvangen.
 - **Decodesnelheid:** het aantal tokens per seconde na het eerste token, per verzoek.
 - **Netwerkverkeer:** we lazen de RDMA-tellers van de adapter op het hoofdknooppunt uit met een resolutie van milliseconden en gebruikten dezelfde klok als voor de verzoeken. Ook [netinfermon](https://github.com/openzeka/netinfermon) registreert het verkeer op deze manier.
-- **Medianen:** voor P1–P4 gebruikten we drie meetrondes. Bij P4 rapporteren we de tijd tot het laatste eerste token van de middelste ronde, gerangschikt naar die tijd, en de mediane decodesnelheid per verzoek. De mediaan beperkt de invloed van uitzonderlijk snelle of trage rondes. Voor korte prompts gebruikten we tien rondes per aantal gelijktijdige verzoeken.
+- **Medianen:** voor P1–P4 gebruikten we drie meetrondes. Bij P4 rapporteren we de tijd tot het laatste eerste token van de middelste ronde, gerangschikt naar die tijd, en de mediane decodesnelheid per verzoek. Voor korte prompts gebruikten we tien rondes per aantal gelijktijdige verzoeken.
 
 ---
 
@@ -206,7 +206,7 @@ Elke run begon met een nieuw gestart model. Door de vultekst te schudden kon de 
 | P3: 32K | 15.78 | 15.94 | 29.71 | 28.51 |
 | P4: 4 × 8K, laatste eerste token | 15.64 | 15.47 | 20.33 | 24.12 |
 
-Bij afzonderlijke prompts van 1K tot 32K tokens verschilde de mediane TTFT minder dan 5%. Over beide modellen was geen van de topologieën steeds sneller. De herhaalde meting via de switch hieronder laat zien hoe de uitkomst tussen starts kan verschuiven. Sectie 5.5 bespreekt P4 voor GLM.
+Bij afzonderlijke prompts van 1K tot 32K tokens blijft het verschil voor beide modellen binnen 5%. Geen van de twee topologieën is consequent sneller. Bij DeepSeek was de ring iets sneller met één prompt en de switch met vier gelijktijdige prompts. Sectie 5.5 bespreekt P4 voor GLM.
 
 <p><img src="{{ '/papers/dgx-spark-switchless-ring-tensor-parallel/images/ttft.png' | relative_url }}" alt="Mediane tijd tot het eerste token voor DeepSeek-V4.1-Flash op vLLM en GLM-5.3-Flash op SGLang, op de ring en via de switch" width="820"/></p>
 <sub><i>Figuur 4. Mediane tijd tot het eerste token op de ring en via de switch. Bij P4 telt het moment waarop ook het laatste verzoek zijn eerste token ontvangt.</i></sub>
@@ -241,7 +241,7 @@ Bij invoer van 68–86 tokens zijn alle overdrachten klein. Daardoor is deze tes
 
 ### 5.4. Verkeer op de ring
 
-De verkeerstellers verklaren waarom de resultaten zo dicht bij elkaar liggen. Per prompttoken verstuurde elke Spark tijdens prefill op beide topologieën evenveel gegevens, 1.29 MB bij DeepSeek en 1.14 MB bij GLM. Ook de bijbehorende transmissietijd kwam overeen. In de paper over linksnelheid kwam het GLM-verkeer via de switch tot op 2% overeen met de voorspelling voor ring-all-reduce. De vier Sparks verstuurden tot op 0.02% evenveel gegevens. Samen met het gelijke verkeer per prompttoken in deze metingen wijst dit op hetzelfde ringpatroon bij prefill op beide topologieën.
+De verkeerstellers verklaren waarom de resultaten zo dicht bij elkaar liggen. Per prompttoken verstuurde elke Spark tijdens prefill op beide topologieën evenveel gegevens, 1.29 MB bij DeepSeek en 1.14 MB bij GLM. Ook de bijbehorende transmissietijd kwam overeen.
 
 | Equivalente transmissietijd voor prefill (s) | DeepSeek, ring | DeepSeek, switch | GLM, ring | GLM, switch |
 |---|---|---|---|---|
@@ -271,10 +271,6 @@ Eén uitkomst valt op. Bij GLM duurde P4 op de ring 20.33 s en via de switch 24.
 | Switch | 11.6 | 24.1 | 24.1 | 24.12 |
 
 Op beide topologieën vallen de rondes in twee groepen uiteen. Als SGLang de vier prompts van 8K tokens samen verwerkt, duurt het ongeveer 12 s. Verwerkt SGLang ze na elkaar terwijl eerdere verzoeken al tokens genereren, dan duurt het 20–24 s. Hoe de vier verzoeken bij de scheduler binnenkomen, kan bepalen welke situatie zich voordoet. Beide topologieën hadden één snelle en twee langzame rondes en voor beide bedroeg de equivalente transmissietijd tijdens prefill 1.53 s. Dit patroon past bij een invloed van de scheduler op de tijd tot het laatste eerste token. Bij DeepSeek op vLLM zagen we dat patroon niet. Daar duurde P4 op beide topologieën steeds 15.3 tot 16.1 s.
-
-### 5.6. Variatie tussen starts via de switch {#switched-launch-variability}
-
-Bij de herhaling via de switch op 30 november gebruikten we dezelfde DeepSeek-startconfiguratie op de vier Sparks van de ring. De TTFT bij 32K ging van 15.94 s in de oorspronkelijke switchmeting naar 15.47 s in de herhaling. De ring kwam met 15.78 s tussen beide uit. Bij 1K bedroeg de mediane decodesnelheid 34.8 en 32.3 tok/s via de switch en 33.0 tok/s op de ring. De twee switchmetingen verschilden circa 3% in TTFT bij 32K en circa 8% in decodesnelheid bij 1K. Daardoor kan de rangorde van de topologieën omslaan.
 
 ---
 
@@ -606,7 +602,7 @@ Sluit vervolgens poort 1 van elke Spark weer aan op de bijbehorende switchpoort.
 
 ## 10. Hebt u nog een switch nodig? {#still-need-a-switch}
 
-Voor het meest voorkomende gebruik van een cluster van vier Sparks, **één model dat met tensorparallellisme over alle vier Sparks wordt geserveerd, is de ring voldoende**. Beide topologieën bieden alle verbindingen die de ring-all-reduce nodig heeft op volle linksnelheid (sectie 5). U kunt een opstelling met switch met dezelfde images, modelbestanden en engine-instellingen naar de ring overzetten (sectie 8).
+Voor het meest voorkomende gebruik van een cluster van vier Sparks, **één model dat met tensorparallellisme over alle vier Sparks wordt geserveerd, is de ring voldoende**. De ring draait TP4 even snel als een 200 Gb/s-switch (sectie 5), en een bestaande installatie met switch gaat over met ongewijzigde images, modelbestanden en engine-instellingen (sectie 8).
 
 De ring verbindt elke Spark alleen met zijn twee buren en gebruikt beide poorten van elke Spark. Voor workloads die meer nodig hebben, blijft een switch nodig. Gerangschikt naar hoe vaak ze voorkomen:
 
@@ -657,7 +653,7 @@ We maten twee modellen op twee inferentie-engines, beide met TP4 op vier Sparks 
 
 Bij een ring-all-reduce stuurt NCCL elke byte uitsluitend naar de volgende Spark. Verbindt u vier DGX Sparks in een ring, telkens van poort 0 naar poort 1, dan heeft elke overdracht een rechtstreekse kabel met de volledige snelheid van een switchpoort. Een verbinding tussen tegenoverliggende Sparks is overbodig. Om NCCL de fysieke ring te laten volgen, selecteert u alle vier de RDMA-apparaten, schakelt u subnetbewuste routering in, houdt u de apparaten afzonderlijk en dwingt u het ringalgoritme af. Door verbindingen pas te openen zodra ze nodig zijn, voorkomt u dat NCCL de tegenoverliggende Spark voor de boom probeert te bereiken.
 
-De rechtstreeks bekabelde ring introduceert geen inherent netwerkknelpunt voor TP4-inferentie. Grote prefill-all-reduces volgen ook via de switch al een logische ring. Kleine decodeoverdrachten bereiken de volgende Spark op de fysieke ring via één kabel. De tellers geven evenveel prefillverkeer per token en vrijwel dezelfde equivalente transmissietijd aan. De herhaling via de switch laat zien dat de verschillen in TTFT en decodesnelheid passen bij variatie tussen runs. Beide engines draaiden met de NCCL-versie uit hun image.
+De rechtstreeks bekabelde ring introduceert geen inherent netwerkknelpunt voor TP4-inferentie. Grote prefill-all-reduces volgen ook via de switch al een logische ring. Kleine decodeoverdrachten bereiken de volgende Spark op de fysieke ring via één kabel. De tellers geven evenveel prefillverkeer per token en vrijwel dezelfde equivalente transmissietijd aan. De verschillen in TTFT en decodesnelheid passen bij meetvariatie. Beide engines draaiden met de NCCL-versie uit hun image.
 
 Voor tensorparallelle inferentie op vier DGX Sparks, ook in de DGX Spark HPC Developer Kit van NVIDIA, is een switch dus overbodig.
 

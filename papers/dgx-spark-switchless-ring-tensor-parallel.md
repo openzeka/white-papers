@@ -47,7 +47,7 @@ toc: true
   - **Equivalent link time for a 32K prompt:** the head Spark’s prefill traffic accounted for 1.74 s on the ring and 1.73 s through the switch for DeepSeek, and 1.53 s on both topologies for GLM.
 - **Engine independence.** The change is NCCL settings and host networking only, so it applies to engines that send their cross-node traffic through NCCL and meet the conditions of Section 8.6. Both vLLM and SGLang ran with the same change.
 - **When a switch is still needed.** 200 Gb/s links to storage and other systems, expert parallelism across Sparks, or regrouping Sparks between jobs (Section 10).
-- **Verdict.** The direct-cable ring introduces no network bottleneck for TP4. Neither topology is consistently faster, and repeating the switched measurement produces differences of the same magnitude.
+- **Verdict.** For TP4 on four Sparks, the physical ring introduces no inherent network bottleneck. The measured differences go both ways and are consistent with measurement variability.
 
 ---
 
@@ -145,7 +145,7 @@ Forcing the ring is most likely to affect small transfers. The large prefill tra
 As the [link-speed paper]({{ '/papers/dgx-spark-link-speed-tensor-parallel/' | relative_url }}) (Section 4) shows, large prefill transfers fill the link in bursts and are **bandwidth-bound**, while the small transfers during decode carry kilobytes per step and are **latency-bound**. On the ring this gives a clear expectation:
 
 - **Prefill** sends the same bytes between the same neighbours at the same link speed as through a switch, so the time to first token should not change.
-- **Decode**. With a ring all-reduce, each small, latency-bound decode transfer goes straight to the next Spark over one cable. The physical ring adds no hop or forwarding delay. Forcing the ring does change the algorithms NCCL can choose for small messages (Section 3.4).
+- **Decode** is the only place where a difference could appear, through the forced ring on small transfers (Section 3.4). The switch, on the other hand, adds its own forwarding delay to every transfer, which a direct cable does not have. Any difference should be small, in either direction.
 
 ---
 
@@ -176,7 +176,7 @@ Both topologies were measured on identically configured DGX Sparks with the same
 |---|---|---|---|
 | P1 | 1 | 1,024 → 1,024 | a short prompt |
 | P2 | 1 | 8,192 → 1,024 | a typical long prompt |
-| P3 | 1 | 32,768 → 1,024 | a document-length prompt |
+| P3 | 1 | 32,768 → 1,024 | a long document |
 | P4 | 4, arriving together | 4 × 8,192 → 1,024 | several requests at once |
 | Short prompts | 1, 2, 4 and 8 at once, 10 rounds each | 68–86 → 128 | many short chat requests; the most sensitive to the per-step delays of small transfers |
 
@@ -191,7 +191,7 @@ Each run started with a fresh model instance. Shuffling the filler limited poten
 - **TTFT (time to first token):** from sending a request to receiving its first token. For P4, the time until the last of the four requests receives its first token (*last first token*).
 - **Decode speed:** tokens per second after the first token, per request.
 - **Network traffic:** the RDMA counters of the head Spark's adapter, sampled at millisecond resolution on the same clock as the requests ([netinfermon](https://github.com/openzeka/netinfermon) records the same way).
-- **Medians:** P1–P4 use three measured rounds. At P4 we report the median round’s last first token and the median per-request decode speed. The median limits the influence of any unusually fast or slow round. The short-prompt sweep uses ten rounds per concurrency level.
+- **Medians:** P1–P4 use three measured rounds. At P4 we report the median round’s last first token and the median per-request decode speed. The short-prompt sweep uses ten rounds per concurrency level.
 
 ---
 
@@ -206,7 +206,7 @@ Each run started with a fresh model instance. Shuffling the filler limited poten
 | P3: 32K | 15.78 | 15.94 | 29.71 | 28.51 |
 | P4: 4 × 8K, last first token | 15.64 | 15.47 | 20.33 | 24.12 |
 
-For single prompts of 1K to 32K tokens, median TTFT differed by less than 5%, with neither topology consistently faster across both models. The switched repeat below shows how much the result can move between launches. Section 5.5 covers GLM at P4.
+For single prompts of 1K to 32K tokens, the two topologies stay within 5% of each other for both models, and neither is consistently faster: for DeepSeek the ring was marginally ahead for single prompts and the switch for four prompts at once. P4 for GLM is discussed in Section 5.5.
 
 <p><img src="{{ '/papers/dgx-spark-switchless-ring-tensor-parallel/images/ttft.png' | relative_url }}" alt="Median time to first token, ring and switch, for DeepSeek-V4.1-Flash on vLLM and GLM-5.3-Flash on SGLang" width="820"/></p>
 <sub><i>Figure 4: Median time to first token (P4: last first token), ring and switch.</i></sub>
@@ -241,7 +241,7 @@ With inputs of 68–86 tokens the network carries only small transfers, so this 
 
 ### 5.4. The traffic on the ring
 
-The traffic counters explain why the results agree. The prefill traffic per prompt token was the same on both topologies, 1.29 MB per Spark for DeepSeek and 1.14 MB for GLM, and so was the time it would occupy the link. The switched GLM run in the link-speed paper matched the predicted ring all-reduce traffic to within 2%, and all four Sparks sent equal volumes to within 0.02%. Together with the matching traffic per prompt token measured here, this supports the same ring traffic pattern during prefill on both topologies.
+The traffic counters explain why the results agree. The prefill traffic per prompt token was the same on both topologies, 1.29 MB per Spark for DeepSeek and 1.14 MB for GLM, and so was the time it would occupy the link:
 
 | Prefill traffic as link time (s) | DeepSeek, ring | DeepSeek, switch | GLM, ring | GLM, switch |
 |---|---|---|---|---|
@@ -271,10 +271,6 @@ Only one value stands out: GLM's P4, 20.33 s on the ring and 24.12 s through the
 | Switch | 11.6 | 24.1 | 24.1 | 24.12 |
 
 On both topologies, the rounds fall into two groups: about 12 s when SGLang processes the four 8K prompts together, and 20–24 s when it takes them in turn while the earlier requests are already decoding. Which of the two happens can depend on how the four requests arrive at the engine's scheduler. Both topologies had one fast and two slow rounds, and the prefill traffic took the same link time on both (1.53 s), a pattern consistent with scheduling affecting the last first token. DeepSeek on vLLM does not show this pattern; its P4 rounds stayed between 15.3 and 16.1 s on both topologies.
-
-### 5.6. Variation between switched launches {#switched-launch-variability}
-
-The switched repeat on 30 November used the same DeepSeek serving recipe on the four Sparks used for the ring. The 32K TTFT moved from 15.94 s in the original switched run to 15.47 s in the repeat. The ring’s 15.78 s falls between them. At 1K, median decode speed was 34.8 and 32.3 tok/s in the two switched runs, with the ring at 33.0 tok/s. The two switched runs differ by about 3% in 32K TTFT and 8% in 1K decode speed, enough to reverse which topology appears faster.
 
 ---
 
@@ -606,7 +602,7 @@ Then recable port 1 of every Spark to its switch port, reboot all four with the 
 
 ## 10. Do You Still Need a Switch? {#still-need-a-switch}
 
-For the most common use of a four-Spark cluster, **one model served with tensor parallelism across all four Sparks, the ring is enough**. Either cabling topology supplies every link the ring all-reduce needs at the full link rate (Section 5). A switched deployment can move to the ring with the same images, model files and engine settings (Section 8).
+For the most common use of a four-Spark cluster, **one model served with tensor parallelism across all four Sparks, the ring is enough**. It runs TP4 at the speed of a 200 Gb/s switch (Section 5), and a switched deployment moves over with its images, model files and engine settings unchanged (Section 8).
 
 The ring connects each Spark to its two neighbours only, and it uses both ports of every Spark. Workloads that need more than that still need a switch. In order of how often they matter:
 
@@ -657,7 +653,7 @@ The measurements cover two models and two inference engines, each at TP4 on four
 
 NCCL's ring all-reduce sends every byte to the next Spark only. A physical ring of four DGX Sparks, cabled port 0 to port 1, gives each of those transfers a direct cable at the full speed of a switch port, and the opposite Sparks, which the ring cannot reach, are never needed. Keeping NCCL on that ring takes a block of environment settings: all four RDMA devices, subnet-aware routing, separate devices, the forced ring, and lazy connection so that NCCL never opens the tree's link to the opposite Spark.
 
-The direct-cable ring introduces no inherent network bottleneck for TP4 inference. Large prefill all-reduces already follow a logical ring through the switch, and small decode transfers on the physical ring reach the next Spark in one cable hop. The counters show the same prefill traffic per token and effectively the same equivalent link time. The TTFT and decode differences are consistent with run-to-run variability, as the switched repeat demonstrates. Both engines ran with the NCCL bundled in their images.
+The direct-cable ring introduces no inherent network bottleneck for TP4 inference. Large prefill all-reduces already follow a logical ring through the switch, and small decode transfers on the physical ring reach the next Spark in one cable hop. The counters show the same prefill traffic per token and effectively the same equivalent link time. The TTFT and decode differences are consistent with run-to-run variability. Both engines ran with the NCCL bundled in their images.
 
 For tensor-parallel inference on four DGX Sparks, including NVIDIA's DGX Spark HPC Developer Kit, the switch is not needed.
 
