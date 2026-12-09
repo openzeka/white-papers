@@ -20,6 +20,8 @@ toc: true
 > **Kapsam:** Dört Spark üzerinde tensör paralel (TP) çıkarım sırasında hangi düğümler veri alışverişi yapar? Buradan yola çıkarak Spark'ların switch olmadan nasıl kablolanacağını, her porta hangi adreslerin verileceğini ve NCCL'in yalnızca halkadaki bağlantıları kullanması için gereken ayarları açıklıyoruz. Aynı şekilde yapılandırılmış Spark'larda, vLLM ile DeepSeek-V4.1-Flash'ı ve SGLang ile GLM-5.3-Flash'ı TP4'te çalıştırarak halkayı 200 Gb/s switch ile karşılaştırıyoruz.
 > **Not:** Ölçümler Bölüm 4'teki modeller, çıkarım motorları, sürümler ve ayarlar için geçerlidir. I. Kısım'da açıklanan çalışma ilkesi ve III. Kısım'daki kurulum adımları, Bölüm 8.6'daki koşulları sağlayan başka model ve motorlara da uygulanabilir. Bu yapılandırmalarda performansı ayrıca ölçmek gerekir.
 
+{% include updates.html %}
+
 {% include company/block.html name="prepared_by" %}
 
 ---
@@ -594,7 +596,7 @@ Ardından her Spark'ın 1 numaralı portunu yeniden kendi switch portuna bağlay
 
 ---
 
-## 10. Switch'e Hâlâ İhtiyacınız Var mı?
+## 10. Switch'e Hâlâ İhtiyacınız Var mı? {#still-need-a-switch}
 
 Dört Spark'lık bir cluster'ın en yaygın kullanımında, yani **tek bir model dört Spark'a tensör paralelliğiyle dağıtılarak sunulduğunda, halka yeterlidir**. Halka TP4'ü 200 Gb/s switch'le aynı hızda çalıştırır (Bölüm 5). Switch'li bir kurulum da imajları, model dosyaları ve motor ayarları değişmeden halkaya taşınır (Bölüm 8).
 

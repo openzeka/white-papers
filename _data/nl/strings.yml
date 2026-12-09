@@ -126,3 +126,45 @@ changelog:
   type_benchmarks: "Nieuwe LLM-benchmark"
   type_vlm: "Nieuwe VLM-benchmark"
   type_cv: "Nieuwe CV-benchmark"
+  type_update: "Updates"
+  type_update_paper: "Bijgewerkte whitepaper"
+  type_update_explorer: "Bijgewerkte explorer"
+
+# Updates to a white paper or an explorer (_data/updates/): the panel
+# (_includes/updates.html), the marks _plugins/updates.rb writes under updated
+# headings ("<mark_…> 5 October 2026"), and the home-page cards (card_updated).
+updates:
+  label: "Updates van deze pagina"
+  published: "Gepubliceerd op"
+  updated: "Laatst bijgewerkt op"
+  earlier: "Eerdere updates"
+  type_section: "Nieuwe sectie"
+  type_measurements: "Nieuwe metingen"
+  type_method: "Methode bijgewerkt"
+  mark_section: "Toegevoegd op"
+  mark_measurements: "Metingen toegevoegd op"
+  mark_method: "Methode bijgewerkt op"
+  card_updated: "Bijgewerkt"
+
+# The home page: "What's new" (_includes/whats-new.html, data from
+# _plugins/changelog.rb). %n is a count.
+whats_new:
+  also: "Ook nieuw"
+  all: "Alle wijzigingen"
+  new_since: "Nieuw sinds uw vorige bezoek"
+  cta_paper: "Lees de whitepaper"
+  cta_update: "Bekijk wat er is toegevoegd"
+  cta_runs: "Open in de explorer"
+  more: "+%n meer"
+
+# De inhoud van de whitepapers (_includes/paper-catalog.html, /papers/ en de
+# categoriepagina's; categorieën in _data/paper_categories.yml). %n is een aantal.
+catalog:
+  col_title: "Titel"
+  col_topic: "Onderwerp"
+  col_platform: "Platform"
+  col_date: "Gepubliceerd"
+  count: "%n whitepapers"
+  explorers_count: "%n explorers"
+  explorers: "Interactieve explorers"
+  explorers_desc: "Benchmarktabellen die u kunt filteren en aanpassen: kies een apparaat, een model en uw eigen doelen, en open de volledige meting van elke configuratie."

@@ -1,0 +1,116 @@
+{%- comment -%}
+  Site copy of just-the-docs 0.9.0's components/nav.html (the sidebar), with
+  one change: under the White Papers page (page_id papers-index) the papers
+  are grouped by category (_data/paper_categories.yml). A category is not a
+  page and not a link (Emre, 8 Dec 2026): it is a label that opens and closes
+  its group — the label itself is the theme's .nav-list-expander, so the
+  theme's script toggles it, and on a paper page the theme's own "active"
+  marking opens the group that holds it. Papers are matched by oz_category and
+  ordered by oz_rank (newest first), both set by _plugins/paper_categories.rb.
+  Counts in parentheses follow the White Papers entry, each category label
+  and the three explorers (papers; measured configurations).
+  Everything else is the theme's file unchanged; re-copy it if the theme is
+  upgraded.
+{%- endcomment -%}
+{%- comment -%}
+  Include as: {%- include components/nav.html pages=pages -%}
+  Depends on: include.pages.
+  Results in: HTML for the navigation panel.
+  Includes:
+    sorted_pages.html
+  Overwrites:
+    nav_pages, first_level_pages, second_level_pages, third_level_pages,
+    node, children_list, child, grand_children_list, grand_child.
+{%- endcomment -%}
+
+{%- assign nav_pages = include.pages
+    | where_exp: "item", "item.title != nil"
+    | where_exp: "item", "item.nav_exclude != true" -%}
+
+{%- include sorted_pages.html pages = nav_pages -%}
+
+{%- comment -%}
+  It might be more efficient to sort the pages at each level separately.
+{%- endcomment -%}
+
+{%- assign first_level_pages = sorted_pages
+    | where_exp: "item", "item.parent == nil" -%}
+{%- assign second_level_pages = sorted_pages
+    | where_exp: "item", "item.parent != nil"
+    | where_exp: "item", "item.grand_parent == nil" -%}
+{%- assign third_level_pages = sorted_pages
+    | where_exp: "item", "item.grand_parent != nil" -%}
+
+<ul class="nav-list">
+{%- for node in first_level_pages -%}
+  <li class="nav-list-item">
+    {%- if node.has_children -%}
+    <button class="nav-list-expander btn-reset" aria-label="toggle items in {{ node.title }} category" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+    </button>
+    {%- endif -%}
+    {%- comment -%} Counts beside the White Papers entry and the explorers (Emre, 8 Dec 2026): papers in this language, and measured configurations from the data visibility.rb loads. {%- endcomment -%}
+    {%- assign oz_n = nil -%}
+    {%- case node.page_id -%}
+      {%- when "papers-index" -%}{%- assign oz_n = second_level_pages | where: "parent", node.title | size -%}
+      {%- when "llm-inference-benchmarks" -%}{%- assign oz_n = site.data.oz_llm.benchmarks.size -%}
+      {%- when "vlm-inference-benchmarks" -%}{%- assign oz_n = site.data.oz_vlm.benchmarks.size -%}
+      {%- when "cv-inference-benchmarks" -%}{%- assign oz_n = site.data.oz_cv.oz_rows.size -%}
+    {%- endcase %}
+    <a href="{{ node.url | relative_url }}" class="nav-list-link">{% if oz_n %}{% assign oz_words = node.title | split: " " %}{{ oz_words | pop | join: " " }} <span class="oz-nav-nw">{{ oz_words | last }}&nbsp;<span class="oz-nav-n">({{ oz_n }})</span></span>{% else %}{{ node.title }}{% endif %}</a>
+    {%- if node.has_children -%}
+      {%- if node.page_id == "papers-index" and site.data.paper_categories -%}
+      <ul class="nav-list">
+      {%- assign oz_lang = site.active_lang | default: site.default_lang -%}
+      {%- for cat in site.data.paper_categories.categories -%}
+        {%- assign cat_pages = second_level_pages | where: "parent", node.title | where: "oz_category", cat.id | sort: "oz_rank" -%}
+        <li class="nav-list-item oz-nav-group">
+          <button class="nav-list-expander btn-reset oz-nav-group-label" aria-pressed="false"><span>{{ cat.title[oz_lang] }} <span class="oz-nav-n">({{ cat_pages.size }})</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg></button>
+          <ul class="nav-list">
+          {%- for child in cat_pages -%}
+            <li class="nav-list-item">
+              <a href="{{ child.url | relative_url }}" class="nav-list-link">{{ child.title }}</a>
+            </li>
+          {%- endfor -%}
+          </ul>
+        </li>
+      {%- endfor -%}
+      </ul>
+      {%- else -%}
+      {%- assign children_list = second_level_pages
+            | where: "parent", node.title -%}
+      {%- if node.child_nav_order == 'desc' or node.child_nav_order == 'reversed' -%}
+        {%- assign children_list = children_list | reverse -%}
+      {%- endif -%}
+      <ul class="nav-list">
+      {%- for child in children_list -%}
+        <li class="nav-list-item">
+          {%- if child.has_children -%}
+          <button class="nav-list-expander btn-reset" aria-label="toggle items in {{ child.title }} category" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use xlink:href="#svg-arrow-right"></use></svg>
+          </button>
+          {%- endif -%}
+          <a href="{{ child.url | relative_url }}" class="nav-list-link">{{ child.title }}</a>
+          {%- if child.has_children -%}
+            {%- assign grand_children_list = third_level_pages
+                  | where: "parent", child.title
+                  | where: "grand_parent", node.title -%}
+            {%- if child.child_nav_order == 'desc' or child.child_nav_order == 'reversed' -%}
+              {%- assign grand_children_list = grand_children_list | reverse -%}
+            {%- endif -%}
+            <ul class="nav-list">
+            {%- for grand_child in grand_children_list -%}
+              <li class="nav-list-item">
+                <a href="{{ grand_child.url | relative_url }}" class="nav-list-link">{{ grand_child.title }}</a>
+              </li>
+            {%- endfor -%}
+            </ul>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+      </ul>
+      {%- endif -%}
+    {%- endif -%}
+  </li>
+{%- endfor -%}
+</ul>

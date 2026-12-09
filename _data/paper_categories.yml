@@ -1,0 +1,199 @@
+# The white paper categories and the explorers, as the /papers/ contents page
+# (_includes/paper-catalog.html) and the sidebar show them.
+#
+# categories, in display order: the sidebar groups under White Papers
+# (_includes/components/nav.html) and the sections of /papers/. A category is
+# a heading and a label, never a page or a link. Every paper is listed under
+# exactly one category, by page_id; the order here does not matter: within a
+# category, papers run by publication date (`date`), newest first
+# (_plugins/paper_categories.rb). The paper files are not touched. `title` is
+# also the sidebar label, so keep it short.
+#
+# Each paper (and explorer) carries the two text columns of its row on
+# /papers/: `topic` (what it covers, en/tr/nl) and `platform` (the hardware or
+# software it is about — one string, or en/tr/nl when it has words to
+# translate). The title, date and link come from the paper itself.
+#
+# explorers: the interactive explorers, listed after the papers on /papers/.
+#
+# Running text names no company. Check with: python3 _tools/check_papers.py
+
+categories:
+  - id: research
+    title:
+      en: "Research"
+      tr: "Araştırma"
+      nl: "Onderzoek"
+    description:
+      en: "Measured studies and technical explanations: models, inference engines and cluster configurations benchmarked, how architectures and techniques work, and what the numbers mean in practice."
+      tr: "Ölçüme dayalı çalışmalar ve teknik açıklamalar: modellerin, çıkarım motorlarının ve küme yapılandırmalarının benchmark sonuçları, mimarilerin ve tekniklerin nasıl çalıştığı ve sayıların pratikteki anlamı."
+      nl: "Gemeten studies en technische uitleg: benchmarks van modellen, inferentie-engines en clusterconfiguraties, hoe architecturen en technieken werken, en wat de cijfers in de praktijk betekenen."
+    papers:
+      - id: qwen3.6-27b-dgx-spark-benchmark
+        topic:
+          en: "LLM quantization comparison (FP8/AWQ/NVFP4 + MTP)"
+          tr: "LLM quantization karşılaştırması (FP8/AWQ/NVFP4 + MTP)"
+          nl: "Vergelijking van LLM-kwantisatie (FP8/AWQ/NVFP4 + MTP)"
+        platform: "NVIDIA DGX Spark (GB10)"
+      - id: qwen3.6-27b-dgx-spark-scaling
+        topic:
+          en: "Multi-node scaling (TP1/TP2/TP4), SLO-driven capacity planning"
+          tr: "Multi-node ölçekleme (TP1/TP2/TP4), SLO temelli kapasite planlama"
+          nl: "Schaling over meerdere nodes (TP1/TP2/TP4), SLO-gestuurde capaciteitsplanning"
+        platform: "1×/2×/4× NVIDIA DGX Spark (GB10)"
+      - id: kv-cache-offloading-lmcache
+        topic:
+          en: "Repeated contexts and a KV cache bigger than GPU memory: three cache tiers (GPU, CPU, NVMe), measured TTFT and the settings to verify before production"
+          tr: "Tekrar kullanılan bağlamlar ve GPU belleğine sığmayan KV cache: üç önbellek katmanı (GPU, CPU, NVMe), ölçülen TTFT ve üretim öncesi doğrulanacak ayarlar"
+          nl: "Hergebruikte contexten en een KV-cache die niet in het GPU-geheugen past: drie cachelagen (GPU, CPU, NVMe), gemeten TTFT en de instellingen voor productie"
+        platform: "NVIDIA DGX Spark (GB10)"
+      - id: dgx-spark-link-speed-tensor-parallel
+        topic:
+          en: "What tensor parallelism sends over the network, an estimate of the 100G penalty from the model's architecture, a measured 200G vs emulated 100G comparison with GLM-5.3 at TP8, and real 100G links measured with GLM-5.3-Flash at TP4"
+          tr: "Tensör paralel çıkarımda 200G ve 100G bağlantı hızının TTFT ve decode hızına etkisi: teori, tahmin, emüle edilmiş 100G ile TP8 ölçümü ve gerçek 100G bağlantılarla TP4 ölçümü"
+          nl: "Netwerkverkeer van tensorparallelle inferentie, 200G vs geëmuleerde 100G: schatting en meting met GLM-5.3 op TP8, en echte 100G-links gemeten met GLM-5.3-Flash op TP4"
+        platform: "8× / 4× NVIDIA DGX Spark (GB10)"
+      - id: dgx-spark-switchless-ring-tensor-parallel
+        topic:
+          en: "How to move a working four-Spark TP4 recipe from a 200G switch to a direct ring, with NCCL settings and measured first-token latency and decode speed for vLLM and SGLang."
+          tr: "Dört Spark üzerinde çalışan bir TP4 kurulumunu 200G switch’ten doğrudan halka bağlantıya taşımanın adımları, NCCL ayarları ve vLLM ile SGLang için ölçülen ilk token süresi ve cevap üretim hızı."
+          nl: "Hoe u een werkende TP4-configuratie op vier Sparks van een 200G-switch naar een directe ring overzet, met NCCL-instellingen en metingen van de tijd tot het eerste token en de generatiesnelheid voor vLLM en SGLang."
+        platform: "4× NVIDIA DGX Spark (GB10)"
+      - id: jev-open-weight-alternatives
+        topic:
+          en: "Six open-weight typed-decision models compared on one DGX Spark: accuracy, calibration, option-order sensitivity and latency, and which model fits which job"
+          tr: "Altı açık ağırlıklı typed-decision modelinin tek bir DGX Spark üzerinde karşılaştırılması: doğruluk, kalibrasyon, şık sırasına duyarlılık ve gecikme — ve hangi işe hangi modelin uyduğu"
+          nl: "Zes open-weight typed-decision-modellen vergeleken op één DGX Spark: nauwkeurigheid, kalibratie, gevoeligheid voor de optievolgorde en latentie — en welk model bij welke taak past"
+        platform: "NVIDIA DGX Spark (GB10)"
+      - id: system-one-production-readiness
+        topic:
+          en: "Six typed-decision models from 0.6B to 27B on one DGX Spark: Turkish accuracy, calibration, paraphrase consistency, multimodal limits, engine portability and confidence thresholds for production"
+          tr: "0,6B'den 27B'ye altı tipli karar modeli, tek bir DGX Spark üzerinde: Türkçe doğruluk, kalibrasyon, paraphrase tutarlılığı, çok kipli sınırlar, motor taşınabilirliği ve üretim için güven eşikleri"
+          nl: "Zes typed-decision-modellen van 0.6B tot 27B op één DGX Spark: Turkse nauwkeurigheid, kalibratie, parafraseconsistentie, multimodale grenzen, overdraagbaarheid tussen engines en vertrouwensdrempels voor productie"
+        platform: "NVIDIA DGX Spark (GB10)"
+      - id: kimi-k3-dgx-b300-inference-benchmark
+        topic:
+          en: "Inference engine + speculative decoding comparison (vLLM vs SGLang, direct vs DSpark)"
+          tr: "Inference engine + speculative decoding karşılaştırması (vLLM vs SGLang, direct vs DSpark)"
+          nl: "Vergelijking van inferentie-engine + speculatieve decodering (vLLM vs SGLang, direct vs DSpark)"
+        platform: "NVIDIA DGX-B300 (8× Blackwell Ultra, TP=8)"
+      - id: llm-supply-chain-security
+        topic:
+          en: "Open-weight models, inference engines, chat templates, adapters, agents and MCP servers: real incidents, a control matrix, an acceptance procedure and a hardening checklist"
+          tr: "Açık ağırlıklı modeller, çıkarım motorları, sohbet şablonları, adapter'lar, ajanlar ve MCP sunucuları: gerçek olaylar, kontrol matrisi, model kabul prosedürü ve güçlendirme kontrol listesi"
+          nl: "Open-weight modellen, inferentie-engines, chatsjablonen, adapters, agents en MCP-servers: echte incidenten, een controlmatrix, een acceptatieprocedure en een hardening-checklist"
+        platform:
+          en: "Local and API-based LLM deployments (vLLM, SGLang, llama.cpp, Ollama)"
+          tr: "Yerel ve API tabanlı LLM kurulumları (vLLM, SGLang, llama.cpp, Ollama)"
+          nl: "Lokale en API-gebaseerde LLM-deployments (vLLM, SGLang, llama.cpp, Ollama)"
+      - id: conditional-memory-offloading
+        topic:
+          en: "Large embedding tables read a few rows per token: offloading them to host RAM or NVMe, with measured results"
+          tr: "Token başına birkaç satırı okunan büyük embedding tabloları: sistem RAM'ine veya NVMe'ye taşınmaları ve ölçülen sonuçlar"
+          nl: "Grote embeddingtabellen waaruit per token een paar rijen worden gelezen: offloading naar systeem-RAM of NVMe, met meetresultaten"
+        platform:
+          en: "DGX Spark, RTX PRO 6000; DGX B300 memory architecture"
+          tr: "DGX Spark, RTX PRO 6000; DGX B300 bellek mimarisi"
+          nl: "DGX Spark, RTX PRO 6000; geheugenarchitectuur van DGX B300"
+      - id: b300-gb300-cluster-architecture
+        topic:
+          en: "Technical comparison of two Blackwell Ultra architectures, workload-based platform selection guide"
+          tr: "İki Blackwell Ultra mimarisinin teknik karşılaştırması, iş yükü bazlı platform seçim rehberi"
+          nl: "Technische vergelijking van twee Blackwell Ultra-architecturen, gids voor platformkeuze op basis van de workload"
+        platform: "NVIDIA DGX B300, GB300 NVL72 (Blackwell Ultra)"
+
+  - id: guides
+    title:
+      en: "Guides"
+      tr: "Rehberler"
+      nl: "Handleidingen"
+    description:
+      en: "Decision guides for planning a deployment: which hardware, model, software and quantization fit a given workload."
+      tr: "Bir kurulumu planlamak için karar rehberleri: belirli bir iş yüküne hangi donanımın, modelin, yazılımın ve kuantizasyonun uyduğu."
+      nl: "Beslisgidsen voor het plannen van een deployment: welke hardware, welk model, welke software en welke kwantisatie bij een bepaalde workload passen."
+    papers:
+      - id: local-llm-guide
+        topic:
+          en: "Hardware → model → software decision guide"
+          tr: "Donanım → model → yazılım karar rehberi"
+          nl: "Beslisgids hardware → model → software"
+        platform: "Jetson, RTX PRO, DGX Spark, DGX/HGX"
+      - id: llm-quantization-selection
+        topic:
+          en: "Quantization selection: workload × format × GPU architecture × checkpoint reliability, with the selection flow and case examples"
+          tr: "Quantization seçimi: iş yükü × format × GPU mimarisi × checkpoint güvenilirliği; seçim akışı ve vaka örnekleriyle"
+          nl: "Kwantisatiekeuze: workload × formaat × GPU-architectuur × betrouwbaarheid van checkpoints, met de keuzestroom en voorbeelden"
+        platform: "NVIDIA Ampere → Blackwell (Jetson, RTX, DGX)"
+
+  - id: setup-deployment
+    title:
+      en: "Setup & Deployment"
+      tr: "Kurulum ve Dağıtım"
+      nl: "Installatie en deployment"
+    description:
+      en: "Step-by-step guides: cabling, networking and configuring DGX Spark clusters, and bringing large models up on them with the exact commands and settings."
+      tr: "Adım adım rehberler: DGX Spark kümelerinin kablolanması, ağ yapılandırması ve kurulumu, büyük modellerin bu kümelerde komutları ve ayarlarıyla çalıştırılması."
+      nl: "Stapsgewijze handleidingen: DGX Spark-clusters bekabelen, netwerken en configureren, en grote modellen erop in gebruik nemen met de exacte opdrachten en instellingen."
+    papers:
+      - id: dgx-spark-2node-cluster-setup
+        topic:
+          en: "Point-to-point topology cluster setup, RoCEv2/RDMA, sparkrun"
+          tr: "Point-to-point topolojisinde cluster kurulumu, RoCEv2/RDMA, sparkrun"
+          nl: "Clusterinstallatie met point-to-point-topologie, RoCEv2/RDMA, sparkrun"
+        platform: "2× NVIDIA DGX Spark (GB10)"
+      - id: dgx-spark-3node-cluster-setup
+        topic:
+          en: "Ring (mesh) topology cluster setup, RoCEv2/RDMA, sparkrun"
+          tr: "Ring (mesh) topolojisinde cluster kurulumu, RoCEv2/RDMA, sparkrun"
+          nl: "Clusterinstallatie met ringtopologie (mesh), RoCEv2/RDMA, sparkrun"
+        platform: "3× NVIDIA DGX Spark (GB10)"
+      - id: dgx-spark-4node-cluster-setup
+        topic:
+          en: "Switch-based cluster setup, RoCEv2/RDMA, sparkrun, NAS"
+          tr: "Switch tabanlı cluster kurulumu, RoCEv2/RDMA, sparkrun, NAS"
+          nl: "Clusterinstallatie op basis van een switch, RoCEv2/RDMA, sparkrun, NAS"
+        platform: "4× NVIDIA DGX Spark (GB10)"
+      - id: dgx-spark-hpc-developer-kit-setup
+        topic:
+          en: "Switchless setup of four DGX Sparks cabled in a ring: management network, ring addressing, RDMA tests, sparkrun and a TP4 model with the ring NCCL settings"
+          tr: "Halka şeklinde kablolanan dört DGX Spark'ın switch'siz kurulumu: management ağı, halka adreslemesi, RDMA testleri, sparkrun ve halka NCCL ayarlarıyla bir TP4 modeli"
+          nl: "Installatie zonder switch van vier DGX Sparks in een ring: managementnetwerk, ringadressering, RDMA-tests, sparkrun en een TP4-model met de NCCL-instellingen voor de ring"
+        platform: "4× NVIDIA DGX Spark (GB10)"
+      - id: dgx-spark-8node-cluster-setup
+        topic:
+          en: "Switch-based cluster setup, RoCEv2/RDMA, sparkrun, NAS"
+          tr: "Switch tabanlı cluster kurulumu, RoCEv2/RDMA, sparkrun, NAS"
+          nl: "Clusterinstallatie op basis van een switch, RoCEv2/RDMA, sparkrun, NAS"
+        platform: "8× NVIDIA DGX Spark (GB10)"
+      - id: deepseek-v4.1-flash-4spark-deployment
+        topic:
+          en: "763B MoE model deployment on 4× DGX Spark (GB10) with TP4: vLLM build chain, 7 SM121 patches, Engram-on-disk, DSpark k=5"
+          tr: "763B MoE modelin 4× DGX Spark (GB10) üzerinde TP4 dağıtımı: vLLM build zinciri, 7 SM121 patch'i, Engram-on-disk, DSpark k=5"
+          nl: "Deployment van een MoE-model van 763B op 4× DGX Spark (GB10) met TP4: vLLM-buildketen, 7 SM121-patches, Engram-on-disk, DSpark k=5"
+        platform: "4× NVIDIA DGX Spark (GB10)"
+      - id: deepseek-v4.1-flash-8spark-deployment
+        topic:
+          en: "763B MoE model on 8× DGX Spark (GB10) with TP8: two configurations (300K Engram-in-memory, 1M Engram-on-disk), NCCL optimization, benchmark results and TP4 comparison"
+          tr: "763B MoE modelin 8× DGX Spark (GB10) üzerinde TP8 dağıtımı: iki yapılandırma (300K Engram-bellekte, 1M Engram-diskte), NCCL optimizasyonu, benchmark sonuçları ve TP4 karşılaştırması"
+          nl: "MoE-model van 763B op 8× DGX Spark (GB10) met TP8: twee configuraties (300K Engram-in-memory, 1M Engram-on-disk), NCCL-optimalisatie, benchmarkresultaten en vergelijking met TP4"
+        platform: "8× NVIDIA DGX Spark (GB10)"
+
+explorers:
+  - id: llm-inference-benchmarks
+    topic:
+      en: "Interactive benchmark table: filter by device, model and quantization, set your own service-level thresholds"
+      tr: "Etkileşimli benchmark tablosu: cihaz, model ve kuantizasyona göre filtreleyin, kendi hizmet seviyesi eşiklerinizi girin"
+      nl: "Interactieve benchmarktabel: filter op apparaat, model en kwantisatie, stel uw eigen drempels voor het serviceniveau in"
+    platform: "DGX Spark (GB10), DGX B300, RTX PRO 6000, Jetson Thor"
+  - id: vlm-inference-benchmarks
+    topic:
+      en: "Interactive vision-language model benchmark: pick the image size and the longest a camera may wait for its answer, and see how many cameras each configuration keeps up with"
+      tr: "Etkileşimli görüntü-dil modeli benchmark'ı: görüntü boyutunu ve bir kameranın yanıtı için en fazla ne kadar bekleyebileceğini seçin; her yapılandırmanın kaç kameraya yetiştiğini görün"
+      nl: "Interactieve benchmark voor vision-languagemodellen: kies het beeldformaat en hoe lang een camera maximaal op zijn antwoord mag wachten, en zie hoeveel camera's elke configuratie bijhoudt"
+    platform: "Jetson AGX Thor, DGX Spark, RTX PRO 6000 Blackwell, Jetson AGX Orin 32GB, Jetson Orin NX 16GB"
+  - id: cv-inference-benchmarks
+    topic:
+      en: "Interactive computer-vision benchmark: pick a device and a detection model to see sustained FPS, how it falls as cameras are added, and how many cameras it carries at your target FPS"
+      tr: "Etkileşimli görüntü işleme benchmark'ı: bir cihaz ve tespit modeli seçin; sürdürülen FPS'i, kamera eklendikçe nasıl düştüğünü ve hedef FPS'inizde kaç kamera taşıdığını görün"
+      nl: "Interactieve benchmark voor computer vision: kies een apparaat en een detectiemodel om de volgehouden FPS te zien, hoe die daalt naarmate er camera's bijkomen, en hoeveel camera's het draagt bij uw doel-FPS"
+    platform: "DGX Spark (GB10), Jetson AGX Thor, Jetson Orin Nano, RTX 3060, RTX 3090"

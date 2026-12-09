@@ -1,0 +1,21 @@
+# Updates to this page since publication, newest first — shown in its panel,
+# under every section an update names, and in the changelog
+# (_includes/updates.html, _plugins/updates.rb). Only additions a reader should
+# hear about: fixes, retitles and wording changes are never recorded.
+# New runs and results are not updates: each has its own changelog entry.
+# Format and rules: skills/add-white-paper/SKILL.md, "Updating a published
+# paper or explorer". Check with: python3 _tools/check_updates.py
+
+updates:
+  - date: 2026-11-17
+    type: method
+    text:
+      en: "A row can carry measurements outside the standard matrix in a section of its own, shown when the row is opened. The first are the six-camera driving tests of Alpamayo2-Edge and Alpamayo2-Super on Jetson AGX Thor."
+      tr: "Bir satır, standart ölçüm matrisinin dışındaki ölçümleri satır açıldığında görünen ayrı bir bölümde taşıyabiliyor. İlk örnekler, Jetson AGX Thor üzerinde Alpamayo2-Edge ve Alpamayo2-Super'in altı kameralı sürüş testleri."
+      nl: "Een rij kan metingen buiten de standaardmatrix bevatten in een eigen sectie, zichtbaar wanneer de rij wordt geopend. De eerste zijn de rijtests met zes camera's van Alpamayo2-Edge en Alpamayo2-Super op Jetson AGX Thor."
+  - date: 2026-10-15
+    type: measurements
+    text:
+      en: "Camera and image limits on Jetson AGX Thor and DGX Spark: the most cameras, and the most images in one request, a configuration still answered at 720p before a request failed. Max Cameras on these devices goes past 16, up to the camera limit."
+      tr: "Jetson AGX Thor ve DGX Spark'ta kamera ve görüntü sınırları: bir yapılandırmanın 720p'de, bir istek başarısız olmadan önce hâlâ yanıtladığı en fazla kamera ve tek istekteki en fazla görüntü sayısı. Bu cihazlarda Max Cameras 16'nın ötesine, kamera sınırına kadar çıkıyor."
+      nl: "Camera- en beeldlimieten op Jetson AGX Thor en DGX Spark: het hoogste aantal camera's, en het hoogste aantal beelden in één verzoek, dat een configuratie op 720p nog beantwoordde voordat een verzoek mislukte. Max Cameras gaat op deze apparaten verder dan 16, tot aan de cameralimiet."

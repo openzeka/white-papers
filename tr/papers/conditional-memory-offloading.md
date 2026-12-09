@@ -20,6 +20,8 @@ toc: true
 > **Kapsam:** Engram tablolarının ne olduğu, erişim biçimlerinin neden GPU belleği dışına taşınmalarına izin verdiği, DGX Spark, RTX PRO 6000 ve DGX B300 üzerinde nereye yerleştirilebilecekleri ve bu taşımanın (offloading) ne kazandırdığı. Değerlendirme, OpenZeka'nın DeepSeek-V4.1-Flash ve Qwen3.8-Flash-Next ölçümlerine dayanır.
 > **Not:** Model adları, yazılım sürümleri ve ölçüm sonuçları Eylül 2026 itibarıyla geçerlidir. Çıkarım motorlarındaki taşıma desteği hızla değişmektedir; temel soru, her adımda ne kadar veriye ihtiyaç duyulduğu ve bu verinin ne zaman hazır olması gerektiğidir.
 
+{% include updates.html %}
+
 ---
 
 {:.no_toc}
@@ -264,7 +266,7 @@ Bu gözlemler ölçülen kısa prompt iş yükü için geçerlidir. Daha uzun pr
 
 8× Spark DeepSeek karşılaştırması, belleğin nasıl paylaştırılacağına karar verirken yararlıdır. İki yapılandırma aynı modeli aynı donanımda çalıştırır: Engram'ı bellekte tutmak ölçülen TPS'i yükseltir, diske taşımak ise KV cache için daha fazla bellek bırakır. Tercih, ek KV cache kapasitesinin uygulama için gözlenen hız farkına değip değmediğine bağlıdır. Gezgin'de bellek içi yapılandırma Max C = 4'e (tahminen 16 sohbet veya 6 agentic kullanıcı), disk yapılandırması ise Max C = 2'ye (8 sohbet veya 3 agentic kullanıcı) ulaşır. Kısa prompt'lu benchmark, disk yapılandırmasının ek KV cache'ini kullanmaz; bu kapasite uzun bağlamlarda önem kazanır.
 
-### 6.2. Taşımanın mümkün kıldığı: yetenek, hız ve kapasite
+### 6.2. Taşımanın mümkün kıldığı: yetenek, hız ve kapasite {#what-offloading-makes-possible}
 
 Zincir kısadır. Engram tablosu GPU belleğinden çıkar, modelin geri kalanı sığar ve cihaz, aksi halde tutamayacağı bir modeli çalıştırır. [LLM Çıkarım Benchmark Gezgini]({{ '/llm-inference-benchmarks/' | relative_url }}) sonucu planlama diline çevirir:
 

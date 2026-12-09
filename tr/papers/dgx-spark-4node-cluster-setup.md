@@ -16,6 +16,8 @@ last_modified_date: 2026-09-30
 toc: true
 ---
 
+{% include updates.html %}
+
 ## İçindekiler
 
 1. [Mimari Özet](#mimari-özet)

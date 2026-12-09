@@ -53,7 +53,7 @@ contact_table: |-
 about_profile: |-
   #### About OpenZeka
 
-  ![OpenZeka](/papers/local-llm-guide/images/openzeka-logo.png)
+  ![OpenZeka](/papers/local-llm-guide/images/openzeka-logo.png){: width="229"}
 
   **OpenZeka Teknoloji A.Ş.** was founded in 2016 at Ankara Bilkent Cyberpark and offers innovative AI solutions in hardware and software. It is the **Official NVIDIA Robotics Distributor for Turkey and MENA**; it is also an **NVIDIA DGX AI Compute Systems** and **NVIDIA Omniverse Partner**, and an **Elite Partner** in the NVIDIA Visualization field.
 

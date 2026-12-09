@@ -10,40 +10,29 @@ description: >-
 permalink: /
 ---
 
-<div class="hero" markdown="1">
+<div class="hero hero--band" markdown="1">
+<div class="hero-text" markdown="1">
 
 # Openzeka Teknik White Paper'ları
 
-<p class="subtitle">
-  Yapay zeka, yüksek başarımlı hesaplama ve gömülü sistemler üzerine derinlemesine
-  teknik analizler. NVIDIA <strong>DGX/HGX</strong> veri merkezi çözümlerinden
-  <strong>Jetson</strong> tabanlı uç (edge) çıkarıma, <strong>DGX Spark</strong>
-  mini süper bilgisayarlardan <strong>Cordatus AI</strong> gerçek zamanlı görüntü
-  analitiği platformuna kadar.
-</p>
-
-<p class="meta">
-  NVIDIA Robotics Türkiye &amp; MENA Resmî Distribütörü · DGX AI Compute Systems Partner · Omniverse Partner · Visualization Elite Partner
-</p>
+<p class="subtitle">Yapay zeka, yüksek başarımlı hesaplama ve gömülü sistemler üzerine teknik analizler&nbsp;— <strong>DGX/HGX</strong> veri merkezlerinden ve <strong>DGX Spark</strong>'tan uçtaki (edge) <strong>Jetson</strong>'a kadar.</p>
 
 </div>
-
-<div class="partner-badges" markdown="1">
-
-![NVIDIA Preferred Partner]({{ '/assets/images/partner-preferred.png' | relative_url }}){: .partner-badge}
-![NVIDIA Elite Partner]({{ '/assets/images/partner-elite.png' | relative_url }}){: .partner-badge}
-![NVIDIA Partner]({{ '/assets/images/partner.png' | relative_url }}){: .partner-badge}
-![NVIDIA Omniverse Partner]({{ '/assets/images/partner-omniverse.png' | relative_url }}){: .partner-badge}
-
+<div class="hero-badges">
+<img src="{{ '/assets/images/partner-preferred.png' | relative_url }}" alt="NVIDIA Preferred Partner" width="77" height="36">
+<img src="{{ '/assets/images/partner-elite.png' | relative_url }}" alt="NVIDIA Elite Partner" width="77" height="36">
+<img src="{{ '/assets/images/partner.png' | relative_url }}" alt="NVIDIA Partner" width="77" height="36">
+<img src="{{ '/assets/images/partner-omniverse.png' | relative_url }}" alt="NVIDIA Omniverse Partner" width="77" height="36">
+</div>
 </div>
 
-## Son White Paper'lar
+## Yenilikler
+
+{% include whats-new.html %}
+
+## Tüm White Paper'lar
 
 {% include paper-grid.html %}
-
-## Son değişiklikler
-
-{% include changelog.html limit=5 %}
 
 ## Uzmanlık Alanları
 

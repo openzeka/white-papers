@@ -1,0 +1,15 @@
+# Updates to this page since publication, newest first — shown in its panel,
+# under every section an update names, and in the changelog
+# (_includes/updates.html, _plugins/updates.rb). Only additions a reader should
+# hear about: fixes, retitles and wording changes are never recorded.
+# Format and rules: skills/add-white-paper/SKILL.md, "Updating a published
+# paper or explorer". Check with: python3 _tools/check_updates.py
+
+updates:
+  - date: 2026-07-16
+    type: section
+    sections: [training-or-inference]
+    text:
+      en: "Section 4.2 now separates pre-training from full fine-tuning: four tiers instead of three, with the risk of catastrophic forgetting and how to limit it. A new Scenario F2 covers deep domain adaptation with a full fine-tune."
+      tr: "Bölüm 4.2 artık sıfırdan eğitimi (pre-training) tam fine-tune'dan ayırıyor: üç yerine dört seviye, catastrophic forgetting riski ve bu riskin nasıl sınırlanacağı. Yeni Senaryo F2, tam fine-tune ile derin alan adaptasyonunu ele alıyor."
+      nl: "Paragraaf 4.2 onderscheidt nu pre-training van volledige fine-tuning: vier niveaus in plaats van drie, met het risico van catastrophic forgetting en hoe u dat beperkt. Een nieuw Scenario F2 behandelt diepgaande domeinaanpassing met een volledige fine-tune."

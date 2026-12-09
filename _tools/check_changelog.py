@@ -12,6 +12,9 @@ VLM run id in the VLM store (assets/data/vlm-benchmarks/), every CV id in
 assets/data/cv-benchmarks/index.json, and each run or CV result is listed
 once. No company name in the text. The build (_plugins/changelog.rb) also
 fails on an id it cannot resolve.
+
+The changelog's fifth type, "update", is never written in changelog.yml: it
+comes from _data/updates/ and is checked by _tools/check_updates.py.
 """
 import datetime, glob, io, json, re, sys
 
@@ -53,7 +56,9 @@ for i, e in enumerate(entries, 1):
         errors.append(f"{where}: newer than the entry above — keep newest first")
     prev = d if isinstance(d, datetime.date) else prev
     typ = e.get("type")
-    if typ not in TYPES:
+    if typ == "update":
+        errors.append(f"{where}: updates are written in _data/updates/<page_id>.yml, not here")
+    elif typ not in TYPES:
         errors.append(f"{where}: type must be one of {sorted(TYPES)}")
     elif typ in NEEDS and not e.get(NEEDS[typ]) and not (typ == "vlm" and e.get("page")):
         errors.append(f"{where}: a {typ} entry needs `{NEEDS[typ]}:`")

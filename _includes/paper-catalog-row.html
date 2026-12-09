@@ -1,0 +1,7 @@
+{%- comment -%} One row of _includes/paper-catalog.html: include.p is the page, include.e its entry in _data/paper_categories.yml. {%- endcomment -%}
+{%- assign p = include.p -%}
+{%- assign e = include.e -%}
+{%- if e.platform.en %}{% assign plat = e.platform[page.lang] | default: e.platform.en %}{% else %}{% assign plat = e.platform %}{% endif -%}
+{%- assign m = p.date | date: "%-m" | minus: 1 -%}
+{%- assign upd = site.data.updates[p.page_id].updates.first.date -%}
+<tr><td class="oz-pt-title" data-label="{{ s.col_title }}"><a href="{{ p.permalink | relative_url }}">{{ p.title }}</a></td><td class="oz-pt-topic" data-label="{{ s.col_topic }}">{{ e.topic[page.lang] | default: e.topic.en }}</td><td class="oz-pt-plat" data-label="{{ s.col_platform }}">{{ plat }}</td><td class="oz-pt-date" data-label="{{ s.col_date }}">{{ months[m] }} {{ p.date | date: "%Y" }}{% if upd %}{% assign mu = upd | date: "%-m" | minus: 1 %}<span class="oz-pt-upd">{{ upd_label }} {{ months[mu] }} {{ upd | date: "%Y" }}</span>{% endif %}</td></tr>

@@ -20,6 +20,8 @@ toc: true
 > **Reikwijdte:** Wat Engram-tabellen zijn, waarom hun toegangspatroon het mogelijk maakt ze buiten het GPU-geheugen te plaatsen, waar ze terechtkunnen op DGX Spark, RTX PRO 6000 en DGX B300, en wat offloading ervan oplevert. Beoordeeld aan de hand van OpenZeka-metingen van DeepSeek-V4.1-Flash en Qwen3.8-Flash-Next.
 > **Opmerking:** Modelnamen, softwareversies en meetresultaten zijn geldig per september 2026. De ondersteuning voor offloading in inferentie-engines verandert snel; de blijvende vraag is hoeveel data elke stap nodig heeft en wanneer die data er moet zijn.
 
+{% include updates.html %}
+
 ---
 
 {:.no_toc}
@@ -264,7 +266,7 @@ Deze waarnemingen gelden voor de gemeten werklast met korte prompts. Langere pro
 
 De DeepSeek-vergelijking op 8× Spark is nuttig bij de keuze hoe geheugen wordt toegewezen. Beide configuraties serveren hetzelfde model op dezelfde hardware: Engram in het geheugen houden geeft de hogere gemeten TPS, terwijl het verplaatsen naar schijf meer geheugen beschikbaar maakt voor de KV-cache. De keuze hangt ervan af of de toepassing de extra KV-cachecapaciteit genoeg waardeert om het waargenomen snelheidsverschil te accepteren. In de Explorer haalt de configuratie in het geheugen Max C = 4 (naar schatting 16 chat- of 6 agentische gebruikers) en de schijfconfiguratie Max C = 2 (8 chat- of 3 agentische gebruikers). De benchmark met korte prompts gebruikt de extra KV-cache van de schijfconfiguratie niet; die telt bij lange contexten.
 
-### 6.2. Wat offloading mogelijk maakt: vaardigheid, snelheid en capaciteit
+### 6.2. Wat offloading mogelijk maakt: vaardigheid, snelheid en capaciteit {#what-offloading-makes-possible}
 
 De keten is kort. De Engram-tabel verlaat het GPU-geheugen, de rest van het model past, en het apparaat serveert dan een model dat het anders niet zou kunnen bevatten. De [LLM Inference Benchmark Explorer]({{ '/llm-inference-benchmarks/' | relative_url }}) vertaalt het resultaat naar planningstermen:
 

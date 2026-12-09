@@ -11,7 +11,7 @@ description: >-
   hoe lang een camera op zijn antwoord mag wachten, en zie hoeveel camera's elke
   configuratie bijhoudt.
 permalink: /vlm-inference-benchmarks/
-last_modified_date: 2026-10-13
+last_modified_date: 2026-11-17
 toc: false
 ---
 
@@ -22,6 +22,8 @@ beeldformaat dat uw camera's sturen en stel in hoe lang een camera op zijn
 antwoord mag wachten; de tabel wordt bijgewerkt voor elke configuratie die we
 hebben gemeten. Open een rij om de metingen voor elk aantal camera's, de
 toelichting op de resultaten en een grafiek te zien.
+
+{% include updates.html compact=true %}
 
 <details class="bt-howto">
 <summary>Hoe u de benchmark-explorer gebruikt</summary>

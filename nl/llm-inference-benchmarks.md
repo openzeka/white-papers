@@ -10,7 +10,7 @@ description: >-
   RTX PRO 6000 Blackwell en Jetson Thor. Filter op model, aantal parameters,
   apparaat, kwantisatie en gelijktijdigheid, en stel uw eigen prestatiedoelen in.
 permalink: /llm-inference-benchmarks/
-last_modified_date: 2026-09-26
+last_modified_date: 2026-11-27
 toc: false
 ---
 
@@ -21,6 +21,8 @@ en serving-configuraties op één plek. Selecteer met de filters de configuratie
 die u wilt vergelijken; de tabel wordt automatisch bijgewerkt wanneer u het
 gelijktijdigheidsniveau of uw prestatiedoelen wijzigt. Klap een rij uit om de
 gedetailleerde resultaten van die configuratie te bekijken.
+
+{% include updates.html compact=true %}
 
 <details class="bt-howto">
 <summary>Hoe u de benchmark explorer gebruikt</summary>

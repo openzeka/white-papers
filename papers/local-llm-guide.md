@@ -20,6 +20,8 @@ toc: true
 > **Scope:** An end-to-end decision guide starting from why local LLM is needed and for whom, all the way to hardware → model → software selection.
 > **Note:** This field changes very significantly even in a short period. The product names, prices, and benchmark results below are valid as of June 2026; what endures is not the names, but the categories and decision logic. On the hardware side, only NVIDIA is deliberately covered — the main reason is the CUDA ecosystem (see Section 4.1).
 
+{% include updates.html %}
+
 ---
 
 {:.no_toc}
@@ -129,7 +131,7 @@ The main reason to choose NVIDIA for local LLM hardware is **CUDA**. CUDA is the
 
 For this reason, throughout this guide only NVIDIA is covered on the hardware side; alternative platforms have not yet reached this level of maturity and ecosystem breadth. While in classic IT, CPU + RAM + storage is often sufficient, in LLMs **GPU choice directly determines whether the model can run at all**: VRAM determines the model size that can be run, memory bandwidth determines the token generation rate, and FLOPS determines training/inference speed. Wrong GPU = the model either does not run at all or runs very slowly.
 
-### 4.2. First decision: Training or Inference?
+### 4.2. First decision: Training or Inference? {#training-or-inference}
 
 This is the **most important question** that determines hardware requirements. The answer to "Will training be done?" defines the scale of hardware you will need from the start.
 

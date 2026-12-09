@@ -1,0 +1,72 @@
+{%- comment -%}
+  A page's update panel: published and last-updated dates, the page's current
+  status, and every update newest first, each linking to the sections it
+  touched. Data: _data/updates/<page_id>.yml, resolved for the language being
+  built by _plugins/updates.rb into page.oz_updates. The plugin also writes
+  the section titles into the empty .oz-upd-sec links below and a mark under
+  each of those headings.
+
+    {% include updates.html %}               a white paper, after its header block
+    {% include updates.html compact=true %}  an explorer: one line ("Last updated
+                                             …: <newest update>") that opens to
+                                             the full list, so the table stays
+                                             near the top
+
+  Renders nothing for a page without an updates file. In the full panel the
+  three newest updates are shown and older ones fold into a <details>. A link
+  to an update (#update-…, as the changelog makes) opens the <details> it is in.
+{%- endcomment -%}
+{%- assign u = page.oz_updates -%}
+{%- if u -%}
+{%- assign t = site.data[page.lang].strings.updates -%}
+{%- assign months = site.data[page.lang].strings.months -%}
+{%- assign mu = u.updated | date: "%-m" | minus: 1 -%}
+{%- capture updated %}{{ t.updated }} {{ u.updated | date: "%-d" }} {{ months[mu] }} {{ u.updated | date: "%Y" }}{% endcapture -%}
+{%- capture list -%}
+<ol class="oz-upd-list">
+{%- for e in u.entries %}
+{%- if forloop.index == 4 and include.compact == nil %}
+</ol>
+<details class="oz-upd-more"><summary>{{ t.earlier }} ({{ u.entries.size | minus: 3 }})</summary>
+<ol class="oz-upd-list">
+{%- endif %}
+{%- assign m = e.date | date: "%-m" | minus: 1 %}
+{%- assign tk = "type_" | append: e.type %}
+<li class="oz-upd-entry" id="{{ e.anchor }}"><span class="oz-upd-date">{{ e.date | date: "%-d" }} {{ months[m] }} {{ e.date | date: "%Y" }}</span><span class="oz-upd-tag oz-upd-tag--{{ e.type }}">{{ t[tk] }}</span><span class="oz-upd-body">{{ e.text | markdownify | remove: "<p>" | remove: "</p>" | strip }}{% for s in e.sections %}{% if forloop.first %}<span class="oz-upd-secs">{% endif %}<a class="oz-upd-sec" href="#{{ s }}"></a>{% if forloop.last %}</span>{% endif %}{% endfor %}</span></li>
+{%- endfor %}
+</ol>
+{%- if u.entries.size > 3 and include.compact == nil %}
+</details>
+{%- endif %}
+{%- endcapture -%}
+{%- if include.compact -%}
+<details class="oz-updates oz-updates--compact" data-oz-updates aria-label="{{ t.label }}">
+<summary><strong>{{ updated }}</strong><span class="oz-upd-sep" aria-hidden="true"> · </span>{{ u.entries.first.text | markdownify | strip_html | strip }}</summary>
+{%- if u.status %}
+<p class="oz-upd-status">{{ u.status | markdownify | remove: "<p>" | remove: "</p>" | strip }}</p>
+{%- endif %}
+{{ list }}
+</details>
+{%- else -%}
+{%- assign mp = u.published | date: "%-m" | minus: 1 -%}
+<aside class="oz-updates" data-oz-updates aria-label="{{ t.label }}">
+<p class="oz-upd-head">{% if u.published %}<span>{{ t.published }} {{ u.published | date: "%-d" }} {{ months[mp] }} {{ u.published | date: "%Y" }}</span><span class="oz-upd-sep" aria-hidden="true"> · </span>{% endif %}<span><strong>{{ updated }}</strong></span></p>
+{%- if u.status %}
+<p class="oz-upd-status">{{ u.status | markdownify | remove: "<p>" | remove: "</p>" | strip }}</p>
+{%- endif %}
+{{ list }}
+</aside>
+{%- endif %}
+<script>
+(function () {
+  function open() {
+    var el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (!el || !el.classList.contains("oz-upd-entry")) return;
+    for (var d = el.parentNode; d; d = d.parentNode) if (d.tagName === "DETAILS") d.open = true;
+    el.scrollIntoView({ block: "center", behavior: "instant" });
+  }
+  open();
+  window.addEventListener("hashchange", open);
+})();
+</script>
+{%- endif -%}

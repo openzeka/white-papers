@@ -20,6 +20,8 @@ toc: true
 > **Scope:** What Engram tables are, why their access pattern lets them leave GPU memory, where they can go on DGX Spark, RTX PRO 6000 and DGX B300, and what offloading them achieves. Evaluated with OpenZeka measurements of DeepSeek-V4.1-Flash and Qwen3.8-Flash-Next.
 > **Note:** Model names, software versions and measured results are valid as of September 2026. Support for offloading in inference engines is changing quickly; the enduring question is how much data each step needs and when it must arrive.
 
+{% include updates.html %}
+
 ---
 
 {:.no_toc}
@@ -264,7 +266,7 @@ These observations apply to the measured short-prompt workload. Longer prompts, 
 
 The 8× Spark DeepSeek comparison is useful when choosing how to allocate memory. Both configurations serve the same model on the same hardware: keeping Engram in memory gives the higher measured TPS, while moving it to disk makes more memory available for KV cache. The choice depends on whether the application values the additional KV-cache capacity enough to accept the observed speed difference. In the Explorer, the in-memory configuration reaches Max C = 4 (an estimated 16 chat or 6 agentic users) and the disk configuration Max C = 2 (8 chat or 3 agentic users). The short-prompt benchmark does not use the disk configuration's extra KV cache, which matters for long contexts.
 
-### 6.2. What offloading makes possible: capability, speed and capacity
+### 6.2. What offloading makes possible: capability, speed and capacity {#what-offloading-makes-possible}
 
 The chain is short. The Engram table leaves GPU memory, the rest of the model fits, and the device then serves a model it could not otherwise hold. The [LLM Inference Benchmark Explorer]({{ '/llm-inference-benchmarks/' | relative_url }}) puts the result in planning terms:
 

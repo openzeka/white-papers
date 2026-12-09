@@ -12,13 +12,15 @@ description: >-
   the model's architecture, and measurements with GLM-5.3 at TP8 and with GLM-5.3-Flash
   at TP4 on real 100G links.
 permalink: /papers/dgx-spark-link-speed-tensor-parallel/
-last_modified_date: 2026-11-23
+last_modified_date: 2026-11-26
 toc: true
 ---
 
 > **Publication date:** October 2026
 > **Scope:** How tensor-parallel (TP) inference uses the network between DGX Spark systems, how to estimate the effect of halving the link speed from the model's architecture and the inference engine's settings, a measured comparison of 200 Gb/s and emulated 100 Gb/s links on 8× DGX Spark with GLM-5.3 at TP8, and of 200 Gb/s and real 100 Gb/s links on 4× DGX Spark with GLM-5.3-Flash at TP4.
 > **Note:** The measurements apply to the models, inference engines, versions and settings listed in Sections 7 and 12. The estimation method of Sections 3–6 carries over to other models and settings; the measured numbers do not.
+
+{% include updates.html %}
 
 {% include company/block.html name="prepared_by" %}
 
@@ -474,7 +476,7 @@ This is a projection, not a measurement: GLM-5.3 was not tested on 2 or 4 Sparks
 
 # Part III: Real 100 Gb/s Links
 
-## 11. Building Real 100 Gb/s Links
+## 11. Building Real 100 Gb/s Links {#real-100g-links}
 
 Once a workload’s result on the emulated link is acceptable, the next step is to try real 100 Gb/s links. The four-Spark experiment tests how closely the same estimation method predicts the first-token delay on real cables.
 
@@ -630,7 +632,7 @@ At both link speeds, NCCL spread its traffic evenly over the two network interfa
 
 ---
 
-## 13. Results: 200 Gb/s vs Real 100 Gb/s at TP4
+## 13. Results: 200 Gb/s vs Real 100 Gb/s at TP4 {#real-100g-results}
 
 ### 13.1. The traffic in each test
 

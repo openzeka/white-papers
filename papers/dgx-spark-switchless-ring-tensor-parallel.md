@@ -20,6 +20,8 @@ toc: true
 > **Scope:** Why tensor-parallel (TP) inference on four DGX Sparks needs only the links between neighbouring Sparks, how to cable and configure four Sparks as a ring without a switch, the NCCL settings that keep all communication on that ring, and a measured comparison of the ring against a 200 Gb/s switch on identically configured Sparks, with DeepSeek-V4.1-Flash on vLLM and GLM-5.3-Flash on SGLang at TP4.
 > **Note:** The measurements apply to the models, inference engines, versions and settings listed in Section 4. The reasoning of Part I and the procedure of Part III carry over to other models and engines that meet the conditions of Section 8.6; the measured numbers do not.
 
+{% include updates.html %}
+
 {% include company/block.html name="prepared_by" %}
 
 ---
@@ -594,7 +596,7 @@ Then recable port 1 of every Spark to its switch port, reboot all four with the 
 
 ---
 
-## 10. Do You Still Need a Switch?
+## 10. Do You Still Need a Switch? {#still-need-a-switch}
 
 For the most common use of a four-Spark cluster, **one model served with tensor parallelism across all four Sparks, the ring is enough**. It runs TP4 at the speed of a 200 Gb/s switch (Section 5), and a switched deployment moves over with its images, model files and engine settings unchanged (Section 8).
 

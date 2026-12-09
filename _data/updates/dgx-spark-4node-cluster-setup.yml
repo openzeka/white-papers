@@ -1,0 +1,14 @@
+# Updates to this page since publication, newest first — shown in its panel,
+# under every section an update names, and in the changelog
+# (_includes/updates.html, _plugins/updates.rb). Only additions a reader should
+# hear about: fixes, retitles and wording changes are never recorded.
+# Format and rules: skills/add-white-paper/SKILL.md, "Updating a published
+# paper or explorer". Check with: python3 _tools/check_updates.py
+
+updates:
+  - date: 2026-07-31
+    type: measurements
+    text:
+      en: "Benchmark results for the test model on the four-node cluster: TTFT, inter-token latency, TPS and latency at 1, 2, 4 and 8 concurrent requests, with the updated recipe they were measured with (128K context, four speculative tokens)."
+      tr: "Dört düğümlü cluster'daki test modelinin benchmark sonuçları: 1, 2, 4 ve 8 eşzamanlı istekte TTFT, token'lar arası gecikme, TPS ve gecikme; ölçümde kullanılan güncellenmiş tarifle birlikte (128K bağlam, dört spekülatif token)."
+      nl: "Benchmarkresultaten van het testmodel op het cluster met vier nodes: TTFT, latentie tussen tokens, TPS en latentie bij 1, 2, 4 en 8 gelijktijdige verzoeken, met het bijgewerkte recept waarmee ze zijn gemeten (128K context, vier speculatieve tokens)."

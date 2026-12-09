@@ -12,13 +12,15 @@ description: >-
   Bu çalışma ağ trafiğinin kaynağını açıklar ve model mimarisinden elde edilen tahmini GLM-5.3 ile TP8'de, GLM-5.3-Flash ile
   TP4'te gerçek 100G bağlantılarda yapılan ölçümlerle karşılaştırır.
 permalink: /papers/dgx-spark-link-speed-tensor-parallel/
-last_modified_date: 2026-11-23
+last_modified_date: 2026-11-26
 toc: true
 ---
 
 > **Yayın tarihi:** Ekim 2026
 > **Kapsam:** Tensör paralelliği (tensor parallelism, TP) kullanan bir model, çıkarım (inference) sırasında DGX Spark sistemleri arasında hangi verileri aktarır? Model mimarisinden ve çıkarım motorunun ayarlarından yola çıkarak bağlantı hızını yarıya indirmenin etkisini hesaplıyoruz. GLM-5.3 ile TP8'de 8× DGX Spark üzerinde 200 Gb/s bağlantıyı emüle edilmiş 100 Gb/s bağlantıyla karşılaştırıyoruz. GLM-5.3-Flash ile TP4'te ise 4× DGX Spark üzerinde hem 200 Gb/s hem de 100 Gb/s için gerçek bağlantılarda ölçüm yapıyoruz.
 > **Not:** Ölçüm sonuçları Bölüm 7 ve 12'de belirtilen model, motor, sürüm ve ayarlara özgüdür. Başka modeller ve ayarlar için Bölüm 3–6'daki yöntemle yeniden tahmin yapabilirsiniz.
+
+{% include updates.html %}
 
 {% include company/block.html name="prepared_by" %}
 
@@ -474,7 +476,7 @@ Bu değerler birer öngörüdür. GLM-5.3, 2 veya 4 Spark üzerinde test edilmed
 
 # III. Kısım: Gerçek 100 Gb/s Bağlantılar
 
-## 11. Gerçek 100 Gb/s Bağlantıları Kurmak
+## 11. Gerçek 100 Gb/s Bağlantıları Kurmak {#real-100g-links}
 
 Emülasyonda iş yükünüz için kabul edilebilir bir sonuç aldıysanız bir sonraki adım gerçek 100 Gb/s bağlantıyı denemektir. Dört Spark'lı deney, aynı yöntemle hesaplanan ilk token için ek bekleme süresinin gerçek kablolarla yapılan ölçüme ne kadar yaklaştığını gösterir.
 
@@ -630,7 +632,7 @@ Bölüm 7.4–7.6'daki test planı, ölçüm yöntemi ve önlemler burada da kul
 
 ---
 
-## 13. Sonuçlar: TP4'te 200 Gb/s ve Gerçek 100 Gb/s
+## 13. Sonuçlar: TP4'te 200 Gb/s ve Gerçek 100 Gb/s {#real-100g-results}
 
 ### 13.1. Her testteki trafik
 

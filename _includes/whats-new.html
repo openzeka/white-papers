@@ -1,0 +1,118 @@
+{%- comment -%}
+  The home page's "What's new": a lead item (the newest white paper or update,
+  else the newest batch of runs) with more papers and updates under it ("Also
+  new"), and a feed of benchmark groups beside it. Data: site.data.oz_whatsnew
+  (_plugins/changelog.rb, from the resolved changelog — runs of one day, kind
+  and device are one group).
+
+  Up to eight items come in each column. Without script the first four and
+  five show; the script then shows as many in each as make the two boxes
+  equally tall (side by side only), so neither has empty space at the bottom.
+
+    ## What's new
+    {% include whats-new.html %}
+
+  Items newer than the reader's previous visit get a green dot: the previous
+  visit's date is kept in localStorage (ozLastVisit) and held for the session
+  in sessionStorage, so the dots stay while the reader looks around. A first
+  visit shows none.
+
+  Links are permalinks; relative_url adds the /tr or /nl prefix. No heading
+  inside a link (see _includes/paper-grid.html for why).
+{%- endcomment -%}
+{%- assign n = site.data.oz_whatsnew -%}
+{%- assign t = site.data[page.lang].strings.whats_new -%}
+{%- assign ct = site.data[page.lang].strings.changelog -%}
+{%- assign months = site.data[page.lang].strings.months -%}
+{%- if n and n.lead -%}
+<div class="oz-new" data-oz-new>
+<div class="oz-new-grid">
+{%- assign g = n.lead %}
+{%- assign m = g.date | date: "%-m" | minus: 1 %}
+{%- assign tk = "type_" | append: g.type %}{% if g.kind %}{% assign tk = tk | append: "_" | append: g.kind %}{% endif %}
+<article class="oz-new-lead" data-date="{{ g.date | date: '%Y-%m-%d' }}">
+<p class="oz-new-meta"><span class="oz-cl-tag oz-cl-tag--{{ g.type }}">{{ ct[tk] }}</span>{% if g.card_tag %}<span class="oz-new-kicker">{{ g.card_tag }}</span>{% endif %}<span class="oz-new-date">{{ g.date | date: "%-d" }} {{ months[m] }} {{ g.date | date: "%Y" }}</span><span class="oz-new-dot" title="{{ t.new_since }}"><span class="oz-sr">{{ t.new_since }}</span></span></p>
+<a class="oz-new-lead-title" href="{{ g.url | relative_url }}">{{ g.title }}</a>
+{%- if g.text %}
+<p class="oz-new-lead-text">{{ g.text }}</p>
+{%- else %}
+<p class="oz-new-lead-text oz-new-parts">{% for p in g.parts %}<a href="{{ p.url | relative_url }}">{{ p.label }}</a>{% unless forloop.last %} · {% endunless %}{% endfor %}{% if g.more > 0 %} {{ t.more | replace: "%n", g.more }}{% endif %}</p>
+{%- endif %}
+{%- if g.also.size > 0 %}
+<div class="oz-new-also"><p class="oz-new-also-label">{{ t.also }}</p>
+<ul class="oz-new-also-list">
+{%- for a in g.also %}
+{%- assign am = a.date | date: "%-m" | minus: 1 %}
+{%- assign atk = "type_" | append: a.type %}{% if a.kind %}{% assign atk = atk | append: "_" | append: a.kind %}{% endif %}
+<li class="oz-new-also-item" data-date="{{ a.date | date: '%Y-%m-%d' }}"{% if forloop.index > 4 %} hidden{% endif %}><span class="oz-new-date">{{ a.date | date: "%-d" }} {{ months[am] }}</span><span class="oz-cl-tag oz-cl-tag--{{ a.type }}">{{ ct[atk] }}</span><a class="oz-new-title" href="{{ a.url | relative_url }}">{{ a.title }}</a><span class="oz-new-dot" title="{{ t.new_since }}"><span class="oz-sr">{{ t.new_since }}</span></span></li>
+{%- endfor %}
+</ul>
+</div>
+{%- endif %}
+{%- if g.type == "paper" %}{% assign cta = t.cta_paper %}{% elsif g.type == "update" %}{% assign cta = t.cta_update %}{% else %}{% assign cta = t.cta_runs %}{% endif %}
+<a class="oz-new-cta" href="{{ g.url | relative_url }}">{{ cta }} →</a>
+</article>
+<div class="oz-new-feed">
+<ol class="oz-new-list">
+{%- for g in n.feed %}
+{%- assign m = g.date | date: "%-m" | minus: 1 %}
+{%- assign tk = "type_" | append: g.type %}{% if g.kind %}{% assign tk = tk | append: "_" | append: g.kind %}{% endif %}
+<li class="oz-new-item" data-date="{{ g.date | date: '%Y-%m-%d' }}"{% if forloop.index > 5 %} hidden{% endif %}><p class="oz-new-meta"><span class="oz-new-date">{{ g.date | date: "%-d" }} {{ months[m] }}</span><span class="oz-cl-tag oz-cl-tag--{{ g.type }}">{{ ct[tk] }}</span><span class="oz-new-dot" title="{{ t.new_since }}"><span class="oz-sr">{{ t.new_since }}</span></span></p><a class="oz-new-title" href="{{ g.url | relative_url }}">{{ g.title }}</a>
+{%- if g.text %}<span class="oz-new-text">{{ g.text }}</span>
+{%- else %}<span class="oz-new-text oz-new-parts">{% for p in g.parts %}<a href="{{ p.url | relative_url }}">{{ p.label }}</a>{% unless forloop.last %} · {% endunless %}{% endfor %}{% if g.more > 0 %} {{ t.more | replace: "%n", g.more }}{% endif %}</span>
+{%- endif %}</li>
+{%- endfor %}
+</ol>
+<a class="oz-new-all" href="{{ '/changelog/' | relative_url }}">{{ t.all }} →</a>
+</div>
+</div>
+</div>
+<script>
+(function () {
+  var root = document.querySelector("[data-oz-new]");
+  if (!root) return;
+  var prev = "";
+  try {
+    var K = "ozLastVisit", today = new Date().toISOString().slice(0, 10);
+    prev = sessionStorage.getItem(K);
+    if (prev === null) {
+      prev = localStorage.getItem(K) || "";
+      sessionStorage.setItem(K, prev);
+      localStorage.setItem(K, today);
+    }
+  } catch (e) { return; }
+  if (prev) root.querySelectorAll("[data-date]").forEach(function (el) {
+    if (el.getAttribute("data-date") > prev) el.classList.add("is-new");
+  });
+})();
+(function () {
+  // Balance the two columns: add an item to the shorter box while that brings
+  // the heights closer; the rest of the difference is under one item.
+  var root = document.querySelector("[data-oz-new]");
+  if (!root) return;
+  var lead = root.querySelector(".oz-new-lead"), feed = root.querySelector(".oz-new-feed");
+  var A = [].slice.call(lead.querySelectorAll(".oz-new-also-item"));
+  var F = [].slice.call(feed.querySelectorAll(".oz-new-item"));
+  function show(list, n) { list.forEach(function (el, i) { el.hidden = i >= n; }); }
+  function fit() {
+    if (lead.offsetTop !== feed.offsetTop) { show(A, 4); show(F, 5); return; }
+    lead.style.alignSelf = feed.style.alignSelf = "start";
+    var a = Math.min(2, A.length), f = Math.min(3, F.length);
+    show(A, a); show(F, f);
+    function d() { return lead.offsetHeight - feed.offsetHeight; }
+    for (;;) {
+      var cur = d(), list = cur < 0 ? A : F, n = cur < 0 ? a : f;
+      if (cur === 0 || n >= list.length) break;
+      list[n].hidden = false;
+      if (Math.abs(d()) >= Math.abs(cur)) { list[n].hidden = true; break; }
+      if (cur < 0) a++; else f++;
+    }
+    lead.style.alignSelf = feed.style.alignSelf = "";
+  }
+  var t;
+  fit();
+  window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(fit, 100); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
+</script>
+{%- endif -%}

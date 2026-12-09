@@ -164,7 +164,7 @@ explanation and the chart must all be there.
 ## 6. Add a changelog entry
 
 Each new run gets **its own** entry at the top of `_data/changelog.yml`
-(newest first). It appears on `/changelog/` and in "Latest changes" on the
+(newest first). It appears on `/changelog/` and in "What's new" on the
 home page, in every language, linked to the run's own page:
 
 ```yaml

@@ -1,5 +1,5 @@
 {%- comment -%}
-  Kart ızgarası — iki ana sayfanın "Latest White Papers" bölümü.
+  Kart ızgarası — iki ana sayfanın "All White Papers" bölümü.
 
   Tamamen ön bilgiden (front matter) beslenir: `date` taşıyan her sayfa
   otomatik olarak kart olur ve kartlar `date`e göre EN YENİ ÜSTTE sıralanır.
@@ -24,6 +24,9 @@
 {%- assign months = site.data[page.lang].strings.months -%}
 {%- for p in cards %}
   {%- assign m = p.date | date: "%-m" | minus: 1 %}
-  <a class="paper-card" href="{{ p.permalink | relative_url }}"><span class="tag">{{ p.card_tag }}</span><span class="paper-card-title">{{ p.title }}</span><p>{{ p.description | strip_newlines | strip }}</p><span class="date">{{ months[m] }} {{ p.date | date: "%Y" }}</span></a>
+  {%- comment %} A paper or explorer with updates (_data/updates/<page_id>.yml, newest first) also shows the month of its latest one. {% endcomment %}
+  {%- assign upd = site.data.updates[p.page_id].updates.first.date %}
+  {%- capture updated %}{% if upd %}{% assign mu = upd | date: "%-m" | minus: 1 %}<span class="oz-card-updated"> · {{ site.data[page.lang].strings.updates.card_updated }} {{ months[mu] }} {{ upd | date: "%Y" }}</span>{% endif %}{% endcapture %}
+  <a class="paper-card" href="{{ p.permalink | relative_url }}"><span class="tag">{{ p.card_tag }}</span><span class="paper-card-title">{{ p.title }}</span><p>{{ p.description | strip_newlines | strip }}</p><span class="date">{{ months[m] }} {{ p.date | date: "%Y" }}{{ updated }}</span></a>
 {%- endfor %}
 </div>

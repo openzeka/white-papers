@@ -23,7 +23,7 @@ sass:
 theme: just-the-docs
 
 # Site kimliği
-logo: "/assets/images/openzeka-logo.png"
+logo: "/assets/images/openzeka-logo.png?v=2"   # ?v= forces browsers to fetch a replaced logo; bump it when the file changes
 
 # Arama
 search_enabled: true

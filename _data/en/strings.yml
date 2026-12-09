@@ -126,3 +126,45 @@ changelog:
   type_benchmarks: "New LLM benchmark"
   type_vlm: "New VLM benchmark"
   type_cv: "New CV benchmark"
+  type_update: "Updates"
+  type_update_paper: "Updated white paper"
+  type_update_explorer: "Updated explorer"
+
+# Updates to a white paper or an explorer (_data/updates/): the panel
+# (_includes/updates.html), the marks _plugins/updates.rb writes under updated
+# headings ("<mark_…> 5 October 2026"), and the home-page cards (card_updated).
+updates:
+  label: "Updates to this page"
+  published: "Published"
+  updated: "Last updated"
+  earlier: "Earlier updates"
+  type_section: "Section added"
+  type_measurements: "New measurements"
+  type_method: "Method updated"
+  mark_section: "Added"
+  mark_measurements: "Measurements added"
+  mark_method: "Method updated"
+  card_updated: "Updated"
+
+# The home page: "What's new" (_includes/whats-new.html, data from
+# _plugins/changelog.rb). %n is a count.
+whats_new:
+  also: "Also new"
+  all: "All changes"
+  new_since: "New since your last visit"
+  cta_paper: "Read the white paper"
+  cta_update: "See what was added"
+  cta_runs: "Open in the explorer"
+  more: "+%n more"
+
+# The white paper contents (_includes/paper-catalog.html, /papers/ and the
+# category pages; categories in _data/paper_categories.yml). %n is a count.
+catalog:
+  col_title: "Title"
+  col_topic: "Topic"
+  col_platform: "Platform"
+  col_date: "Published"
+  count: "%n white papers"
+  explorers_count: "%n explorers"
+  explorers: "Interactive explorers"
+  explorers_desc: "Benchmark tables you can filter and adjust: pick a device, a model and your own targets, and open the full measurement of any configuration."

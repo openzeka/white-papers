@@ -19,13 +19,14 @@ is three files — `papers/<slug>.md` (English, the source), `tr/papers/<slug>.m
 and `nl/papers/<slug>.md` — with an English slug; the translations follow
 [`skills/add-white-paper/TERMINOLOGY.md`](skills/add-white-paper/TERMINOLOGY.md).
 Its `date` puts it on every home page automatically, newest first; you choose
-its topic position in the sidebar (`nav_order`) and add its row, at that
-position, to the three `papers/index.md` tables and the `README.md` library
-table. Company details (the "Prepared by" line, footers, purchase buttons) are
+its category in `_data/paper_categories.yml` (which builds the `/papers/`
+contents page and the sidebar groups; newest first
+within each), its topic position (`nav_order`), and add its row, at that
+position, to the `README.md` library table. Company details (the "Prepared by" line, footers, purchase buttons) are
 never written into a paper: they come from `_data/<lang>/company.yml`. Then:
 
 ```bash
-python3 _tools/check_papers.py       # twins, front matter, tables — exit 0 = consistent
+python3 _tools/check_papers.py       # twins, front matter, categories, README — exit 0 = consistent
 python3 _tools/check_translation.py  # every translation against its English source
 ```
 

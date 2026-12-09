@@ -158,6 +158,407 @@
   letter-spacing: 0.01em;
 }
 
+// ===== Sidebar: the white paper categories =====
+// _includes/components/nav.html groups the papers under White Papers by
+// category. A category is a label, not a link: the whole row is the theme's
+// .nav-list-expander button (so the theme's script opens and closes it),
+// restyled here to look like a link row — full width, the link's padding and
+// height, green text, the arrow on the right.
+.site-nav .nav-list .nav-list-item > .oz-nav-group-label {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: auto;
+  min-height: $nav-list-item-height-sm;
+  padding: 0 0 0 $gutter-spacing-sm;
+  line-height: #{$nav-list-item-height-sm - 2 * $sp-1};
+  color: $link-color;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  @include mq(md) {
+    min-height: $nav-list-item-height;
+    padding-left: $gutter-spacing;
+    line-height: #{$nav-list-item-height - 2 * $sp-1};
+  }
+
+  svg {
+    flex: none;
+    width: $nav-list-item-height-sm;
+    height: $nav-list-item-height-sm;
+    padding: #{$nav-list-item-height-sm * 0.25};
+
+    @include mq(md) {
+      width: $nav-list-item-height;
+      height: $nav-list-item-height;
+      padding: #{$nav-list-item-height * 0.25};
+    }
+  }
+}
+.site-nav .oz-nav-group > .oz-nav-group-label > span { min-width: 0; }
+// The count after White Papers, each category and each explorer: "(11)".
+// Lighter than the label; the count stays on one line with the title's last
+// word (.oz-nav-nw), so a long title breaks before "Explorer (139)".
+.site-nav .oz-nav-nw { white-space: nowrap; }
+.site-nav .oz-nav-n {
+  white-space: nowrap;
+  opacity: 0.6;
+  font-weight: normal;
+}
+
+// ===== Home band (index.md, every language) =====
+// The site's name, one line on what it is, and the NVIDIA badges in one
+// compact band, so "What's new" starts near the top of the screen. The full
+// company text and badges are on /about/.
+.hero--band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "title badges" "sub badges";
+  align-items: center;
+  gap: 0.4rem 2rem;
+  padding: 1.35rem 1.5rem 1.4rem;
+  margin-bottom: 0;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+// The title and the tagline sit in .hero-text (it carries markdown="1");
+// `contents` lets them take their own grid areas: title beside the badges,
+// tagline across the band below both.
+.hero--band .hero-text { display: contents; }
+.hero--band h1 { grid-area: title; }
+.hero--band .subtitle { grid-area: sub; }
+// The badges span both rows, so they sit in the band's vertical middle.
+.hero--band .hero-badges { grid-area: badges; align-self: center; }
+@media (max-width: 50rem) {
+  .hero--band { grid-template-columns: 1fr; grid-template-areas: "title" "sub" "badges"; }
+  // Four equal cells, so the badges never wrap three plus one.
+  .hero--band .hero-badges {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-width: 24rem;
+    margin-top: 0.6rem;
+  }
+  .main-content .hero--band .hero-badges img { width: 100%; height: auto; }
+}
+// The theme sets every h1 with !important; only !important wins here.
+// `.main-content h1:first-of-type` adds a top margin; three classes beat it.
+.main-content .hero--band h1 {
+  font-size: 1.75rem !important;
+  line-height: 1.2;
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .hero--band h1 { font-size: 1.45rem !important; }
+}
+.hero--band .subtitle {
+  margin: 0;
+  text-wrap: balance;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+// Two classes: `.main-content img, img[width] { height: auto }` comes later
+// in the stylesheet and would win on equal specificity.
+.hero--band .hero-badges img {
+  height: 44px;
+  width: auto;
+  opacity: 0.92;
+}
+
+// ===== What's new (_includes/whats-new.html) =====
+// The grid repeats .paper-grid's column tracks (same minimum, same gap, same
+// container width), so its edges fall on the card columns below. From three
+// columns up the lead (papers and updates) is on the left and the feed (runs)
+// on the right: 2 + 1 columns at three, 2 + 2 at four, 3 + 2 at five; the
+// include's script shows as many items in each as make the two boxes equally
+// tall. Below three they stack.
+.oz-new { container-type: inline-size; margin: 1.5rem 0 2.5rem; }
+.oz-new-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.1rem;
+}
+.oz-new-lead, .oz-new-feed { grid-column: 1 / -1; }
+@container (min-width: 935.2px) {
+  .oz-new-lead { grid-column: 1 / span 2; grid-row: 1; }
+  .oz-new-feed { grid-column: 3 / span 1; grid-row: 1; }
+}
+@container (min-width: 1252.8px) {
+  .oz-new-feed { grid-column: 3 / span 2; }
+}
+@container (min-width: 1570.4px) {
+  .oz-new-lead { grid-column: 1 / span 3; }
+  .oz-new-feed { grid-column: 4 / span 2; }
+}
+.oz-new-lead {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  padding: 1.6rem 1.75rem 1.5rem 2rem;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(118, 185, 0, 0.08), transparent 55%),
+    #fff;
+}
+.oz-new-lead::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: var(--openzeka-green);
+}
+.oz-new-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  margin: 0 0 0.35rem;
+  line-height: 1.4;
+}
+.oz-new-lead .oz-new-meta { margin-bottom: 0.9rem; }
+.oz-new-kicker {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  color: #8a94a3;
+}
+.oz-new-date { font-size: 0.8rem; color: #8a94a3; white-space: nowrap; }
+a.oz-new-lead-title {
+  font-size: 1.55rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--openzeka-ink);
+  text-decoration: none;
+}
+a.oz-new-lead-title:hover { color: var(--openzeka-green-darker); }
+.oz-new-lead-text {
+  margin: 0.75rem 0 1.25rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--openzeka-muted);
+  max-width: 46rem;
+}
+.oz-new-also {
+  margin: 0 0 1.25rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.07);
+}
+.oz-new-also-label {
+  margin: 0 0 0.35rem;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  color: #8a94a3;
+}
+// One line each: date, tag, title (a long title wraps under itself).
+.oz-new-also-item {
+  display: grid;
+  grid-template-columns: 6rem auto 1fr auto;
+  align-items: baseline;
+  gap: 0 0.7rem;
+  margin: 0 !important;
+  padding: 0.35rem 0;
+}
+.oz-new-also-item::before { content: none !important; }
+.oz-new [hidden] { display: none !important; }
+.oz-new-also-item a.oz-new-title { font-size: 0.95rem; }
+.oz-new-also-item.is-new .oz-new-dot { display: inline-block; align-self: center; }
+a.oz-new-cta {
+  margin-top: auto;
+  align-self: flex-start;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.oz-new-feed {
+  display: flex;
+  flex-direction: column;
+  padding: 0.35rem 1.35rem 0.9rem;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+  background: #fff;
+  min-width: 0;
+}
+// Two classes: the theme indents `.main-content ul, .main-content ol`.
+.oz-new .oz-new-list,
+.oz-new .oz-new-also-list { list-style: none; margin: 0; padding: 0; }
+.oz-new-item {
+  margin: 0 !important;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+}
+.oz-new-item::before { content: none !important; }
+a.oz-new-title {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--openzeka-ink);
+  text-decoration: none;
+}
+a.oz-new-title:hover { color: var(--openzeka-green-darker); }
+.oz-new-parts a { white-space: nowrap; }
+.oz-new-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin-top: 0.15rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--openzeka-muted);
+}
+a.oz-new-all { margin-top: auto; padding-top: 0.8rem; font-weight: 600; font-size: 0.9rem; }
+.oz-new-dot {
+  display: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--openzeka-green);
+  box-shadow: 0 0 0 3px rgba(118, 185, 0, 0.18);
+}
+.is-new > .oz-new-meta .oz-new-dot { display: inline-block; }
+.oz-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+@container (max-width: 640px) {
+  .oz-new-also-item { grid-template-columns: auto auto 1fr; row-gap: 0.15rem; }
+  .oz-new-also-item a.oz-new-title { grid-column: 1 / -1; grid-row: 2; }
+  .oz-new-lead { padding: 1.3rem 1.25rem 1.25rem 1.5rem; }
+  a.oz-new-lead-title { font-size: 1.3rem; }
+}
+
+// ===== White paper contents (_includes/paper-catalog.html) =====
+// /papers/ and the category pages: per category a heading, a line of
+// description and a table (Title | Topic | Platform | Published) in the
+// theme's markdown-table markup, so it is the site's table, refined here:
+// fixed column shares, a tinted header, the title as the row's link, the
+// platform as a label, the date never wrapping. Below 40rem each row becomes
+// a block, title first, so nothing scrolls sideways on a phone.
+.oz-catalog { margin-top: 0.5rem; }
+.main-content .oz-cat-h {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.7rem;
+  margin: 2.25rem 0 0.3rem;
+  scroll-margin-top: 1.5rem;
+}
+.main-content .oz-cat-h a { color: var(--openzeka-ink); text-decoration: none; }
+.main-content .oz-cat-h a:hover { color: var(--openzeka-green-darker); }
+.oz-cat-n {
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(118, 185, 0, 0.12);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--openzeka-green-darker);
+  white-space: nowrap;
+}
+.oz-cat-desc { margin: 0 0 0.9rem; max-width: 52rem; color: var(--openzeka-muted); }
+.oz-cat-others { margin-top: 1.75rem; font-size: 0.9rem; color: var(--openzeka-muted); }
+
+.main-content .oz-catalog .table-wrapper {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+  box-shadow: none;
+  overflow: hidden;
+}
+.main-content table.oz-ptable {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.main-content .oz-ptable th,
+.main-content .oz-ptable td {
+  min-width: 0;
+  padding: 0.75rem 1rem;
+  border-left: 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+  vertical-align: top;
+  text-align: left;
+}
+.main-content .oz-ptable thead th {
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid rgba(118, 185, 0, 0.35);
+  background: #eef4e3;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  color: var(--openzeka-muted);
+}
+.main-content .oz-ptable thead th:first-child { box-shadow: inset 4px 0 0 var(--openzeka-green); }
+.main-content .oz-ptable th:nth-child(1) { width: 30%; }
+.main-content .oz-ptable th:nth-child(2) { width: 36%; }
+.main-content .oz-ptable th:nth-child(3) { width: 19%; }
+.main-content .oz-ptable th:nth-child(4) { width: 15%; }
+.main-content .oz-ptable tbody tr:last-child td { border-bottom: 0; }
+.main-content .oz-ptable tbody tr { transition: background 0.15s ease; }
+.main-content .oz-ptable tbody tr:hover td { background: rgba(118, 185, 0, 0.05); }
+.main-content .oz-ptable td { background: #fff; font-size: 0.9rem; line-height: 1.5; }
+.oz-pt-title a { font-weight: 600; text-decoration: none; }
+.oz-pt-title a:hover { text-decoration: underline; }
+.main-content .oz-ptable .oz-pt-topic { color: var(--openzeka-muted); }
+.main-content .oz-ptable .oz-pt-plat { font-size: 0.82rem; color: var(--openzeka-ink); }
+.main-content .oz-ptable .oz-pt-date { font-size: 0.85rem; color: #8a94a3; white-space: nowrap; }
+.oz-pt-upd {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: normal;
+  color: var(--openzeka-green-darker);
+}
+@media (max-width: 40rem) {
+  .main-content .oz-ptable thead { display: none; }
+  .main-content .oz-ptable,
+  .main-content .oz-ptable tbody,
+  .main-content .oz-ptable tr,
+  .main-content .oz-ptable td { display: block; width: auto; }
+  .main-content .oz-ptable tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.6rem;
+    padding: 0.75rem 1rem 0.8rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+  }
+  .main-content .oz-ptable tbody tr:last-child { border-bottom: 0; }
+  .main-content .oz-ptable td { padding: 0; border: 0; background: none; }
+  .main-content .oz-ptable .oz-pt-title,
+  .main-content .oz-ptable .oz-pt-topic { flex-basis: 100%; }
+  .main-content .oz-ptable .oz-pt-topic { margin: 0.2rem 0 0.35rem; }
+  .main-content .oz-ptable .oz-pt-plat,
+  .main-content .oz-ptable .oz-pt-date { font-size: 0.78rem; line-height: 1.45; }
+  .main-content .oz-ptable .oz-pt-date { white-space: normal; }
+  .oz-pt-upd { display: inline; margin-left: 0.4rem; }
+}
+
 // ===== Partner rozetleri =====
 .partner-badges {
   display: flex;
@@ -700,6 +1101,86 @@ a.bt-inline-help {
   font-weight: 500;
 }
 
+// ===== Updates (_includes/updates.html, _plugins/updates.rb) =====
+// The panel under a paper's header block (or one line on an explorer), and the mark under each heading an
+// update names. Tags share the changelog's pill shape.
+.oz-updates {
+  margin: 1rem 0 1.25rem;
+  padding: 0.75rem 1rem 0.5rem;
+  border-left: 3px solid var(--openzeka-green, #76b900);
+  background: rgba(118, 185, 0, 0.05);
+  border-radius: 0 6px 6px 0;
+  font-size: 0.92rem;
+}
+.oz-upd-head { margin: 0 0 0.35rem; color: #5c6675; }
+.oz-upd-head strong { color: inherit; font-weight: 600; }
+.oz-upd-status { margin: 0 0 0.5rem; }
+.oz-upd-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.oz-upd-entry {
+  display: grid;
+  grid-template-columns: 8.5rem 9.5rem 1fr;
+  gap: 0.2rem 0.8rem;
+  align-items: baseline;
+  padding: 0.45rem 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.07);
+  margin: 0 !important;
+}
+.oz-upd-entry::before { content: none !important; }
+.oz-upd-entry:target { background: rgba(118, 185, 0, 0.12); }
+.oz-upd-date { font-size: 0.82rem; color: #8a94a3; white-space: nowrap; }
+.oz-upd-tag {
+  justify-self: start;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  color: var(--openzeka-green-darker);
+  background: rgba(118, 185, 0, 0.14);
+}
+.oz-upd-tag--measurements { color: #1d4f91; background: rgba(40, 110, 210, 0.12); }
+.oz-upd-tag--method { color: #5b2f91; background: rgba(120, 60, 200, 0.12); }
+.oz-upd-body { line-height: 1.5; }
+.oz-upd-secs { display: block; margin-top: 0.15rem; font-size: 0.85rem; }
+.oz-upd-sec + .oz-upd-sec::before { content: " · "; color: #8a94a3; }
+.oz-upd-sec::after { content: " ↓"; }
+.oz-upd-more { margin: 0.1rem 0 0.25rem; }
+.oz-upd-more > summary { cursor: pointer; font-size: 0.85rem; color: #5c6675; padding: 0.35rem 0; }
+.oz-updates--compact { padding: 0.45rem 1rem; }
+.oz-updates--compact > summary { cursor: pointer; color: #5c6675; line-height: 1.5; }
+.oz-updates--compact > summary strong { color: inherit; font-weight: 600; }
+.oz-updates--compact[open] > summary { margin-bottom: 0.4rem; }
+.oz-upd-mark {
+  margin: -0.4rem 0 0.9rem;
+  font-size: 0.8rem;
+  color: #8a94a3;
+}
+.oz-upd-mark a { color: inherit; text-decoration: underline dotted; }
+.oz-upd-mark a:hover { color: var(--openzeka-green-darker); }
+.oz-upd-mark::before {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  background: var(--openzeka-green, #76b900);
+  vertical-align: 0.05rem;
+}
+.oz-upd-mark[data-type="measurements"]::before { background: #286ed2; }
+.oz-upd-mark[data-type="method"]::before { background: #7a3cc8; }
+@media (max-width: 50rem) {
+  .oz-upd-entry { grid-template-columns: auto 1fr; }
+  .oz-upd-body { grid-column: 1 / -1; }
+}
+.paper-card .date .oz-card-updated { color: var(--openzeka-green-darker); }
+
 // ===== Changelog (_includes/changelog.html) =====
 .oz-cl-list {
   list-style: none;
@@ -742,6 +1223,7 @@ a.bt-inline-help {
 .oz-cl-tag--benchmarks { color: #1d4f91; background: rgba(40, 110, 210, 0.12); }
 .oz-cl-tag--cv { color: #5b2f91; background: rgba(120, 60, 200, 0.12); }
 .oz-cl-tag--vlm { color: #8a4b00; background: rgba(230, 140, 20, 0.14); }
+.oz-cl-tag--update { color: #0f6b5c; background: rgba(20, 150, 130, 0.13); }
 .oz-cl-body { line-height: 1.5; }
 .oz-cl-text { display: block; }
 .oz-cl-title { display: block; font-weight: 600; }

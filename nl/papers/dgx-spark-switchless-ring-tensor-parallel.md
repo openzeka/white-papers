@@ -20,6 +20,8 @@ toc: true
 > **Reikwijdte:** Waarom tensorparallelle inferentie (TP) op vier DGX Sparks alleen verbindingen tussen buren vereist, hoe u de ring bekabelt en configureert en met welke NCCL-instellingen het dataverkeer binnen die ring blijft. We vergelijken de ring met een 200 Gb/s-switch op identiek geconfigureerde Sparks, met DeepSeek-V4.1-Flash op vLLM en GLM-5.3-Flash op SGLang, beide met TP4.
 > **Opmerking:** De meetresultaten gelden voor de modellen, engines, versies en instellingen uit sectie 4. De theorie in deel I en de werkwijze in deel III gelden ook voor andere modellen en engines die aan de voorwaarden van sectie 8.6 voldoen.
 
+{% include updates.html %}
+
 {% include company/block.html name="prepared_by" %}
 
 ---
@@ -594,7 +596,7 @@ Sluit vervolgens poort 1 van elke Spark weer aan op de bijbehorende switchpoort.
 
 ---
 
-## 10. Hebt u nog een switch nodig?
+## 10. Hebt u nog een switch nodig? {#still-need-a-switch}
 
 Voor het meest voorkomende gebruik van een cluster van vier Sparks, **één model dat met tensorparallellisme over alle vier Sparks wordt geserveerd, is de ring voldoende**. De ring draait TP4 even snel als een 200 Gb/s-switch (sectie 5), en een bestaande installatie met switch gaat over met ongewijzigde images, modelbestanden en engine-instellingen (sectie 8).
 
