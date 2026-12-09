@@ -391,6 +391,8 @@ Which type, by example:
 | Results added to a section that had none | yes | `measurements` |
 | An explorer's figures calculated differently (a new definition, a new default assumption, a new limit) | yes | `method` |
 | An explorer shows something new: a column, an explanation, a page per run | yes | `method` |
+| A paper gains a subsection explaining how its results were measured (test rounds, prompts, how a cache was kept out), with the same measurements | yes | `section` |
+| A clearer or reworded conclusion, summary or explanation, with no new subsection | no | — |
 | A typo, a corrected number, a better translation, a new title, a moved filter | no | — |
 | A new benchmark run or result in an explorer | no — it has its own changelog entry | — |
 
