@@ -6,6 +6,13 @@
 # paper or explorer". Check with: python3 _tools/check_updates.py
 
 updates:
+  - date: 2026-12-09
+    type: section
+    sections: [test-tools, prefix-cache]
+    text:
+      en: "Section 4 now gives the number of test rounds and requests, describes the test tools and prompts, and explains how the prefix cache was kept out of the measurement (Sections 4.4 and 4.5)."
+      tr: "Bölüm 4 artık test turlarının ve isteklerin sayısını veriyor, test araçlarını ve prompt'ları anlatıyor ve ön-ek önbelleğinin ölçümün dışında nasıl tutulduğunu açıklıyor (Bölüm 4.4 ve 4.5)."
+      nl: "Sectie 4 geeft nu het aantal testrondes en verzoeken, beschrijft de testtools en prompts en legt uit hoe de prefix-cache buiten de meting is gehouden (secties 4.4 en 4.5)."
   - date: 2026-12-01
     type: section
     sections: [still-need-a-switch]
