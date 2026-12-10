@@ -24,6 +24,14 @@
 # Running text names no company.
 # Check with: python3 _tools/check_changelog.py
 
+- date: 2026-12-10
+  type: benchmarks
+  run: qwen4-35b-a3b_thor_fp8_vllm_dspark
+  text:
+    en: "Qwen4-35B-A3B on a Jetson AGX Thor: FP8 weights served with vLLM, with DSpark speculative decoding (k=7) and a 256K context, measured up to 16 concurrent requests."
+    tr: "Qwen4-35B-A3B, Jetson AGX Thor üzerinde: FP8 ağırlıklar vLLM ile sunuldu; DSpark spekülatif kod çözme (k=7) ve 256K bağlam ile 16 eşzamanlı isteğe kadar ölçüldü."
+    nl: "Qwen4-35B-A3B op een Jetson AGX Thor: FP8-gewichten geserveerd met vLLM, met DSpark-speculatieve decodering (k=7) en een context van 256K, gemeten tot 16 gelijktijdige verzoeken."
+
 - date: 2026-12-09
   type: benchmarks
   run: deepseek-v4.1-flash-1017_4spark_fp8_vllm_tp4
