@@ -91,7 +91,7 @@ exclude:
   - docker-compose.yml
 
 # Analytics (GA4)
-google_analytics: G-9MRMQ9VTZF
+google_analytics: G-FV2RMG1NQY
 
 # SEO
 twitter:
