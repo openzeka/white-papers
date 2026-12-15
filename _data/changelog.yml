@@ -24,6 +24,14 @@
 # Running text names no company.
 # Check with: python3 _tools/check_changelog.py
 
+- date: 2026-12-15
+  type: benchmarks
+  run: gpt-oss-120b_thor_mxfp4_vllm
+  text:
+    en: "GPT-OSS 120B on a Jetson AGX Thor: MXFP4 weights served with vLLM with a 128K context, measured up to 8 concurrent requests."
+    tr: "GPT-OSS 120B, Jetson AGX Thor üzerinde: MXFP4 ağırlıklar vLLM ile 128K bağlamla sunuldu; 8 eşzamanlı isteğe kadar ölçüldü."
+    nl: "GPT-OSS 120B op een Jetson AGX Thor: MXFP4-gewichten geserveerd met vLLM met een context van 128K, gemeten tot 8 gelijktijdige verzoeken."
+
 - date: 2026-12-10
   type: benchmarks
   run: qwen4-35b-a3b_thor_fp8_vllm_dspark

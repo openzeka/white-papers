@@ -1,0 +1,46 @@
+{
+  "id": "gpt-oss-120b_thor_mxfp4_vllm",
+  "model": "GPT-OSS 120B",
+  "params": "120B",
+  "intelligence_index": 15.0,
+  "device": "Thor",
+  "quantization": "MXFP4",
+  "engine": "vLLM",
+  "mtp": false,
+  "mtp_k": null,
+  "tp": 1,
+  "notes": "128K context, vLLM",
+  "sources": [],
+  "data_points": [
+    {
+      "c": 1,
+      "ttft_ms": 260.38,
+      "tps": 40.64
+    },
+    {
+      "c": 2,
+      "ttft_ms": 412.19,
+      "tps": 30.89
+    },
+    {
+      "c": 4,
+      "ttft_ms": 493.6,
+      "tps": 22.26
+    },
+    {
+      "c": 8,
+      "ttft_ms": 6056.65,
+      "tps": 11.52
+    }
+  ],
+  "dp": null,
+  "pp": null,
+  "kv_bytes_per_token": 18432,
+  "kv_window_bytes": 2359296,
+  "kv_heads": 8,
+  "model_context_length": 131072,
+  "kv_replicated_bytes_per_token": 0,
+  "kv_state_bytes": 0,
+  "served_repo": "openai/gpt-oss-120b",
+  "weights_gb": 65.25
+}

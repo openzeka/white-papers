@@ -2,7 +2,7 @@
   "id": "nemotron-3.5-bolt-74b-a9b_b300_bf16_vllm_tp1",
   "model": "NVIDIA-Nemotron-3.5-Bolt-74B-A9B",
   "params": "74B",
-  "intelligence_index": 23.2,
+  "intelligence_index": 23.3,
   "device": "DGX B300",
   "quantization": "BF16",
   "engine": "vLLM",

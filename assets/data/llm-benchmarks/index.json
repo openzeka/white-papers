@@ -2,8 +2,8 @@
   "attribution": {
     "intelligence_index": "ai-leaderboard.dev — https://www.ai-leaderboard.dev",
     "intelligence_index_snapshot": {
-      "fetched": "2026-12-10",
-      "script": "index-DZci5hFy.js",
+      "fetched": "2026-12-15",
+      "script": "index-DrDpA8ki.js",
       "method": "ai-leaderboard.dev method as of 2026-11-26"
     },
     "note": "The intelligence_index field is computed from data published by ai-leaderboard.dev, with its method, and requires attribution wherever it is shown. Every other field is OpenZeka's own measurement."
@@ -69,6 +69,11 @@
           "id": "qwen4-35b-a3b_thor_fp8_vllm_dspark",
           "model": "Qwen4-35B-A3B",
           "path": "thor/qwen4-35b-a3b_thor_fp8_vllm_dspark.json"
+        },
+        {
+          "id": "gpt-oss-120b_thor_mxfp4_vllm",
+          "model": "GPT-OSS 120B",
+          "path": "thor/gpt-oss-120b_thor_mxfp4_vllm.json"
         }
       ]
     },
