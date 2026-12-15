@@ -1,0 +1,12 @@
+{%- comment -%}
+  Page footer. "Cookie preferences" reopens the consent banner so a visitor
+  can change or withdraw an earlier choice (KVKK / GDPR); the click is handled
+  in assets/js/cookie-banner.js. Shown only when the banner exists, i.e. with
+  google_analytics set. site.footer_content is the theme's own footer line.
+{%- endcomment -%}
+{%- if site.google_analytics -%}
+<p class="text-small mb-0"><button type="button" class="cookie-prefs-link" data-cookie-preferences aria-controls="cookie-consent-banner">{{ site.data[site.active_lang].strings.consent_preferences }}</button></p>
+{%- endif -%}
+{%- if site.footer_content -%}
+<p class="text-small text-grey-dk-100 mb-0">{{ site.footer_content }}</p>
+{%- endif -%}
