@@ -26,6 +26,30 @@
 
 - date: 2026-12-15
   type: benchmarks
+  run: deepseek-v4.1-flash-1214_b300_fp8_vllm_tp2
+  text:
+    en: "DeepSeek-V4.1-Flash-1214 on DGX B300: FP8 weights served with vLLM at TP=2, with DSpark speculative decoding (k=3) and a 1M context, measured up to 256 concurrent requests."
+    tr: "DeepSeek-V4.1-Flash-1214, DGX B300 üzerinde: FP8 ağırlıklar TP=2 ile vLLM üzerinden sunuldu, DSpark spekülatif kod çözme (k=3) ve 1M bağlam ile 256 eşzamanlı isteğe kadar ölçüldü."
+    nl: "DeepSeek-V4.1-Flash-1214 op DGX B300: FP8-gewichten geserveerd met vLLM op TP=2, met DSpark speculatieve decodering (k=3) en een context van 1M, gemeten tot 256 gelijktijdige verzoeken."
+
+- date: 2026-12-15
+  type: benchmarks
+  run: deepseek-v4.1-flash-1214_4spark_fp8_vllm_tp4
+  text:
+    en: "DeepSeek-V4.1-Flash-1214 on four DGX Sparks: FP8 weights served with vLLM at TP=4, with DSpark speculative decoding (k=5) and a 1M context, measured up to 8 concurrent requests."
+    tr: "DeepSeek-V4.1-Flash-1214, dört DGX Spark üzerinde: FP8 ağırlıklar vLLM ile TP=4 olarak sunuldu; DSpark spekülatif kod çözme (k=5) ve 1M bağlam ile 8 eşzamanlı isteğe kadar ölçüldü."
+    nl: "DeepSeek-V4.1-Flash-1214 op vier DGX Sparks: FP8-gewichten geserveerd met vLLM met TP=4, met DSpark-speculatieve decodering (k=5) en een context van 1M, gemeten tot 8 gelijktijdige verzoeken."
+
+- date: 2026-12-15
+  type: benchmarks
+  run: qwen3.8-flash-next_thor_nvfp4_sglang_mtp
+  text:
+    en: "Qwen3.8-Flash-Next (176B) on a Jetson AGX Thor: NVFP4 weights served with SGLang, with NEXTN MTP speculative decoding (k=3) and a 256K context, measured up to 8 concurrent requests."
+    tr: "Qwen3.8-Flash-Next (176B), Jetson AGX Thor üzerinde: NVFP4 ağırlıklar SGLang ile sunuldu; NEXTN MTP spekülatif kod çözme (k=3) ve 256K bağlam ile 8 eşzamanlı isteğe kadar ölçüldü."
+    nl: "Qwen3.8-Flash-Next (176B) op een Jetson AGX Thor: NVFP4-gewichten geserveerd met SGLang, met NEXTN MTP-speculatieve decodering (k=3) en een context van 256K, gemeten tot 8 gelijktijdige verzoeken."
+
+- date: 2026-12-15
+  type: benchmarks
   run: gpt-oss-120b_thor_mxfp4_vllm
   text:
     en: "GPT-OSS 120B on a Jetson AGX Thor: MXFP4 weights served with vLLM with a 128K context, measured up to 8 concurrent requests."

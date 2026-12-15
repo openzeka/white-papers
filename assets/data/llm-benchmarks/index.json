@@ -3,7 +3,7 @@
     "intelligence_index": "ai-leaderboard.dev — https://www.ai-leaderboard.dev",
     "intelligence_index_snapshot": {
       "fetched": "2026-12-15",
-      "script": "index-DrDpA8ki.js",
+      "script": "index-DBvjcB-J.js",
       "method": "ai-leaderboard.dev method as of 2026-11-26"
     },
     "note": "The intelligence_index field is computed from data published by ai-leaderboard.dev, with its method, and requires attribution wherever it is shown. Every other field is OpenZeka's own measurement."
@@ -74,6 +74,11 @@
           "id": "gpt-oss-120b_thor_mxfp4_vllm",
           "model": "GPT-OSS 120B",
           "path": "thor/gpt-oss-120b_thor_mxfp4_vllm.json"
+        },
+        {
+          "id": "qwen3.8-flash-next_thor_nvfp4_sglang_mtp",
+          "model": "Qwen3.8-Flash-Next",
+          "path": "thor/qwen3.8-flash-next_thor_nvfp4_sglang_mtp.json"
         }
       ]
     },
@@ -377,6 +382,11 @@
           "id": "deepseek-v4.1-flash-1017_4spark_fp8_vllm_tp4",
           "model": "DeepSeek-V4.1-Flash-1017",
           "path": "4x-dgx-spark/deepseek-v4.1-flash-1017_4spark_fp8_vllm_tp4.json"
+        },
+        {
+          "id": "deepseek-v4.1-flash-1214_4spark_fp8_vllm_tp4",
+          "model": "DeepSeek-V4.1-Flash-1214",
+          "path": "4x-dgx-spark/deepseek-v4.1-flash-1214_4spark_fp8_vllm_tp4.json"
         }
       ]
     },
@@ -803,6 +813,11 @@
           "id": "amazon-ergo_b300_mxfp4_vllm_tp4_dspark",
           "model": "Amazon-Ergo",
           "path": "dgx-b300/amazon-ergo_b300_mxfp4_vllm_tp4_dspark.json"
+        },
+        {
+          "id": "deepseek-v4.1-flash-1214_b300_fp8_vllm_tp2",
+          "model": "DeepSeek-V4.1-Flash-1214",
+          "path": "dgx-b300/deepseek-v4.1-flash-1214_b300_fp8_vllm_tp2.json"
         }
       ]
     }

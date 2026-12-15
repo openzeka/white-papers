@@ -1,0 +1,71 @@
+{
+  "id": "deepseek-v4.1-flash-1214_b300_fp8_vllm_tp2",
+  "model": "DeepSeek-V4.1-Flash-1214",
+  "params": "763B",
+  "intelligence_index": 76.4,
+  "device": "DGX B300",
+  "quantization": "FP8",
+  "engine": "vLLM",
+  "mtp": true,
+  "mtp_k": 3,
+  "tp": 2,
+  "notes": "DSpark k=3, 1M context. Model: deepseek-ai/DeepSeek-V4.1-Flash-1214",
+  "sources": [],
+  "data_points": [
+    {
+      "c": 1,
+      "ttft_ms": 36.67,
+      "tps": 371.77
+    },
+    {
+      "c": 2,
+      "ttft_ms": 52.58,
+      "tps": 334.96
+    },
+    {
+      "c": 4,
+      "ttft_ms": 61.22,
+      "tps": 269.98
+    },
+    {
+      "c": 8,
+      "ttft_ms": 80.67,
+      "tps": 205.5
+    },
+    {
+      "c": 16,
+      "ttft_ms": 103.92,
+      "tps": 159.98
+    },
+    {
+      "c": 32,
+      "ttft_ms": 101.53,
+      "tps": 127.18
+    },
+    {
+      "c": 64,
+      "ttft_ms": 107.8,
+      "tps": 94.32
+    },
+    {
+      "c": 128,
+      "ttft_ms": 143.21,
+      "tps": 77.49
+    },
+    {
+      "c": 256,
+      "ttft_ms": 494.78,
+      "tps": 47.4
+    }
+  ],
+  "dp": null,
+  "pp": null,
+  "kv_bytes_per_token": 1600,
+  "kv_window_bytes": 2621440,
+  "kv_heads": null,
+  "model_context_length": 1048576,
+  "kv_replicated_bytes_per_token": 0,
+  "kv_state_bytes": 0,
+  "served_repo": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+  "weights_gb": 510.3
+}

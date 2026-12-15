@@ -1,0 +1,23 @@
+{
+  "model": "DeepSeek-V4.1-Flash-1214",
+  "repo": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+  "revision": "1589ebaad349c28fa53ee02584ff0b48c1728522",
+  "config_sha256": "8be45ce0476004a3f529fd896115a4a2e800a129ad2d3ec05b16050f52e21879",
+  "fetched": "2026-12-15",
+  "hf": {
+    "created": "2026-12-12T15:40:56.000Z",
+    "last_modified": "2026-12-14T15:00:11.000Z",
+    "gated": false,
+    "license": "mit",
+    "base_model": null,
+    "library": "transformers",
+    "pipeline_tag": "image-text-to-text",
+    "safetensors_parameters": 763205315794,
+    "parameters_by_dtype": {
+      "BF16": 1976441856,
+      "F32": 42307282,
+      "F8_E4M3": 204015223296,
+      "I8": 557171343360
+    }
+  }
+}
