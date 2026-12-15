@@ -1,26 +1,58 @@
 {% if site.google_analytics %}
-<!-- Google tag (gtag.js) + Consent Mode v2 -->
-<script async src="https://www.googletagmanager.com/gtag/js?id={{ site.google_analytics }}"></script>
+{%- comment -%}
+  Google tag (gtag.js), loaded only with consent (KVKK / GDPR). Nothing is
+  requested from Google until the visitor accepts in the cookie banner, or
+  accepted on an earlier visit (localStorage cookieConsent = "accepted").
+  Visitors who reject or have not decided yet get no Google request at all.
+  assets/js/cookie-banner.js calls window.ozLoadAnalytics() on Accept and
+  window.ozStopAnalytics() when consent is withdrawn: Consent Mode alone would
+  still send cookieless pings from a tag already loaded, ga-disable-<id> stops
+  every further hit from this page.
+{%- endcomment %}
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
-
-  // Consent Mode v2 — default DENIED. Banner onayı ile GRANTED olur.
-  // KVKK/GDPR uyumu: ziyaretçi onay vermeden çerez set edilmez.
   gtag('consent', 'default', {
     ad_storage: 'denied',
     ad_user_data: 'denied',
     ad_personalization: 'denied',
     analytics_storage: 'denied',
     functionality_storage: 'granted',
-    security_storage: 'granted',
-    wait_for_update: 500
+    security_storage: 'granted'
   });
-
-  gtag('js', new Date());
-  gtag('config', '{{ site.google_analytics }}', {
-    anonymize_ip: true
-  });
+  (function () {
+    var id = {{ site.google_analytics | jsonify }};
+    var loaded = false;
+    window.ozStopAnalytics = function () {
+      window['ga-disable-' + id] = true;
+      gtag('consent', 'update', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'denied'
+      });
+    };
+    window.ozLoadAnalytics = function () {
+      window['ga-disable-' + id] = false;
+      gtag('consent', 'update', {
+        ad_storage: 'granted',
+        ad_user_data: 'granted',
+        ad_personalization: 'granted',
+        analytics_storage: 'granted'
+      });
+      if (loaded) return;
+      loaded = true;
+      gtag('js', new Date());
+      gtag('config', id, { anonymize_ip: true });
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
+      document.head.appendChild(s);
+    };
+    try {
+      if (localStorage.getItem('cookieConsent') === 'accepted') window.ozLoadAnalytics();
+    } catch (e) {}
+  })();
 </script>
 {% endif %}
 {%- comment -%}

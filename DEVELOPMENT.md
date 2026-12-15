@@ -115,10 +115,14 @@ Requirements: Ruby 3.3, Bundler, and the headers native gems need
 ## Cookie banner
 
 With `google_analytics` set in `_config.yml`, every page shows a consent banner
-(GDPR / KVKK) and analytics runs in Google's Consent Mode, denied until the
-visitor accepts. The choice is stored in the browser (`localStorage`), so a
-visitor who has answered once never sees the banner again — open a private
-window to see it.
+(GDPR / KVKK). The Google tag (`gtag.js`) is loaded only after the visitor
+accepts, or on later visits once they have accepted: visitors who reject or
+have not decided yet send no request to Google at all. The choice is stored in
+the browser (`localStorage`, key `cookieConsent`), so a visitor who has
+answered once does not see the banner again — open a private window to see it.
+The page footer's "Cookie preferences" link deletes the stored choice and
+reopens the banner, so a visitor can withdraw an earlier consent; choosing
+Reject then also deletes the Google Analytics cookies already set.
 
 ## Pages Setup (first-time only)
 

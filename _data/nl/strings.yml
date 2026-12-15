@@ -12,6 +12,7 @@ consent_message: "Wij gebruiken cookies om het websiteverkeer te analyseren en u
 consent_accept: "Accepteren"
 consent_reject: "Weigeren"
 consent_learn_more: "Privacybeleid"
+consent_preferences: "Cookievoorkeuren"
 
 # Home page card dates (from each page's `date`)
 months: ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"]
