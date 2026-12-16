@@ -1,7 +1,7 @@
 ---
 title: Schaling van Qwen3.6-27B op een DGX Spark-cluster
 parent: White Papers
-nav_order: 12
+nav_order: 13
 lang: nl
 page_id: qwen3.6-27b-dgx-spark-scaling
 date: 2026-07-06 08:53:32 +0300
@@ -76,7 +76,7 @@ vllm serve nvidia/Qwen3.6-27B-NVFP4 \
 
 ### 1.3 Benchmarktool en workload
 
-De metingen zijn verricht met [CordatusAI/llm-benchmark](https://github.com/CordatusAI/llm-benchmark), dat het OpenAI-compatibele endpoint `/v1/chat/completions` aanstuurt met streaming en `include_usage` voor een exacte tokentelling, `reasoning_content` ondersteunt en vóór de meting een warm-up uitvoert.
+De metingen zijn verricht met de [LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark), dat het OpenAI-compatibele endpoint `/v1/chat/completions` aanstuurt met streaming en `include_usage` voor een exacte tokentelling, `reasoning_content` ondersteunt en vóór de meting een warm-up uitvoert.
 
 | Parameter | Waarde |
 |---|---|

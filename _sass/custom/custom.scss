@@ -1063,10 +1063,12 @@ img[width] {
   // ~1540/1555'ten ~1640/1655'e taşıyor — 1920 px hâlâ rahat sığıyor. Sınırı
   // Türkçe belirliyor: başlıkları (Kuantizasyon, Inference Engine)
   // İngilizcelerden geniş.
+  // 5 px since 13 Dec 2026: with the Date column the table no longer fitted a
+  // maximised Firefox window at 100%; 5 px takes 68 px off the 17 columns.
   .bt-table thead th,
   .bt-table tbody td {
-    padding-left: 7px;
-    padding-right: 7px;
+    padding-left: 5px;
+    padding-right: 5px;
   }
 }
 
@@ -1296,4 +1298,18 @@ a.bt-inline-help {
   .oz-changelog, .oz-cl-month, .oz-cl-list { display: block; }
   .oz-cl-entry { grid-template-columns: auto 1fr; }
   .oz-cl-body { grid-column: 1 / -1; }
+}
+
+/* "In the estimator" boxes of the inference paper: how the model represents
+   the mechanism just explained. Set with {: .oz-est } under the blockquote. */
+.main-content blockquote.oz-est {
+  margin: 1rem 0;
+  padding: 0.75rem 1.1rem;
+  border-left: 4px solid #76b900;
+  border-radius: 0 6px 6px 0;
+  background: #f6faee;
+
+  > :first-child { margin-top: 0; }
+  > :last-child { margin-bottom: 0; }
+  code { background: #ffffff; font-size: 13px; }
 }

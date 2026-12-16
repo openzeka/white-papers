@@ -10,6 +10,7 @@
   "mtp_k": null,
   "tp": 1,
   "notes": "Speculative decoding used; mechanism and depth not recorded. Model: Qwen/Qwen3-VL-30B-A3B-Instruct-FP8. 256K context",
+  "measured": "2026-09-23",
   "sources": [],
   "data_points": [
     {

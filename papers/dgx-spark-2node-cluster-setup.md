@@ -1,7 +1,7 @@
 ---
 title: DGX Spark 2-Node AI Cluster Setup Guide
 parent: White Papers
-nav_order: 6
+nav_order: 7
 lang: en
 page_id: dgx-spark-2node-cluster-setup
 date: 2026-07-30 08:21:43 +0300
@@ -530,7 +530,7 @@ When the model starts, you will see an "Application startup complete." message, 
 ![]({{ '/papers/dgx-spark-2node-cluster-setup/images/20-model-startup.png' | relative_url }})
 
 **Benchmark Results**
-Average values obtained from tests run with the [benchmark tool](https://github.com/CordatusAI/llm-benchmark) on the model deployed in this manner are as follows:
+Average values obtained from tests run with the [benchmark tool](https://github.com/openzeka/llm-benchmark) on the model deployed in this manner are as follows:
 
 | Concurrent Requests | TTFT (ms) | Token/s | Latency (s) | Throughput (RPS) |
 | ----- | ----- | ----- | ----- | ----- |

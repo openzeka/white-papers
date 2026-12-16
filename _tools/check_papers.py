@@ -226,6 +226,19 @@ for lang, pattern in [("en", "papers/*.md")] + [(l, f"{l}/papers/*.md") for l in
                 line = s.count("\n", 0, m.start()) + 1
                 errors.append(f"{path}:{line}: hand-written {what}")
 
+# The LLM benchmark tool is the LLM Benchmark Tool, https://github.com/openzeka/llm-benchmark
+# (renamed from an earlier repository). Every page that cites it links that URL.
+OLD_TOOL = re.compile(r"CordatusAI/llm-benchmark|CordatusAI LLM Benchmark", re.I)
+pages = sorted(set(glob.glob("*.md") + glob.glob("papers/*.md") +
+                   [f for l in LANGS for f in glob.glob(f"{l}/*.md") + glob.glob(f"{l}/papers/*.md")]))
+for path in pages:
+    s = io.open(path, encoding="utf-8").read()
+    if not s.startswith("---"):          # site pages only (front matter)
+        continue
+    for m in OLD_TOOL.finditer(s):
+        line = s.count("\n", 0, m.start()) + 1
+        errors.append(f"{path}:{line}: old benchmark-tool name or link — cite the [LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark)")
+
 for e in errors:
     print("ERROR", e)
 print(f"{len(papers)} papers, {len(errors)} error(s)")

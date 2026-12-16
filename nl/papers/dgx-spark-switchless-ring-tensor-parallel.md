@@ -1,7 +1,7 @@
 ---
 title: TP4-inferentie op vier DGX Sparks zonder switch
 parent: White Papers
-nav_order: 15
+nav_order: 16
 lang: nl
 page_id: dgx-spark-switchless-ring-tensor-parallel
 date: 2026-11-30

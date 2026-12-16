@@ -10,6 +10,7 @@
   "mtp_k": null,
   "tp": 2,
   "notes": "262K context. 176B MoE, 6B active, 512 experts.",
+  "measured": "2026-08-28",
   "sources": [],
   "data_points": [
     {

@@ -10,6 +10,7 @@
   "mtp_k": 1,
   "tp": 8,
   "notes": "Model: thinkingmachines/Inkling-NVFP4 (975B MoE, 552 GB). GMU 0.80, MoE FLASHINFER_CUTLASS",
+  "measured": "2026-08-13",
   "sources": [],
   "data_points": [
     {

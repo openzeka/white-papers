@@ -1,7 +1,7 @@
 ---
 title: DGX Spark 3-Node AI Cluster Setup Guide
 parent: White Papers
-nav_order: 7
+nav_order: 8
 lang: en
 page_id: dgx-spark-3node-cluster-setup
 date: 2026-07-30 08:21:44 +0300
@@ -541,7 +541,7 @@ When the model starts, you will see an "Application startup complete." message, 
 ![]({{ '/papers/dgx-spark-3node-cluster-setup/images/20-model-startup.png' | relative_url }})
 
 **Benchmark Results**
-Average values obtained from tests run with the [benchmark tool](https://github.com/CordatusAI/llm-benchmark) on the model deployed in this manner are as follows:
+Average values obtained from tests run with the [benchmark tool](https://github.com/openzeka/llm-benchmark) on the model deployed in this manner are as follows:
 
 | Concurrent Requests | TTFT (ms) | Token/s | Latency (s) | Throughput (RPS) |
 | ----- | ----- | ----- | ----- | ----- |

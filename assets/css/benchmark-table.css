@@ -283,29 +283,26 @@
   border-bottom: 2px solid var(--bt-green);
 }
 
-/* Model names may wrap after a hyphen (the widget inserts <wbr>), so on a
-   window too narrow for the whole table this column gives up width first,
-   instead of the table needing a horizontal scrollbar. With room to spare
-   nothing wraps: table-layout: auto gives every column its full width then. */
-.bt-table > tbody > tr > td.bt-model {
+/* Model names stay on one line while the whole table fits its scroll box.
+   When it would not, the widget adds .bt-names-wrap to the box (fitNames in
+   the script) and names may break after a hyphen (the widget inserts <wbr>),
+   so this column gives up width before the table needs a horizontal
+   scrollbar. Chrome breaks at <wbr> even under nowrap, so the <wbr> is
+   hidden while names must not wrap. */
+.bt-table > tbody > tr > td.bt-model { white-space: nowrap; }
+.bt-table > tbody > tr > td.bt-model wbr { display: none; }
+.bt-names-wrap .bt-table > tbody > tr > td.bt-model {
   white-space: normal;
   min-width: 9em;
 }
+.bt-names-wrap .bt-table > tbody > tr > td.bt-model wbr { display: inline; }
 
-/* From 1710px the whole table fits on one line per row (it needs ~1276px plus
-   the side panel and gutters), so names never wrap there; without this the
-   browser would still share width out and wrap the longest names at 1920. */
-@media (min-width: 1710px) {
-  html:not([lang="nl"]) .bt-table > tbody > tr > td.bt-model { white-space: nowrap; }
-  /* Chrome still breaks at <wbr> under nowrap; removing it removes the break. */
-  html:not([lang="nl"]) .bt-table > tbody > tr > td.bt-model wbr { display: none; }
-}
-
-/* The Dutch headers are longer: its full table needs ~1331px. */
-@media (min-width: 1765px) {
-  html[lang="nl"] .bt-table > tbody > tr > td.bt-model { white-space: nowrap; }
-  html[lang="nl"] .bt-table > tbody > tr > td.bt-model wbr { display: none; }
-}
+/* Last step (.bt-fit-tight): device names may wrap too, and long header
+   words break at the soft hyphens the labels carry. Until then the headers
+   ignore those soft hyphens. */
+.bt-table > thead > tr > th { -webkit-hyphens: none; hyphens: none; }
+.bt-fit-tight .bt-table > thead > tr > th { -webkit-hyphens: manual; hyphens: manual; }
+.bt-fit-tight .bt-table > tbody > tr > td.bt-device { white-space: normal; min-width: 4.5em; }
 
 .bt-table thead th:hover {
   background: #333;
@@ -375,6 +372,13 @@
 .bt-table tbody td.bt-mtp-yes {
   color: var(--bt-green);
   font-weight: 600;
+}
+
+/* Benchmark date: a slim column, year and month only (the day is in the title). */
+.bt-table tbody td.bt-date {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--bt-text-muted);
 }
 
 .bt-table tbody td.bt-expand-cell {
@@ -1437,4 +1441,320 @@ details.bt-howto > summary:focus-visible {
 
 @media (max-width: 900px) {
   .bt-detail-pair { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ── Prompt-length estimates ──
+   An estimate must never pass for a measurement: italic, muted, a ≈ before
+   it, and no target colouring (the targets judge measured levels). */
+
+.bt-table td.bt-est {
+  font-style: italic;
+  color: var(--bt-text-muted);
+}
+
+.bt-est-mode-note {
+  flex-basis: 100%;
+  font-size: 12px;
+  color: var(--bt-text-muted);
+}
+
+.bt-at128 {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 14px;
+  opacity: 0.8;
+  vertical-align: 1px;
+}
+
+.bt-btn.bt-disabled,
+.bt-btn.bt-disabled:hover {
+  opacity: 0.45;
+  cursor: not-allowed;
+  border-color: var(--bt-border);
+  color: var(--bt-text);
+}
+
+.bt-btn.bt-active.bt-disabled {
+  color: #fff;
+}
+
+.bt-conc-note {
+  font-size: 12px;
+  color: var(--bt-text-muted);
+}
+
+/* ── Opened-row charts: one family ──
+   The measured chart and the opened row's boxes share these rules. Scoped
+   to .bt-fam because the VLM and CV explorers use the older .bt-chart-* look
+   from this same stylesheet. */
+
+.bt-chart-card.bt-fam {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 14px 16px 10px;
+  border: 1px solid var(--bt-border);
+  border-radius: var(--bt-radius);
+  box-shadow: none;
+  background: #ffffff;
+  white-space: normal;
+  text-align: left;
+  cursor: auto;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.bt-fam-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bt-fam-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--bt-text);
+  line-height: 1.35;
+}
+
+.bt-fam-sub {
+  margin-top: 1px;
+  font-size: 12px;
+  color: var(--bt-text-muted);
+}
+
+.bt-fam-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.bt-fam-dl {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border: 1px solid var(--bt-border);
+  border-radius: 4px;
+  background: var(--bt-bg);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--bt-text-muted);
+  cursor: pointer;
+}
+
+.bt-fam-dl:hover,
+.bt-fam-dl:focus-visible {
+  border-color: var(--bt-green);
+  color: var(--bt-green);
+}
+
+.bt-fam-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 8px 0 4px;
+  font-size: 12px;
+  color: var(--bt-text-muted);
+}
+
+.bt-fam-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.bt-sw { display: inline-block; box-sizing: border-box; flex: 0 0 auto; }
+.bt-sw-line { width: 18px; height: 3px; border-radius: 2px; }
+.bt-sw-dash { width: 18px; height: 0; border-top: 2px dashed; }
+.bt-sw-band { width: 18px; height: 10px; border-radius: 2px; }
+.bt-sw-dot { width: 9px; height: 9px; border-radius: 50%; }
+.bt-sw-dotted { width: 18px; height: 0; border-top: 2px dotted; }
+.bt-sw-ring { width: 10px; height: 10px; border-radius: 50%; border: 2px solid; background: #fff; }
+.bt-sw-target { width: 18px; height: 0; border-top: 1.5px dashed; }
+
+.bt-fam-canvas {
+  position: relative;
+  flex: 1 1 auto;
+  height: 260px;
+  min-height: 260px;
+}
+
+.bt-fam-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #f0f2f5;
+}
+
+.bt-fam-row {
+  font-size: 11px;
+  color: var(--bt-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+/* The logo file is square with the wordmark in a band across its middle;
+   show just that band. A clipping box rather than object-fit, so the PNG
+   download (html2canvas) draws it the same way. */
+.bt-fam-logo-box {
+  flex: 0 0 auto;
+  width: 104px;
+  height: 34px;
+  overflow: hidden;
+}
+
+.bt-container .bt-fam img.bt-fam-logo {
+  display: block;
+  width: 104px !important;
+  height: 104px !important;
+  max-width: none;
+  margin-top: -35px;
+}
+
+
+
+.bt-explained.bt-explained-full {
+  height: auto;
+  margin: 0 0 12px;
+}
+
+/* Side by side only when the opened row itself is wide enough: the row's
+   width follows the table, not the window, so it is the container that is
+   measured. */
+.bt-detail-content.bt-visible { container-type: inline-size; }
+
+/* The opened row spans the whole table, which is wider than its scroll box
+   on most screens. Pin its content to the visible width (set by the widget
+   as --bt-wrap-w) so nothing in it sits off to the right. */
+.bt-table-wrap .bt-detail-content.bt-visible {
+  position: sticky;
+  left: 0;
+  width: var(--bt-wrap-w, auto);
+  box-sizing: border-box;
+}
+
+/* Prose in the opened row reads as justified text: the explanation, the
+   capacity note, the estimate notes and the speed preview. */
+.bt-explained,
+.bt-explained p,
+.bt-explained li,
+.bt-capacity-note,
+.bt-preview-text,
+.bt-detail-content .bt-preview-note {
+  text-align: justify;
+  hyphens: auto;
+}
+
+/* The explanation as bullet points: one result per line. */
+.bt-explained-list {
+  margin: 0 0 8px;
+  padding-left: 1.2em;
+}
+.bt-explained-list li { margin: 0 0 6px; }
+.bt-explained-list li:last-child { margin-bottom: 0; }
+.bt-explained-list:last-child { margin-bottom: 0; }
+
+/* Estimates retain neutral styling while device measurements are pending. */
+.bt-est-range { display: block; font-size: 11px; color: #666; font-weight: 400; white-space: nowrap; }
+
+/* ── LLM opened row (15 Dec 2026): every element in one box style with one
+   heading style, split exactly down the middle. Top: the measured sweep and
+   the estimates by prompt length, two tables of one form, each with its own
+   speed preview; the two boxes share one grid (subgrid), so headings, tables
+   and previews start on the same lines. Bottom: the measured chart |
+   capacity over the results explained. The CV and VLM explorers keep
+   .bt-detail-top / .bt-detail-pair. ── */
+.bt-od-top,
+.bt-od-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 16px;
+  margin: 0 0 16px;
+  white-space: normal;
+  text-align: left;
+  cursor: auto;
+}
+.bt-od-top { grid-template-rows: auto 1fr; row-gap: 0; }
+.bt-od-bottom { row-gap: 16px; align-items: stretch; }
+.bt-od-col { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+
+.bt-box {
+  padding: 14px 16px 12px;
+  border: 1px solid var(--bt-border);
+  border-radius: var(--bt-radius);
+  background: #ffffff;
+  box-sizing: border-box;
+  min-width: 0;
+}
+.bt-od-top > .bt-od-box {
+  grid-row: span 2;
+  display: grid;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+}
+.bt-box-head { margin: 0 0 10px; }
+.bt-box-head .bt-tip { vertical-align: 1px; }
+.bt-box-link { white-space: nowrap; }
+
+.bt-od-top .bt-sweep { min-width: 0; }
+/* Table, then the preview, which takes the height the box has left: the
+   longer table sets the box height with its preview at the base size, and
+   the shorter table's preview grows to fill the difference. */
+.bt-od-body { display: flex; flex-direction: column; min-height: 0; }
+/* Both tables have one column layout, so their columns line up. */
+.bt-od-table { width: 100%; margin: 0; table-layout: fixed; }
+.bt-od-table > thead > tr:first-child > th:first-child { width: 24%; }
+.bt-od-table > thead > tr:first-child > th { hyphens: manual; overflow-wrap: break-word; }
+
+/* The speed preview sits under the table it plays, inside the same box,
+   divided by a rule, at one fixed height. */
+.bt-od-box .bt-detail-preview {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--bt-border);
+}
+.bt-od-box .bt-detail-preview .bt-preview-text { flex: 1 1 0; height: auto; min-height: 6.4em; }
+
+/* A row the estimator does not cover says why, in the estimates' place. */
+.bt-est-withheld { margin: 4px 0 0; padding: 12px 14px; border: 1px dashed var(--bt-border); border-radius: var(--bt-radius); font-size: 13px; line-height: 1.6; }
+
+/* The measured 128-token row of the estimate table, set apart. */
+.bt-est-table tr.bt-est-measured td { border-bottom: 2px solid var(--bt-border); font-weight: 600; }
+.bt-est-tag {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 5px;
+  border: 1px solid var(--bt-border);
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--bt-text-muted);
+}
+.bt-est-table tbody td[title] { cursor: help; }
+
+.bt-od-chart > .bt-chart-card { flex: 1 1 auto; }
+.bt-od-side .bt-capacity { margin: 0; }
+.bt-od-side .bt-explained.bt-explained-full { margin: 0; flex: 1 1 auto; }
+
+@container (max-width: 860px) {
+  .bt-od-top,
+  .bt-od-bottom { grid-template-columns: minmax(0, 1fr); }
+  .bt-od-top { row-gap: 0; }
+  .bt-od-top > .bt-od-box + .bt-od-box { margin-top: 16px; }
 }

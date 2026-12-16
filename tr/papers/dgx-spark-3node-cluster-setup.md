@@ -1,7 +1,7 @@
 ---
 title: DGX Spark 3-Node AI Cluster Kurulum Rehberi
 parent: White Papers
-nav_order: 7
+nav_order: 8
 lang: tr
 page_id: dgx-spark-3node-cluster-setup
 date: 2026-07-30 08:21:44 +0300
@@ -548,7 +548,7 @@ Model başladığında “Application startup complete.” şeklinde bir mesaj a
 ![]({{ '/papers/dgx-spark-3node-cluster-setup/images/20-model-startup.png' | relative_url }})
 
 **Benchmark Sonuçları**  
-Bu şekilde ayağa kalkan modelde [linkte](https://github.com/CordatusAI/llm-benchmark) verdiğimiz benchmark aracıyla yapılan testler sonucunda elde edilen ortalama değerler şu şekildedir:
+Bu şekilde ayağa kalkan modelde [linkte](https://github.com/openzeka/llm-benchmark) verdiğimiz benchmark aracıyla yapılan testler sonucunda elde edilen ortalama değerler şu şekildedir:
 
 | Eşzamanlı İstek | TTFT (ms) | Token/sn | Gecikme (sn) | Verim (RPS) |
 | ----- | ----- | ----- | ----- | ----- |

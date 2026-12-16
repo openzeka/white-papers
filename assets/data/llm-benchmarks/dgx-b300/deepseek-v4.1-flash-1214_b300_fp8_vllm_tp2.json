@@ -10,6 +10,7 @@
   "mtp_k": 3,
   "tp": 2,
   "notes": "DSpark k=3, 1M context. Model: deepseek-ai/DeepSeek-V4.1-Flash-1214",
+  "measured": "2026-12-15",
   "sources": [],
   "data_points": [
     {

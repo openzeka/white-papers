@@ -10,6 +10,7 @@
   "mtp_k": 7,
   "tp": 1,
   "notes": "Model: Qwen/Qwen4-35B-A3B-FP8, 256K served context. DSpark k=7 speculative decoding.",
+  "measured": "2026-12-10",
   "sources": [],
   "data_points": [
     {

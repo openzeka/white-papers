@@ -1,7 +1,7 @@
 ---
 title: Installatiehandleiding voor de DGX Spark HPC Developer Kit
 parent: White Papers
-nav_order: 9
+nav_order: 10
 lang: nl
 page_id: dgx-spark-hpc-developer-kit-setup
 date: 2026-12-02

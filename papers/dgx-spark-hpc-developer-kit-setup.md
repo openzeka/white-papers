@@ -1,7 +1,7 @@
 ---
 title: DGX Spark HPC Developer Kit Setup Guide
 parent: White Papers
-nav_order: 9
+nav_order: 10
 lang: en
 page_id: dgx-spark-hpc-developer-kit-setup
 date: 2026-12-02

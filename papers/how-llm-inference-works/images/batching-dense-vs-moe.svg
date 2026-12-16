@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" xmlns:xlink="http://www.w3.org/1999/xlink" width="486.46082pt" height="261.74882pt" viewBox="0 0 486.46082 261.74882" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 261.74882 
+L 486.46082 261.74882 
+L 486.46082 0 
+L 0 0 
+z
+" style="fill: #ffffff" fill="#ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 21.70082 240.048 
+L 479.26082 240.048 
+L 479.26082 7.2 
+L 21.70082 7.2 
+z
+" style="fill: #ffffff" fill="#ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="text_1">
+     <text style="font-size: 10.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="250.48082" y="252.026359" transform="rotate(-0 250.48082 252.026359)" font-size="10.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" text-anchor="middle" fill="#666666">users decoding together (log)</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="text_2">
+     <text style="font-size: 10.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="15.178359" y="123.624" transform="rotate(-90 15.178359 123.624)" font-size="10.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" text-anchor="middle" fill="#666666">time between tokens, per user (log)</text>
+    </g>
+   </g>
+   <g id="line2d_1">
+    <path d="M 21.70082 85.132989 
+L 378.260954 85.132989 
+L 379.791255 84.326117 
+L 399.685168 69.22448 
+L 422.639683 51.510669 
+L 448.6548 31.152389 
+L 479.26082 6.925919 
+L 479.26082 6.925919 
+" clip-path="url(#pff4765af13)" style="fill: none; stroke: #257de0; stroke-width: 2.2; stroke-linecap: round" fill="none" stroke="#257de0" stroke-width="2.2" stroke-linecap="round"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 21.70082 199.140884 
+L 32.412927 196.925973 
+L 43.125034 194.474563 
+L 53.837141 191.774723 
+L 64.549248 188.816809 
+L 75.261355 185.594019 
+L 85.973462 182.102917 
+L 96.685569 178.343879 
+L 107.397676 174.321447 
+L 118.109784 170.044558 
+L 128.821891 165.526645 
+L 139.533998 160.78562 
+L 151.776406 155.12285 
+L 165.549115 148.488619 
+L 180.852125 140.868404 
+L 205.336941 128.389927 
+L 228.291456 116.756169 
+L 242.064165 109.997059 
+L 254.306573 104.230195 
+L 265.01868 99.430716 
+L 274.200486 95.538857 
+L 283.382292 91.883258 
+L 292.564098 88.491772 
+L 300.215603 85.885468 
+L 307.867108 83.492467 
+L 315.518613 81.32272 
+L 323.170118 79.383118 
+L 330.821623 77.676902 
+L 338.473128 76.203127 
+L 346.124633 74.95624 
+L 353.776138 73.925868 
+L 361.427643 73.096887 
+L 370.609449 72.340338 
+L 379.791255 71.805732 
+L 390.503362 71.403962 
+L 404.276071 71.13284 
+L 424.169984 71.001254 
+L 479.26082 70.975912 
+L 479.26082 70.975912 
+" clip-path="url(#pff4765af13)" style="fill: none; stroke: #f47230; stroke-width: 2.2; stroke-linecap: round" fill="none" stroke="#f47230" stroke-width="2.2" stroke-linecap="round"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 21.70082 240.048 
+L 21.70082 7.2 
+" style="fill: none; stroke: #b0b0b0; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square" fill="none" stroke="#b0b0b0" stroke-width="0.8" stroke-linejoin="miter" stroke-linecap="square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 21.70082 240.048 
+L 479.26082 240.048 
+" style="fill: none; stroke: #b0b0b0; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square" fill="none" stroke="#b0b0b0" stroke-width="0.8" stroke-linejoin="miter" stroke-linecap="square"/>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 9.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #191919" transform="translate(28.691499 165.787962)" font-size="9.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#191919">one user: the MoE reads</text>
+    <text style="font-size: 9.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #191919" transform="translate(28.691499 177.19056)" font-size="9.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#191919">only its active experts</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 9.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #191919" transform="translate(292.267645 52.225773)" font-size="9.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#191919">union saturates:</text>
+    <text style="font-size: 9.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #191919" transform="translate(292.267645 63.628371)" font-size="9.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#191919">the MoE reads all its experts</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 9.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #191919" transform="translate(354.310369 106.764426)" font-size="9.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#191919">past the ridge:</text>
+    <text style="font-size: 9.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #191919" transform="translate(341.894314 118.167024)" font-size="9.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#191919">compute takes over</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 9px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #666666" x="28.691499" y="79.862191" transform="rotate(-0 28.691499 79.862191)" font-size="9" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" text-anchor="start" fill="#666666">weights read once per step, shared by all users</text>
+   </g>
+   <g id="legend_1">
+    <g id="line2d_3">
+     <path d="M 206.076445 211.640031 
+L 215.576445 211.640031 
+L 225.076445 211.640031 
+" style="fill: none; stroke: #257de0; stroke-width: 2.2; stroke-linecap: round" fill="none" stroke="#257de0" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+    <g id="text_7">
+     <text style="font-size: 9.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start" x="232.676445" y="214.965031" transform="rotate(-0 232.676445 214.965031)" font-size="9.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" text-anchor="start">dense model</text>
+    </g>
+    <g id="line2d_4">
+     <path d="M 206.076445 225.890773 
+L 215.576445 225.890773 
+L 225.076445 225.890773 
+" style="fill: none; stroke: #f47230; stroke-width: 2.2; stroke-linecap: round" fill="none" stroke="#f47230" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+    <g id="text_8">
+     <text style="font-size: 9.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start" x="232.676445" y="229.215773" transform="rotate(-0 232.676445 229.215773)" font-size="9.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" text-anchor="start">mixture of experts, more total weights, few active</text>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pff4765af13">
+   <rect x="21.70082" y="7.2" width="457.56" height="232.848"/>
+  </clipPath>
+ </defs>
+</svg>

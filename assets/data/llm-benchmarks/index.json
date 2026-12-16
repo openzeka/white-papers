@@ -98,6 +98,11 @@
           "path": "1x-dgx-spark/qwen3-4b_1spark_nvfp4_vllm.json"
         },
         {
+          "id": "qwen3-4b_1spark_nvfp4_vllm034",
+          "model": "Qwen3-4B-Instruct-2507",
+          "path": "1x-dgx-spark/qwen3-4b_1spark_nvfp4_vllm034.json"
+        },
+        {
           "id": "qwen3-coder-30b_1spark_fp16_vllm",
           "model": "Qwen3-Coder-30B-A3B-Instruct",
           "path": "1x-dgx-spark/qwen3-coder-30b_1spark_fp16_vllm.json"
@@ -106,6 +111,11 @@
           "id": "qwen3-coder-30b_1spark_nvfp4_vllm",
           "model": "Qwen3-Coder-30B-A3B-Instruct",
           "path": "1x-dgx-spark/qwen3-coder-30b_1spark_nvfp4_vllm.json"
+        },
+        {
+          "id": "qwen3-coder-30b_1spark_nvfp4_vllm034",
+          "model": "Qwen3-Coder-30B-A3B-Instruct",
+          "path": "1x-dgx-spark/qwen3-coder-30b_1spark_nvfp4_vllm034.json"
         },
         {
           "id": "qwen3.6-27b_1spark_fp8_vllm",
@@ -221,6 +231,31 @@
           "id": "qwen4-35b-a3b_1spark_fp16_sglang_mtp",
           "model": "Qwen4-35B-A3B",
           "path": "1x-dgx-spark/qwen4-35b-a3b_1spark_fp16_sglang_mtp.json"
+        },
+        {
+          "id": "muse-glimmer-30b_1spark_sglang0520",
+          "model": "Muse-Glimmer-30B",
+          "path": "1x-dgx-spark/muse-glimmer-30b_1spark_sglang0520.json"
+        },
+        {
+          "id": "qwen3.6-35b-a3b_1spark_fp8_vllm_mtp_0221",
+          "model": "Qwen3.6-35B-A3B",
+          "path": "1x-dgx-spark/qwen3.6-35b-a3b_1spark_fp8_vllm_mtp_0221.json"
+        },
+        {
+          "id": "gpt-oss-120b_1spark_mxfp4_vllm034",
+          "model": "GPT-OSS 120B",
+          "path": "1x-dgx-spark/gpt-oss-120b_1spark_mxfp4_vllm034.json"
+        },
+        {
+          "id": "gemma-4-31b_1spark_nvfp4_vllm_eugr",
+          "model": "Gemma-4-31B-it",
+          "path": "1x-dgx-spark/gemma-4-31b_1spark_nvfp4_vllm_eugr.json"
+        },
+        {
+          "id": "gemma-4-26b_1spark_fp16_vllm034_mtp",
+          "model": "Gemma-4-26B-A4B-it",
+          "path": "1x-dgx-spark/gemma-4-26b_1spark_fp16_vllm034_mtp.json"
         }
       ]
     },
@@ -278,6 +313,16 @@
           "id": "mimo-v2.6-flash-rl_2spark_fp4_vllm_256k",
           "model": "MiMo-V2.6-Flash-RL",
           "path": "2x-dgx-spark/mimo-v2.6-flash-rl_2spark_fp4_vllm_256k.json"
+        },
+        {
+          "id": "gemma-4-31b_2spark_nvfp4_vllm_eugr",
+          "model": "Gemma-4-31B-it",
+          "path": "2x-dgx-spark/gemma-4-31b_2spark_nvfp4_vllm_eugr.json"
+        },
+        {
+          "id": "mimo-v2.6-flash-rl_2spark_fp4_vllm_256k_c1c8",
+          "model": "MiMo-V2.6-Flash-RL",
+          "path": "2x-dgx-spark/mimo-v2.6-flash-rl_2spark_fp4_vllm_256k_c1c8.json"
         }
       ]
     },
@@ -369,6 +414,11 @@
           "path": "4x-dgx-spark/mimo-v2.6-flash-rl_4spark_fp4_vllm_500k.json"
         },
         {
+          "id": "mimo-v2.6-flash-rl_4spark_fp4_vllm_500k_c1c8",
+          "model": "MiMo-V2.6-Flash-RL",
+          "path": "4x-dgx-spark/mimo-v2.6-flash-rl_4spark_fp4_vllm_500k_c1c8.json"
+        },
+        {
           "id": "glm-5.3-flash_4spark_fp8_sglang",
           "model": "GLM-5.3-Flash",
           "path": "4x-dgx-spark/glm-5.3-flash_4spark_fp8_sglang.json"
@@ -387,6 +437,16 @@
           "id": "deepseek-v4.1-flash-1214_4spark_fp8_vllm_tp4",
           "model": "DeepSeek-V4.1-Flash-1214",
           "path": "4x-dgx-spark/deepseek-v4.1-flash-1214_4spark_fp8_vllm_tp4.json"
+        },
+        {
+          "id": "qwen3.5-397b-a17b_4spark_int4_vllm034",
+          "model": "Qwen3.5-397B-A17B",
+          "path": "4x-dgx-spark/qwen3.5-397b-a17b_4spark_int4_vllm034.json"
+        },
+        {
+          "id": "glm-5.3-flash_4spark_fp8_sglang_dflash2",
+          "model": "GLM-5.3-Flash",
+          "path": "4x-dgx-spark/glm-5.3-flash_4spark_fp8_sglang_dflash2.json"
         }
       ]
     },

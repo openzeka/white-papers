@@ -1,7 +1,7 @@
 ---
 title: Kimi K3 Inference Benchmark on DGX-B300
 parent: White Papers
-nav_order: 20
+nav_order: 21
 lang: en
 page_id: kimi-k3-dgx-b300-inference-benchmark
 date: 2026-07-30 08:27:02 +0300
@@ -136,7 +136,7 @@ compatibility and minimizes accuracy loss while reducing weight size.
 
 ### 2.4 Benchmark Tool
 
-[CordatusAI/llm-benchmark](https://github.com/CordatusAI/llm-benchmark) — a Streamlit-based,
+[LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark) — a Streamlit-based,
 interactive tool that tests OpenAI-compatible APIs.
 
 ### 2.5 Test Parameters
@@ -583,7 +583,7 @@ Total user count computed with `N = C_max x (1 + 45s / L_mean)`:
 
 ### 6.1 What This Benchmark Does
 
-[CordatusAI/llm-benchmark](https://github.com/CordatusAI/llm-benchmark) is designed to **relatively
+The [LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark) is designed to **relatively
 compare** LLM inference servers. It uses a fixed workload (128/128 tokens) to provide
 **reproducible** measurements.
 
@@ -789,7 +789,7 @@ The following charts were produced for this report (`karsilastirma-en/` folder):
 ---
 
 *This report was generated from measurements produced with the
-[CordatusAI/llm-benchmark](https://github.com/CordatusAI/llm-benchmark) tool.*
+[LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark).*
 *Deployment commands are taken from vLLM's and SGLang's official Kimi K3 recipes.*
 *Charts were produced with matplotlib 3.7.5 + plotly 6.8.0.*
 *Report date: July 2026*

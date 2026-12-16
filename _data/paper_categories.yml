@@ -59,6 +59,12 @@ categories:
           tr: "Dört Spark üzerinde çalışan bir TP4 kurulumunu 200G switch’ten doğrudan halka bağlantıya taşımanın adımları, NCCL ayarları ve vLLM ile SGLang için ölçülen ilk token süresi ve cevap üretim hızı."
           nl: "Hoe u een werkende TP4-configuratie op vier Sparks van een 200G-switch naar een directe ring overzet, met NCCL-instellingen en metingen van de tijd tot het eerste token en de generatiesnelheid voor vLLM en SGLang."
         platform: "4× NVIDIA DGX Spark (GB10)"
+      - id: how-llm-inference-works
+        topic:
+          en: "What sets TTFT and decode speed (memory bandwidth and compute, MoE, attention designs, tensor parallelism, speculative decoding, load), what a 128-token benchmark measures of each, and an estimator calibrated on DGX Spark that extends the Explorer to prompts of up to 64K tokens, with scenario estimates for other devices"
+          tr: "TTFT ve decode hızını belirleyen etkenler (bellek bant genişliği ve hesaplama, MoE, attention tasarımları, tensör paralelliği, Spekülatif Kod Çözme ve yük), 128 token'lık bir benchmark'ın bunların her birinden neyi ölçtüğü ve Gezgin'i 64K token'a kadar prompt'lara genişleten, DGX Spark'ta kalibre edilmiş bir tahmin modeli; diğer cihazlar için senaryo tahminleri"
+          nl: "Wat TTFT en decodesnelheid bepaalt (geheugenbandbreedte en rekenkracht, MoE, attentionontwerpen, tensorparallellisme, speculatieve decodering, belasting), wat een benchmark van 128 tokens daarvan meet, en een op DGX Spark gekalibreerd schattingsmodel dat de Explorer uitbreidt naar prompts tot 64K tokens, met scenarioschattingen voor andere apparaten"
+        platform: "DGX Spark (GB10), DGX B300, RTX PRO 6000, Jetson Thor"
       - id: jev-open-weight-alternatives
         topic:
           en: "Six open-weight typed-decision models compared on one DGX Spark: accuracy, calibration, option-order sensitivity and latency, and which model fits which job"

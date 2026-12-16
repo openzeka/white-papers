@@ -1,7 +1,7 @@
 ---
 title: Qwen3.6-27B DGX Spark Benchmark
 parent: White Papers
-nav_order: 11
+nav_order: 12
 lang: en
 page_id: qwen3.6-27b-dgx-spark-benchmark
 date: 2026-07-03 14:10:23 +0300
@@ -93,7 +93,7 @@ MTP is a technique that enables the model to predict multiple tokens per forward
 | **Latency** | s | The total time elapsed from the start of a request to its completion (end-to-end). |
 | **Throughput** | RPS | Measurement tool's per-request definition: `valid_request_count / Σ(latency) = 1 / average_latency`. This is **the completion rate per second of a single request stream**; it is NOT the system's total (fleet) work capacity. |
 
-> **⚠️ Important — Correct interpretation of the "Throughput (RPS)" metric:** The measurement tool used (CordatusAI/llm-benchmark) computes this value in its source code as `throughput = valid_request_count / Σ(latency_i)`; this is algebraically equal to `1 / average_latency` and **is independent of concurrency by definition**. In other words, the metric staying flat does not prove the GPU is not scaling — it only reflects that a single stream measures the inverse of latency. The system's true total capacity is measured as `TPS × Concurrency` (total tokens/s) or `Concurrency / average_latency` (total RPS) and increases markedly with concurrency (see Sections 5.5 and 6.1). This distinction is critical for the concurrency interpretations of the report (Sections 5.5, 8.2, 9.1).
+> **⚠️ Important — Correct interpretation of the "Throughput (RPS)" metric:** The measurement tool used (LLM Benchmark Tool) computes this value in its source code as `throughput = valid_request_count / Σ(latency_i)`; this is algebraically equal to `1 / average_latency` and **is independent of concurrency by definition**. In other words, the metric staying flat does not prove the GPU is not scaling — it only reflects that a single stream measures the inverse of latency. The system's true total capacity is measured as `TPS × Concurrency` (total tokens/s) or `Concurrency / average_latency` (total RPS) and increases markedly with concurrency (see Sections 5.5 and 6.1). This distinction is critical for the concurrency interpretations of the report (Sections 5.5, 8.2, 9.1).
 
 ### 1.6 Test Conditions
 
@@ -104,7 +104,7 @@ MTP is a technique that enables the model to predict multiple tokens per forward
 
 ### 1.7 Measurement Tool
 
-All measurements were performed with the **[CordatusAI/llm-benchmark](https://github.com/CordatusAI/llm-benchmark)** open source tool. This tool is a Streamlit-based application designed to measure the performance of LLM inference servers over the OpenAI-compatible streaming API.
+All measurements were performed with the open-source **[LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark)**. This tool is a Streamlit-based application designed to measure the performance of LLM inference servers over the OpenAI-compatible streaming API.
 
 **Method of Operation:**
 
@@ -1043,7 +1043,7 @@ Each directory contains 5 PNG charts (TTFT, ITL, TPS, Latency, Throughput), 5 HT
 
 {% include company/block.html name="about_report" %}
 
-All measurements in this report were performed with Openzeka's open source **[CordatusAI/llm-benchmark](https://github.com/CordatusAI/llm-benchmark)** tool, on an **NVIDIA DGX Spark (GB10)** system.
+All measurements in this report were performed with Openzeka's open source **[LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark)**, on an **NVIDIA DGX Spark (GB10)** system.
 
 {% include company/block.html name="contact_table" %}
 

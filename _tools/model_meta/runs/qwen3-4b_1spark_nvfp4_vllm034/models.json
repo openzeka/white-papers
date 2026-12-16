@@ -1,0 +1,30 @@
+{
+  "object": "list",
+  "data": [
+    {
+      "id": "OPENZEKA/Qwen3-4B-Instruct-2507-NVFP4",
+      "object": "model",
+      "created": 1797320500,
+      "owned_by": "vllm",
+      "root": "OPENZEKA/Qwen3-4B-Instruct-2507-NVFP4",
+      "parent": null,
+      "max_model_len": 40960,
+      "permission": [
+        {
+          "id": "modelperm-8d689216ef2dab6d",
+          "object": "model_permission",
+          "created": 1797320500,
+          "allow_create_engine": false,
+          "allow_sampling": true,
+          "allow_logprobs": true,
+          "allow_search_indices": false,
+          "allow_view": true,
+          "allow_fine_tuning": false,
+          "organization": "*",
+          "group": null,
+          "is_blocking": false
+        }
+      ]
+    }
+  ]
+}

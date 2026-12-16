@@ -10,7 +10,7 @@ description: >-
   RTX PRO 6000 Blackwell and Jetson Thor. Filter by model, parameter count,
   device, quantization and concurrency, and set your own performance targets.
 permalink: /llm-inference-benchmarks/
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-16
 toc: false
 ---
 
@@ -102,9 +102,10 @@ Click a row to see:
   misses says which target it misses; it is a measurement that falls short
   of your target, not a failed run;
 - a speed preview for any measured level, so C=1 and C=32 can be compared by eye;
+- beside the sweep, the estimated TPS and TTFT for one user at prompts from 1K
+  to 64K tokens, marked ≈, with each error range in the hover text;
 - a chart of per-request TPS, the speed each user sees, against aggregate TPS,
-  what the system produces in total — the trade-off capacity planning sits between —
-  with your TPS target drawn as a dashed line;
+  what the system produces in total — the trade-off capacity planning sits between;
 - a short capacity summary: what each limit allows and how much memory is left
   for the KV cache;
 - the run's notes: cache precision, kernels, memory settings, speculation depth.
@@ -147,9 +148,10 @@ the most suitable.
 ### How the numbers were measured
 
 Every TPS and TTFT figure is an OpenZeka measurement, made with the open-source
-[CordatusAI LLM Benchmark Tool](https://github.com/CordatusAI/llm-benchmark) on
+[LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark) on
 NVIDIA DGX B300, one to eight DGX Spark nodes, RTX PRO 6000 Blackwell and Jetson
-AGX Thor.
+AGX Thor. That holds at the 128-token setting; at longer prompt lengths the two
+columns show estimates, marked ≈ (see *Estimates at longer prompts*).
 
 Each configuration is run with **128 input tokens and 128 output tokens**, ten
 rounds per concurrency level with prompts on different topics, at
@@ -203,6 +205,11 @@ measurably differently under two engines.
 in one pass; the accepted tokens are kept, so the same output arrives sooner. The
 column shows whether a run used it; the mechanism and how far ahead it drafted
 are in the row's notes.
+
+**Date** — when the benchmark was measured, shown as year and month (the day,
+where it is known, appears on hover). It is not the model's release date. Sort by
+the column to see the newest measurements first, or use the Measured filter to
+keep only runs from a recent period.
 
 **TP / DP / PP** — how the model is split across GPUs or machines. Tensor
 parallelism (TP) divides the work inside each layer, pipeline parallelism (PP)
@@ -316,6 +323,16 @@ the prompt. TPS falls more slowly: the main cost of producing each token, the
 weight-matrix multiplications, does not depend on the prompt's length, although
 attention and cache reads do grow with the context.
 
+### Estimates at longer prompts {#long-prompt-estimates}
+
+The **Prompt length** buttons show one-user TPS and TTFT estimates for 1K–64K-token prompts and 256 output tokens, marked ≈ with visible error ranges. Each estimate starts from the row's own 128/128 measurement and adds the modelled cost of longer prefill and cache reads. Hardware specifications and model architecture supply the scaling terms; the completed DGX Spark campaign supplies the fitted efficiencies. Every estimate assumes an FP8 KV cache, as the capacity columns do; a deployment that keeps a BF16 cache reads twice the KV bytes and decodes more slowly at long contexts than shown.
+
+For speculative decoding, the main curve uses the measured padded-prompt reference scenario and an empirical correction for changing cycle cost. A separate document curve appears only where documents were measured for that configuration. Speed alone does not identify draft acceptance. Acceptance also depends on the particular context and sampling settings, and need not decline with length. The main range does not establish coverage for arbitrary contexts.
+
+DGX Spark estimates are calibrated on our measurements. How far to trust them depends on the quantity and on the row. On nine models it had not been fitted on, the estimator's first version predicted plain decode speed within a factor of 1.2 in 28 of 31 cases when the 128-token row came from the same session, and in 16 of 31 when it came from an older row, because engines change. Speculative decoding depends on the text as well. TTFT is harder to estimate, because a 128-token measurement does not show how fast a model processes a long prompt. Without a long-prompt measurement of its own, read a row's TTFT estimate as an approximate guide to latency and how it grows with the prompt, together with its error range. The range records past errors and is not a guarantee; measure one long prompt before committing to a latency target. The inference white paper gives the measured accuracy. B300, RTX PRO 6000 Blackwell and Thor estimates are **scenarios**: they use the efficiencies fitted on DGX Spark with each device's own datasheet peaks, so their error ranges are wider, a provisional allowance rather than measured coverage. As a modelling policy, each error range starts no lower than the row's measured 128-token TTFT. A few rows show no estimate, because part of the model sits in host memory, its experts are placed whole on different devices, or its recorded weight format does not fit its measured speed; the opened row says which.
+
+Max C and the capacity columns do not change with the prompt-length setting, and they do not assume 128-token prompts either. Capacity is already an estimate for chat and agentic sessions at the context lengths set in the assumptions (16K and 64K by default). Its memory side counts how many sessions of that context length fit in the KV cache. Its speed side uses Max C: the TTFT and TPS targets it is judged against are treated as usability limits, assumed to carry over to longer prompts, not as a claim that a long prompt starts as fast as a 128-token one. The prompt-length estimates show what the wait and the speed of one user look like at those lengths.
+
 ### What the numbers do not tell you
 
 The table uses one fixed workload, mean values, simple usage multipliers and a
@@ -340,6 +357,7 @@ and capacity estimates based on measured latency, user think time and Little's L
 <link rel="stylesheet" href="/assets/css/benchmark-table.css">
 
 <div data-bt-src="/assets/data/benchmarks.json"
+     data-bt-estimates="/assets/data/llm-estimates.json"
      data-bt-logo="/assets/images/benchmark-logo.png"></div>
 
 <p class="bt-attribution">Intelligence Index values are published by

@@ -1,0 +1,444 @@
+{
+ "note": "Second batch of long-prompt measurements on DGX Spark, nine models that are not in the first batch (spark-long-prompt.json), one user, measured with the LLM Benchmark Tool. T1-T8 and T10 were measured 9-15 December 2026 with 256-token answers; T9 on 30 November 2026 with 1,024-token answers. Each cell is the mean of three requests with unique prefixes. row: the Explorer row as published before the test; anchor_row: the Explorer row made from the 128/128 run of the same session, whose one-user values are repeated under anchor. repeat: T1 measured again on another Spark, not used in any fit. tokens_per_step: emitted tokens per verification step at ~1K, from the engine's counters.",
+ "columns": ["prompt_tokens", "output_tokens", "ttft_ms", "itl_ms", "spec_on", "kind"],
+ "configs": [
+  {
+   "key": "T1",
+   "row": "gemma-4-31b_1spark_nvfp4_vllm",
+   "anchor_row": "gemma-4-31b_1spark_nvfp4_vllm_eugr",
+   "model": "Gemma-4-31B-it",
+   "device": "1× DGX Spark",
+   "tp": 1,
+   "quantization": "NVFP4",
+   "repeat": false,
+   "kv_cache_dtype": "fp8",
+   "prefill_chunk": 8192,
+   "anchor": {
+    "ttft_ms": 113.21,
+    "tps": 11.494,
+    "input_tokens_mean": 90.0
+   },
+   "cells": [
+    [16384, 256, 14722.91, 93.5104, false, "synthetic"],
+    [1029, 256, 381.75, 89.1019, false, "synthetic"],
+    [32797, 256, 48843.41, 98.6078, false, "synthetic"],
+    [4056, 256, 1979.78, 89.9534, false, "synthetic"],
+    [
+     134,
+     128,
+     124.75,
+     87.2542,
+     false,
+     "bridge"
+    ],
+    [18218, 256, 17291.53, 95.4613, false, "document"]
+   ],
+   "audit": [
+    {
+     "id": "prefill-class",
+     "cause": "Real growth with length: this configuration's TTFT grows faster than the shared attention rate predicts; its requests agree with one another. A repeat on another Spark agreed within 2%.",
+     "action": "kept; no rerun"
+    },
+    {
+     "id": "cell:synthetic:32797:off",
+     "cause": "Real growth with length: this configuration's TTFT grows faster than the shared attention rate predicts; its requests agree with one another.",
+     "action": "kept; no rerun"
+    }
+   ]
+  },
+  {
+   "key": "T2",
+   "row": "qwen3-4b_1spark_nvfp4_vllm",
+   "anchor_row": "qwen3-4b_1spark_nvfp4_vllm034",
+   "model": "Qwen3-4B-Instruct-2507",
+   "device": "1× DGX Spark",
+   "tp": 1,
+   "quantization": "NVFP4",
+   "repeat": false,
+   "kv_cache_dtype": "fp8",
+   "prefill_chunk": 8192,
+   "anchor": {
+    "ttft_ms": 28.15,
+    "tps": 65.402,
+    "input_tokens_mean": 87.0
+   },
+   "cells": [
+    [16389, 256, 1861.26, 20.4644, false, "synthetic"],
+    [1036, 256, 70.07, 15.6685, false, "synthetic"],
+    [32828, 256, 5732.77, 25.6476, false, "synthetic"],
+    [4035, 256, 281.49, 16.6956, false, "synthetic"],
+    [
+     137,
+     128,
+     29.36,
+     15.402,
+     false,
+     "bridge"
+    ],
+    [17251, 256, 2003.79, 20.6963, false, "document"]
+   ],
+   "audit": [
+    {"id": "cell:synthetic:32828:off", "cause": "Ratio to the shared fit rises steadily with length (0.75, 0.93, 1.08): full attention on every layer grows faster than the shared rate predicts.", "action": "kept; no rerun"}
+   ]
+  },
+  {
+   "key": "T3",
+   "row": "muse-glimmer-30b_1spark_sglang",
+   "anchor_row": "muse-glimmer-30b_1spark_sglang0520",
+   "model": "Muse-Glimmer-30B",
+   "device": "1× DGX Spark",
+   "tp": 1,
+   "quantization": "BF16",
+   "repeat": false,
+   "kv_cache_dtype": "fp8",
+   "prefill_chunk": 8192,
+   "anchor": {
+    "ttft_ms": 498.0,
+    "tps": 4.274,
+    "input_tokens_mean": 129.0
+   },
+   "cells": [
+    [16367, 256, 11763.42, 234.9271, false, "synthetic"],
+    [1042, 256, 949.68, 235.6692, false, "synthetic"],
+    [32803, 256, 24217.15, 235.3489, false, "synthetic"],
+    [4034, 256, 2974.65, 234.568, false, "synthetic"],
+    [
+     129,
+     128,
+     492.89,
+     233.9884,
+     false,
+     "bridge"
+    ],
+    [16383, 256, 11693.2, 234.9059, false, "document"]
+   ]
+  },
+  {
+   "key": "T4",
+   "row": "gemma-4-26b_1spark_fp16_vllm_mtp",
+   "anchor_row": "gemma-4-26b_1spark_fp16_vllm034_mtp",
+   "model": "Gemma-4-26B-A4B-it",
+   "device": "1× DGX Spark",
+   "tp": 1,
+   "quantization": "FP16",
+   "repeat": false,
+   "kv_cache_dtype": "fp8",
+   "prefill_chunk": 8192,
+   "anchor": {
+    "ttft_ms": 208.24,
+    "tps": 36.969,
+    "input_tokens_mean": 91.0
+   },
+   "tokens_per_step": 2.5,
+   "cells": [
+    [16383, 256, 3025.18, 43.782, false, "synthetic"],
+    [1030, 256, 316.37, 42.4817, false, "synthetic"],
+    [32797, 256, 7148.46, 45.0541, false, "synthetic"],
+    [65506, 256, 18247.03, 46.5844, false, "synthetic"],
+    [16384, 256, 3221.87, 30.9716, true, "synthetic"],
+    [1030, 256, 352.25, 27.3226, true, "synthetic"],
+    [32796, 256, 7863.37, 31.2971, true, "synthetic"],
+    [4056, 256, 767.44, 31.0824, true, "synthetic"],
+    [65505, 256, 20185.17, 33.2465, true, "synthetic"],
+    [
+     135,
+     128,
+     199.83,
+     29.8301,
+     true,
+     "bridge"
+    ],
+    [18217, 256, 3968.84, 24.44, true, "document"]
+   ],
+   "audit": [
+    {
+     "id": "cell:synthetic:65506:off",
+     "cause": "Real growth with length: this configuration's TTFT grows faster than the shared attention rate predicts; its requests agree with one another.",
+     "action": "kept; no rerun"
+    },
+    {
+     "id": "cell:synthetic:65505:on",
+     "cause": "Real growth with length: this configuration's TTFT grows faster than the shared attention rate predicts; its requests agree with one another.",
+     "action": "kept; no rerun"
+    }
+   ]
+  },
+  {
+   "key": "T5",
+   "row": "qwen3.6-35b-a3b_1spark_fp8_vllm_mtp",
+   "anchor_row": "qwen3.6-35b-a3b_1spark_fp8_vllm_mtp_0221",
+   "model": "Qwen3.6-35B-A3B",
+   "device": "1× DGX Spark",
+   "tp": 1,
+   "quantization": "FP8",
+   "repeat": false,
+   "kv_cache_dtype": "fp8",
+   "prefill_chunk": 8192,
+   "anchor": {
+    "ttft_ms": 173.54,
+    "tps": 73.638,
+    "input_tokens_mean": 91.0
+   },
+   "tokens_per_step": 3.2,
+   "cells": [
+    [16383, 256, 3113.99, 19.8679, false, "synthetic"],
+    [1039, 256, 257.53, 19.0901, false, "synthetic"],
+    [32853, 256, 6677.69, 20.6167, false, "synthetic"],
+    [65488, 256, 16796.42, 22.1188, false, "synthetic"],
+    [16381, 256, 3351.1, 15.1368, true, "synthetic"],
+    [1037, 256, 332.51, 15.4321, true, "synthetic"],
+    [32853, 256, 7318.36, 15.719, true, "synthetic"],
+    [4041, 256, 851.33, 15.993, true, "synthetic"],
+    [65487, 256, 19302.2, 16.0256, true, "synthetic"],
+    [
+     139,
+     128,
+     192.27,
+     14.1033,
+     true,
+     "bridge"
+    ],
+    [17813, 256, 3787.98, 15.8621, true, "document"]
+   ],
+   "audit": [
+    {"id": "prefill-class", "cause": "Model-level difference: 1-10% slower than the shared fit up to 32K with and without speculation, and 17-34% at 64K. Not isolated.", "action": "kept; no rerun"},
+    {
+     "id": "cell:synthetic:65487:on",
+     "cause": "Real growth with length: this configuration's TTFT grows faster than the shared attention rate predicts; its requests agree with one another.",
+     "action": "kept; no rerun"
+    }
+   ]
+  },
+  {
+   "key": "T6",
+   "row": "gpt-oss-120b_1spark_mxfp4_vllm",
+   "anchor_row": "gpt-oss-120b_1spark_mxfp4_vllm034",
+   "model": "GPT-OSS 120B",
+   "device": "1× DGX Spark",
+   "tp": 1,
+   "quantization": "MXFP4",
+   "repeat": false,
+   "kv_cache_dtype": "fp8",
+   "prefill_chunk": 8192,
+   "anchor": {
+    "ttft_ms": 259.12,
+    "tps": 35.753,
+    "input_tokens_mean": 140.0
+   },
+   "cells": [
+    [16376, 256, 3519.57, 29.7558, false, "synthetic"],
+    [1035, 256, 414.95, 28.6411, false, "synthetic"],
+    [32822, 256, 8157.3, 31.031, false, "synthetic"],
+    [4035, 256, 914.75, 28.7979, false, "synthetic"],
+    [65468, 256, 21078.43, 33.5856, false, "synthetic"],
+    [
+     134,
+     128,
+     257.91,
+     28.3834,
+     false,
+     "bridge"
+    ],
+    [16673, 256, 3745.1, 29.792, false, "document"]
+   ],
+   "audit": [
+    {
+     "id": "cell:synthetic:65468:off",
+     "cause": "Real growth with length: this configuration's TTFT grows faster than the shared attention rate predicts; its requests agree with one another.",
+     "action": "kept; no rerun"
+    }
+   ]
+  },
+  {
+   "key": "T7",
+   "row": "gemma-4-31b_2spark_nvfp4_vllm",
+   "anchor_row": "gemma-4-31b_2spark_nvfp4_vllm_eugr",
+   "model": "Gemma-4-31B-it",
+   "device": "2× DGX Spark",
+   "tp": 2,
+   "quantization": "NVFP4",
+   "repeat": false,
+   "kv_cache_dtype": "fp8",
+   "prefill_chunk": 8192,
+   "anchor": {
+    "ttft_ms": 167.52,
+    "tps": 18.875,
+    "input_tokens_mean": 91.0
+   },
+   "cells": [
+    [16383, 256, 8684.69, 56.7906, false, "synthetic"],
+    [1029, 256, 280.52, 54.1754, false, "synthetic"],
+    [32796, 256, 27276.21, 59.7973, false, "synthetic"],
+    [4055, 256, 1356.9, 54.7487, false, "synthetic"],
+    [
+     135,
+     128,
+     172.91,
+     53.2017,
+     false,
+     "bridge"
+    ],
+    [18217, 256, 10174.43, 58.0188, false, "document"]
+   ],
+   "audit": [
+    {
+     "id": "prefill-class",
+     "cause": "Real growth with length: this configuration's TTFT grows faster than the shared attention rate predicts; its requests agree with one another.",
+     "action": "kept; no rerun"
+    },
+    {
+     "id": "cell:synthetic:32796:off",
+     "cause": "Real growth with length: this configuration's TTFT grows faster than the shared attention rate predicts; its requests agree with one another.",
+     "action": "kept; no rerun"
+    }
+   ]
+  },
+  {
+   "key": "T8",
+   "row": "qwen3.5-397b-a17b_4spark_int4_vllm",
+   "anchor_row": "qwen3.5-397b-a17b_4spark_int4_vllm034",
+   "model": "Qwen3.5-397B-A17B",
+   "device": "4× DGX Spark",
+   "tp": 4,
+   "quantization": "INT4",
+   "repeat": false,
+   "kv_cache_dtype": "fp8",
+   "prefill_chunk": 8192,
+   "anchor": {
+    "ttft_ms": 311.94,
+    "tps": 43.085,
+    "input_tokens_mean": 91.0
+   },
+   "cells": [
+    [16384, 256, 5367.83, 23.4523, false, "synthetic"],
+    [1037, 256, 518.03, 22.9721, false, "synthetic"],
+    [32852, 256, 11329.98, 24.7292, false, "synthetic"],
+    [4040, 256, 1365.65, 23.4515, false, "synthetic"],
+    [65488, 256, 26642.93, 25.5699, false, "synthetic"],
+    [
+     140,
+     128,
+     317.09,
+     23.0814,
+     false,
+     "bridge"
+    ],
+    [17812, 256, 6119.29, 23.2858, false, "document"]
+   ],
+   "audit": [
+    {
+     "id": "cell:synthetic:65488:off",
+     "cause": "Real growth with length: this configuration's TTFT grows faster than the shared attention rate predicts; its requests agree with one another.",
+     "action": "kept; no rerun"
+    }
+   ]
+  },
+  {
+   "key": "T9",
+   "row": "glm-5.3-flash_4spark_fp8_sglang",
+   "anchor_row": "glm-5.3-flash_4spark_fp8_sglang_dflash2",
+   "model": "GLM-5.3-Flash",
+   "device": "4× DGX Spark",
+   "tp": 4,
+   "quantization": "FP8",
+   "repeat": false,
+   "kv_cache_dtype": "fp8",
+   "prefill_chunk": 8192,
+   "anchor": {
+    "ttft_ms": 410.05,
+    "tps": 46.211,
+    "input_tokens_mean": 86.0
+   },
+   "cells": [
+    [1019, 1024, 703.87, 29.7269, true, "synthetic"],
+    [8168, 1024, 3045.5, 40.8292, true, "synthetic"],
+    [32817, 1024, 28449.53, 63.5802, true, "synthetic"]
+   ],
+   "audit": [
+    {
+     "id": "prefill-class",
+     "cause": "One factor per model: the shared MoE rate is set by all measured MoE models, and this one prefills more slowly (paper, Section 9.9). Its 32K cell sets this factor.",
+     "action": "kept; no rerun"
+    },
+    {
+     "id": "cell:synthetic:32817:on",
+     "cause": "TTFT at 32K is 9.3 times the 8K value for four times the prompt, in one session with 1,024-token answers; not isolated.",
+     "action": "kept; no rerun"
+    }
+   ]
+  },
+  {
+   "key": "T10",
+   "row": "qwen3-coder-30b_1spark_nvfp4_vllm",
+   "anchor_row": "qwen3-coder-30b_1spark_nvfp4_vllm034",
+   "model": "Qwen3-Coder-30B-A3B-Instruct",
+   "device": "1× DGX Spark",
+   "tp": 1,
+   "quantization": "NVFP4",
+   "repeat": false,
+   "kv_cache_dtype": "fp8",
+   "prefill_chunk": 8192,
+   "anchor": {
+    "ttft_ms": 70.37,
+    "tps": 75.643,
+    "input_tokens_mean": 88.0
+   },
+   "cells": [
+    [16391, 256, 2518.08, 16.6834, false, "synthetic"],
+    [1037, 256, 136.51, 13.4713, false, "synthetic"],
+    [32830, 256, 7769.93, 20.2113, false, "synthetic"],
+    [4035, 256, 401.79, 14.0573, false, "synthetic"],
+    [65474, 256, 26245.41, 27.0301, false, "synthetic"],
+    [
+     136,
+     128,
+     79.87,
+     13.325,
+     false,
+     "bridge"
+    ],
+    [17251, 256, 2754.37, 16.917, false, "document"]
+   ],
+   "audit": [
+    {"id": "cell:synthetic:32830:off", "cause": "Ratio to the shared fit rises steadily with length (0.45, 0.62, 0.79, 0.99 at 64K): full attention on every layer grows faster than the shared rate predicts.", "action": "kept; no rerun"},
+    {
+     "id": "cell:synthetic:65474:off",
+     "cause": "Real growth with length: this configuration's TTFT grows faster than the shared attention rate predicts; its requests agree with one another.",
+     "action": "kept; no rerun"
+    }
+   ]
+  },
+  {
+   "key": "R1",
+   "row": "gemma-4-31b_1spark_nvfp4_vllm",
+   "anchor_row": "gemma-4-31b_1spark_nvfp4_vllm_eugr",
+   "model": "Gemma-4-31B-it",
+   "device": "1× DGX Spark",
+   "tp": 1,
+   "quantization": "NVFP4",
+   "repeat": true,
+   "kv_cache_dtype": "fp8",
+   "prefill_chunk": 8192,
+   "anchor": {
+    "ttft_ms": 118.17,
+    "tps": 11.256,
+    "input_tokens_mean": 91.0
+   },
+   "cells": [
+    [16384, 256, 14993.29, 95.3642, false, "synthetic"],
+    [1028, 256, 385.56, 91.0429, false, "synthetic"],
+    [32797, 256, 49505.46, 100.4397, false, "synthetic"],
+    [4055, 256, 1978.18, 91.8448, false, "synthetic"],
+    [
+     135,
+     128,
+     128.7,
+     89.2257,
+     false,
+     "bridge"
+    ],
+    [18217, 256, 17579.49, 97.4192, false, "document"]
+   ]
+  }
+ ]
+}

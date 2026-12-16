@@ -1,7 +1,7 @@
 ---
 title: Engram Offloading in LLM Inference
 parent: White Papers
-nav_order: 4
+nav_order: 5
 lang: en
 page_id: conditional-memory-offloading
 date: 2026-09-29
@@ -181,7 +181,7 @@ Offloading moves the table to another memory tier; it remains part of the model.
 
 ### 5.1. Methodology
 
-The deployment results below are OpenZeka measurements made with the open-source [CordatusAI LLM Benchmark Tool](https://github.com/CordatusAI/llm-benchmark), with approximately 128 input tokens and an output limit of 128 tokens, ten rounds per concurrency level, and mean values reported. **Concurrency (C)** is the number of simultaneous requests. **TTFT (time to first token)** includes queueing and prompt processing; the first reasoning token also counts when streamed. **TPS (tokens per second)** is the output token count divided by total request time, including TTFT. It is reported per request, not as aggregate throughput. All results are also available in the [LLM Inference Benchmark Explorer]({{ '/llm-inference-benchmarks/' | relative_url }}).
+The deployment results below are OpenZeka measurements made with the open-source [LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark), with approximately 128 input tokens and an output limit of 128 tokens, ten rounds per concurrency level, and mean values reported. **Concurrency (C)** is the number of simultaneous requests. **TTFT (time to first token)** includes queueing and prompt processing; the first reasoning token also counts when streamed. **TPS (tokens per second)** is the output token count divided by total request time, including TTFT. It is reported per request, not as aggregate throughput. All results are also available in the [LLM Inference Benchmark Explorer]({{ '/llm-inference-benchmarks/' | relative_url }}).
 
 | Run | Hardware | Engine, tensor parallelism (TP) | Speculative decoding | Table location |
 |---|---|---|---|---|
@@ -404,7 +404,7 @@ One sizing mistake to avoid is treating all offloading as equivalent. Check **wh
 - [DeepSeek-V4.1-Flash 4× DGX Spark Deployment]({{ '/papers/deepseek-v4.1-flash-4spark-deployment/' | relative_url }})
 - [DeepSeek-V4.1-Flash 8× DGX Spark TP8 Deployment]({{ '/papers/deepseek-v4.1-flash-8spark-deployment/' | relative_url }})
 - [LLM Inference Benchmark Explorer]({{ '/llm-inference-benchmarks/' | relative_url }})
-- CordatusAI LLM Benchmark Tool — <https://github.com/CordatusAI/llm-benchmark>
+- LLM Benchmark Tool — <https://github.com/openzeka/llm-benchmark>
 
 **Capability scores:**
 
@@ -414,7 +414,7 @@ One sizing mistake to avoid is treating all offloading as equivalent. Check **wh
 
 ### Notes
 
-- **Measurements:** The deployment speed figures come from OpenZeka runs with the CordatusAI LLM Benchmark Tool (approximately 128 input tokens, up to 128 output tokens, mean values). The DeepSeek-V4.1-Flash launch configurations are documented in the two DeepSeek papers; the Qwen3.8-Flash-Next runs used the SGLang cookbook's verified single-device configurations.
+- **Measurements:** The deployment speed figures come from OpenZeka runs with the LLM Benchmark Tool (approximately 128 input tokens, up to 128 output tokens, mean values). The DeepSeek-V4.1-Flash launch configurations are documented in the two DeepSeek papers; the Qwen3.8-Flash-Next runs used the SGLang cookbook's verified single-device configurations.
 - **Estimates:** Embedding bytes per token are calculated from model configurations; actual memory and storage traffic depends on caching and transfer granularity. Checkpoint file sizes are not runtime memory measurements.
 - **Currency:** Engine support for offloading is evolving quickly; flags and limitations described here are valid as of September 2026.
 

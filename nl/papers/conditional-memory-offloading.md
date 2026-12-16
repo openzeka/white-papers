@@ -1,7 +1,7 @@
 ---
 title: Engram-offloading bij LLM-inferentie
 parent: White Papers
-nav_order: 4
+nav_order: 5
 lang: nl
 page_id: conditional-memory-offloading
 date: 2026-09-29
@@ -181,7 +181,7 @@ Offloading verplaatst de tabel naar een andere geheugenlaag; ze blijft deel van 
 
 ### 5.1. Methodologie
 
-De onderstaande deploymentresultaten zijn OpenZeka-metingen, uitgevoerd met de open-source [CordatusAI LLM Benchmark Tool](https://github.com/CordatusAI/llm-benchmark), met ongeveer 128 invoertokens en een uitvoerlimiet van 128 tokens, tien rondes per niveau van gelijktijdigheid, waarbij gemiddelde waarden worden gerapporteerd. **Gelijktijdigheid (C)** is het aantal gelijktijdige verzoeken. **TTFT (time to first token)** omvat wachtrijtijd en promptverwerking; ook het eerste reasoning-token telt mee wanneer het wordt gestreamd. **TPS (tokens per seconde)** is het aantal uitvoertokens gedeeld door de totale verzoektijd, inclusief TTFT. Het wordt per verzoek gerapporteerd, niet als geaggregeerde doorvoer. Alle resultaten zijn ook beschikbaar in de [LLM Inference Benchmark Explorer]({{ '/llm-inference-benchmarks/' | relative_url }}).
+De onderstaande deploymentresultaten zijn OpenZeka-metingen, uitgevoerd met de open-source [LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark), met ongeveer 128 invoertokens en een uitvoerlimiet van 128 tokens, tien rondes per niveau van gelijktijdigheid, waarbij gemiddelde waarden worden gerapporteerd. **Gelijktijdigheid (C)** is het aantal gelijktijdige verzoeken. **TTFT (time to first token)** omvat wachtrijtijd en promptverwerking; ook het eerste reasoning-token telt mee wanneer het wordt gestreamd. **TPS (tokens per seconde)** is het aantal uitvoertokens gedeeld door de totale verzoektijd, inclusief TTFT. Het wordt per verzoek gerapporteerd, niet als geaggregeerde doorvoer. Alle resultaten zijn ook beschikbaar in de [LLM Inference Benchmark Explorer]({{ '/llm-inference-benchmarks/' | relative_url }}).
 
 | Run | Hardware | Engine, tensorparallellisme (TP) | Speculatieve decodering | Locatie van de tabel |
 |---|---|---|---|---|
@@ -404,7 +404,7 @@ Een dimensioneringsfout om te vermijden is alle offloading als gelijkwaardig te 
 - [DeepSeek-V4.1-Flash-deployment op 4× DGX Spark]({{ '/papers/deepseek-v4.1-flash-4spark-deployment/' | relative_url }})
 - [DeepSeek-V4.1-Flash-deployment op 8× DGX Spark met TP8]({{ '/papers/deepseek-v4.1-flash-8spark-deployment/' | relative_url }})
 - [LLM Inference Benchmark Explorer]({{ '/llm-inference-benchmarks/' | relative_url }})
-- CordatusAI LLM Benchmark Tool — <https://github.com/CordatusAI/llm-benchmark>
+- LLM Benchmark Tool — <https://github.com/openzeka/llm-benchmark>
 
 **Vaardigheidsscores:**
 
@@ -414,7 +414,7 @@ Een dimensioneringsfout om te vermijden is alle offloading als gelijkwaardig te 
 
 ### Opmerkingen
 
-- **Metingen:** De snelheidscijfers van de deployments komen uit runs van OpenZeka met de CordatusAI LLM Benchmark Tool (ongeveer 128 invoertokens, tot 128 uitvoertokens, gemiddelde waarden). De opstartconfiguraties van DeepSeek-V4.1-Flash zijn gedocumenteerd in de twee DeepSeek-papers; de runs van Qwen3.8-Flash-Next gebruikten de geverifieerde configuraties voor één apparaat uit het SGLang-cookbook.
+- **Metingen:** De snelheidscijfers van de deployments komen uit runs van OpenZeka met de LLM Benchmark Tool (ongeveer 128 invoertokens, tot 128 uitvoertokens, gemiddelde waarden). De opstartconfiguraties van DeepSeek-V4.1-Flash zijn gedocumenteerd in de twee DeepSeek-papers; de runs van Qwen3.8-Flash-Next gebruikten de geverifieerde configuraties voor één apparaat uit het SGLang-cookbook.
 - **Schattingen:** Embeddingbytes per token zijn berekend uit de modelconfiguraties; het werkelijke geheugen- en opslagverkeer hangt af van caching en de granulariteit van de overdracht. Groottes van checkpointbestanden zijn geen metingen van het geheugen tijdens runtime.
 - **Actualiteit:** De ondersteuning voor offloading in engines ontwikkelt zich snel; de hier beschreven flags en beperkingen zijn geldig per september 2026.
 

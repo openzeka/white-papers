@@ -1,7 +1,7 @@
 ---
 title: "System One'ın Üretimde Kullanılabilirliği"
 parent: White Papers
-nav_order: 17
+nav_order: 18
 lang: tr
 page_id: system-one-production-readiness
 date: 2026-11-04

@@ -20,6 +20,7 @@ Benchmarks, deployment guides, and architecture studies based on real AI infrast
 | [Local LLM Usage Guide](https://whitepapers.openzeka.com/papers/local-llm-guide/) | Hardware → model → software decision guide | Jetson, RTX PRO, DGX Spark, DGX/HGX |
 | [Supply Chain Attacks in LLM Runtime Environments](https://whitepapers.openzeka.com/papers/llm-supply-chain-security/) | Supply chain attacks on open-weight models, inference engines, chat templates, adapters, agents and MCP servers: real incidents, a control matrix, an acceptance procedure and a hardening checklist | Local and API-based LLM deployments (vLLM, SGLang, llama.cpp, Ollama) |
 | [LLM Quantization Selection Guide](https://whitepapers.openzeka.com/papers/llm-quantization-selection/) | Quantization selection: workload × format × GPU architecture × checkpoint reliability, with the selection flow and case examples | NVIDIA Ampere → Blackwell (Jetson, RTX, DGX) |
+| [How LLM Inference Works: Measuring and Estimating Performance](https://whitepapers.openzeka.com/papers/how-llm-inference-works/) | What sets TTFT and decode speed (memory bandwidth and compute, MoE, attention designs, tensor parallelism, speculative decoding, load), what a 128-token benchmark measures of each, and Spark-calibrated estimates up to 64K tokens, with preliminary estimates on other devices | DGX Spark (GB10), DGX B300, RTX PRO 6000, Jetson Thor |
 | [Engram Offloading in LLM Inference](https://whitepapers.openzeka.com/papers/conditional-memory-offloading/) | Large embedding tables read a few rows per token: offloading them to host RAM or NVMe, with measured results | DGX Spark, RTX PRO 6000; DGX B300 memory architecture |
 | [NVIDIA DGX B300 vs GB300 NVL72 Cluster Architecture Comparison](https://whitepapers.openzeka.com/papers/b300-gb300-cluster-architecture/) | Blackwell Ultra architecture comparison and workload-based platform selection | NVIDIA DGX B300 and GB300 NVL72 |
 | [DGX Spark 2-Node AI Cluster Setup Guide](https://whitepapers.openzeka.com/papers/dgx-spark-2node-cluster-setup/) | Point-to-point topology, RoCEv2/RDMA and sparkrun | 2× NVIDIA DGX Spark (GB10) |
@@ -98,7 +99,7 @@ You set the targets, and the table answers:
   [ai-leaderboard.dev](https://www.ai-leaderboard.dev), next to the measured
   speed.
 
-Measurement protocol: [CordatusAI/llm-benchmark](https://github.com/CordatusAI/llm-benchmark),
+Measurement protocol: [LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark),
 128 input and 128 output tokens, ten rounds per level across different prompt
 topics, concurrency `1, 2, 4, 8, 16, 32, 64`, mean values. The page explains how
 to read the figures at other prompt lengths — and what the table does not
@@ -635,11 +636,11 @@ The Explorer's capacity estimates are traceable the same way: `_tools/model_meta
 
 # Benchmark Tooling
 
-Several LLM studies use the open-source **CordatusAI/llm-benchmark** tool.
+Several LLM studies use the open-source **LLM Benchmark Tool**.
 
 The benchmark client communicates with OpenAI-compatible inference endpoints and measures streaming LLM serving behavior across metrics such as TTFT, ITL, TPS, latency, and throughput.
 
-**Benchmark tool:** https://github.com/CordatusAI/llm-benchmark
+**Benchmark tool:** https://github.com/openzeka/llm-benchmark
 
 This provides a consistent methodology for comparing different models, inference engines, configurations, and hardware platforms.
 

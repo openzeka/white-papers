@@ -1,7 +1,7 @@
 ---
 title: Installatiehandleiding voor een DGX Spark AI-cluster met 2 nodes
 parent: White Papers
-nav_order: 6
+nav_order: 7
 lang: nl
 page_id: dgx-spark-2node-cluster-setup
 date: 2026-07-30 08:21:43 +0300
@@ -530,7 +530,7 @@ Wanneer het model start, ziet u het bericht "Application startup complete."; dit
 ![]({{ '/papers/dgx-spark-2node-cluster-setup/images/20-model-startup.png' | relative_url }})
 
 **Benchmarkresultaten**
-De gemiddelde waarden uit tests met de [benchmarktool](https://github.com/CordatusAI/llm-benchmark) op het op deze manier uitgerolde model zijn als volgt:
+De gemiddelde waarden uit tests met de [benchmarktool](https://github.com/openzeka/llm-benchmark) op het op deze manier uitgerolde model zijn als volgt:
 
 | Gelijktijdige verzoeken | TTFT (ms) | Token/s | Latentie (s) | Doorvoer (RPS) |
 | ----- | ----- | ----- | ----- | ----- |

@@ -1,7 +1,7 @@
 ---
 title: DeepSeek-V4.1-Flash-deployment op 8× DGX Spark met TP8
 parent: White Papers
-nav_order: 19
+nav_order: 20
 lang: nl
 page_id: deepseek-v4.1-flash-8spark-deployment
 date: 2026-09-17 08:34:11 +0300
@@ -229,7 +229,7 @@ De Engram-on-disk-configuratie rapporteert meer geheugen toegewezen aan de KV-ca
 
 ### 7.1 TP8-300K (Engram in het geheugen)
 
-De metingen zijn uitgevoerd met [CordatusAI/llm-benchmark](https://github.com/CordatusAI/llm-benchmark).
+De metingen zijn uitgevoerd met de [LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark).
 
 | Gelijktijdigheid | TTFT (ms) | ITL (ms) | TPS (tok/s) | Latentie (s) | Doorvoer (RPS) |
 |---|---|---|---|---|---|
@@ -363,6 +363,6 @@ curl http://192.168.1.153:8000/v1/chat/completions \
 
 {% include company/block.html name="footer" %}
 
-*Dit rapport is opgesteld op basis van metingen die zijn uitgevoerd met de tool [CordatusAI/llm-benchmark](https://github.com/CordatusAI/llm-benchmark).*
+*Dit rapport is opgesteld op basis van metingen die zijn uitgevoerd met de [LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark).*
 *De deployment-recipe is een aanpassing van de boot10-configuratie van [tonyd2wild/DeepSeek-V4.1-Flash-vLLM-DGX-Spark](https://github.com/tonyd2wild/DeepSeek-V4.1-Flash-vLLM-DGX-Spark) en de TP8-port van [im0xMagnus/deepseek-v4.1-flash-uncensored-8x-dgx-spark](https://github.com/im0xMagnus/deepseek-v4.1-flash-uncensored-8x-dgx-spark).*
 *Rapportdatum: september 2026*

@@ -10,6 +10,7 @@
   "mtp_k": 3,
   "tp": 4,
   "notes": "Served as stepfun-ai/Step-5-Preview-expert (same checkpoint). Expert parallelism EP=4. Speculative MTP k=3.",
+  "measured": null,
   "sources": [],
   "data_points": [
     {

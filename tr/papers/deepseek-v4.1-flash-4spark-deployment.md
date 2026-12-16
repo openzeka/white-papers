@@ -1,7 +1,7 @@
 ---
 title: DeepSeek-V4.1-Flash 4× DGX Spark Dağıtımı
 parent: White Papers
-nav_order: 18
+nav_order: 19
 lang: tr
 page_id: deepseek-v4.1-flash-4spark-deployment
 date: 2026-09-16 11:17:32 +0300
@@ -220,7 +220,7 @@ Model, düşünme modu kapalı (`"thinking": false`), araç çağırma ve çok m
 
 ### 6.1 Benchmark Tablosu
 
-Ölçümler [CordatusAI/llm-benchmark](https://github.com/CordatusAI/llm-benchmark) aracı ile alınmıştır (2. çalıştırma, JIT ısındıktan sonra).
+Ölçümler [LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark) aracı ile alınmıştır (2. çalıştırma, JIT ısındıktan sonra).
 
 | Concurrency | TTFT (ms) | ITL (ms) | TPS (tok/s) | Latency (s) | Throughput (RPS) |
 |---|---|---|---|---|---|
@@ -430,6 +430,6 @@ curl http://192.168.1.153:8000/v1/chat/completions \
 
 {% include company/block.html name="footer" %}
 
-*Bu rapor [CordatusAI/llm-benchmark](https://github.com/CordatusAI/llm-benchmark) aracı ile üretilen ölçümlerden oluşturulmuştur.*
+*Bu rapor [LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark) aracı ile üretilen ölçümlerden oluşturulmuştur.*
 *Dağıtım reçetesi [tonyd2wild/DeepSeek-V4.1-Flash-vLLM-DGX-Spark](https://github.com/tonyd2wild/DeepSeek-V4.1-Flash-vLLM-DGX-Spark) boot10 config'inden uyarlanmıştır.*
 *Rapor tarihi: Eylül 2026*

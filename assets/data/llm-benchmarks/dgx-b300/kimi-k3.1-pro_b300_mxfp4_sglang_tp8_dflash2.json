@@ -10,6 +10,7 @@
   "mtp_k": 8,
   "tp": 8,
   "notes": "DFlash2 k=8, 1M context. Multimodal checkpoint measured on text. Model: moonshotai/Kimi-K3.1-Pro",
+  "measured": "2026-11-06",
   "sources": [],
   "data_points": [
     {

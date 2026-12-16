@@ -1,0 +1,11 @@
+{
+ "note": "Where the estimator's model of a deployment does not hold (D40). Listed by hand from each row's notes and the measurement record; llm_estimate.applicability() adds the conditions it can read from the data. 'withheld': no long-prompt estimate is shown. 'conditions': shown, with the assumption it rests on.",
+ "withheld": {
+  "muse-glimmer-30b_1spark_sglang": ["precision_conflict", "The row's 25.2 tok/s needs about 40 ms per token; one read of its stated 59.5 GB BF16 checkpoint takes 218 ms at datasheet bandwidth, and the same model in BF16 measured 4.3 tok/s. The original checkpoint format could not be verified. The new BF16 row (muse-glimmer-30b_1spark_sglang0520) carries the estimate."],
+  "qwen4-35b-a3b_rtxpro6000_bf16_vllm": ["offload", "Weights partly offloaded to CPU memory (113.65 GB checkpoint, 96 GB card); host traffic is not modelled."],
+  "qwen3.8-flash-next_rtxpro6000_nvfp4_sglang": ["offload", "The 47.7 GiB per-layer embedding table is read from host memory over PCIe; that traffic is not modelled."],
+  "glm-5.2_8spark_nvfp4_vllm_mtp5_256k": ["expert_parallel", "Expert parallelism places whole experts on different nodes; the model divides every weight evenly over TP."],
+  "step-5-preview_b300_fp8_vllm_tp4_ep4": ["expert_parallel", "Expert parallelism (EP=4)."],
+  "step-5-preview_b300_fp8_vllm_dp4": ["expert_parallel", "The 650 GB checkpoint does not fit one GPU, so DP=4 cannot mean four full replicas; how the experts are placed was not recorded."]
+ }
+}

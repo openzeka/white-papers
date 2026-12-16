@@ -10,6 +10,7 @@
   "mtp_k": 8,
   "tp": 4,
   "notes": "DSpark k=8, 1M context. MXFP8 dense layers, NVFP4 experts. Measured up to 8 concurrent requests. Model: MiniMaxAI/MiniMax-M3.1-Flash",
+  "measured": null,
   "sources": [],
   "data_points": [
     {

@@ -10,6 +10,7 @@
   "mtp_k": 5,
   "tp": 2,
   "notes": "B12X, DSpark k=5, GMU 0.85, block-size 256, KV fp8",
+  "measured": "2026-08-05",
   "sources": [],
   "data_points": [
     {

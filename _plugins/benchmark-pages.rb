@@ -93,7 +93,7 @@ module OzBenchPages
              "<td>#{format('%.2f', p['tps'].to_f)}</td><td>#{h status(p, cfg, b)}</td></tr>\n"
     end
     out << "</tbody>\n</table>\n"
-    (r["oz_parts"] || {})[lang].to_a.each { |p| out << "<p>#{h p}</p>\n" }
+    out << %(<ul class="bt-explained-list">) << (r["oz_parts"] || {})[lang].to_a.map { |p| "<li>#{h p}</li>" }.join << "</ul>\n"
     out << "<p><strong>#{h b['notes']}</strong> #{h r['notes']}</p>\n" unless r["notes"].to_s.strip.empty?
     out << "</div>\n"
   end
@@ -113,16 +113,16 @@ module OzBenchPages
     out << "<h1>#{h title(r, b)}</h1>\n"
     out << %(<p><a href="#{BASE}/##{h r['id']}">#{h b['open_explorer']}</a></p>\n)
     out << %(<link rel="stylesheet" href="/assets/css/benchmark-table.css">\n)
-    out << %(<div data-bt-src="/assets/data/benchmarks.json" data-bt-logo="/assets/images/benchmark-logo.png" data-bt-only="#{h r['id']}">\n)
+    out << %(<div data-bt-src="/assets/data/benchmarks.json" data-bt-estimates="/assets/data/llm-estimates.json" data-bt-logo="/assets/images/benchmark-logo.png" data-bt-only="#{h r['id']}">\n)
     out << fallback(r, cfg, b, lang) << "</div>\n"
     out << %(<p class="bt-attribution">#{b['attribution']}</p>\n)
     # The widget reads the explanation from here, as on the explorer page.
     out << %(<div class="bt-explained-src" hidden>)
     # The sentence templates, so the widget can rewrite the text for the targets a reader chooses.
     out << %(<script type="application/json" data-bt-sentences>#{JSON.generate('lang' => lang, 't' => t).gsub('</', '<\\/')}</script>) if t
-    out << %(<div data-bt-explained="#{h r['id']}">)
-    (r["oz_parts"] || {})[lang].to_a.each { |p| out << "<p>#{h p}</p>" }
-    out << "</div></div>\n"
+    out << %(<div data-bt-explained="#{h r['id']}"><ul class="bt-explained-list">)
+    (r["oz_parts"] || {})[lang].to_a.each { |p| out << "<li>#{h p}</li>" }
+    out << "</ul></div></div>\n"
     %w[https://cdn.jsdelivr.net/npm/chart.js@4 https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2
        https://cdn.jsdelivr.net/npm/html2canvas@1].each { |s| out << %(<script src="#{s}"></script>\n) }
     out << %(<script src="/assets/js/#{js}"></script>\n)

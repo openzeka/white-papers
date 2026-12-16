@@ -10,6 +10,7 @@
   "mtp_k": 4,
   "tp": 4,
   "notes": "TP=4, DCP=4, cudagraph FULL, GMU 0.885, B12X_MLA_SPARSE",
+  "measured": "2026-07-31",
   "sources": [
     "https://whitepapers.openzeka.com/papers/dgx-spark-4node-cluster-setup/"
   ],

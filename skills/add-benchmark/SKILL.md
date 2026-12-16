@@ -46,7 +46,7 @@ generated from the entry at build time too. Editing those is only for adding a
 
 ## 1. Read the folder
 
-The benchmark tool ([CordatusAI/llm-benchmark](https://github.com/CordatusAI/llm-benchmark))
+The benchmark tool ([LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark))
 writes a folder per run:
 
 | File | Use |
@@ -61,7 +61,11 @@ Only three CSV columns reach the table:
 |---|---|
 | `Concurrency` | `data_points[].c` |
 | `TTFT (Mean, ms)` | `data_points[].ttft_ms` |
-| `TPS (Mean, tokens/s)` | `data_points[].tps` |
+| `Decode TPS (Mean, tokens/s)`, or `TPS (Mean, tokens/s)` when the CSV has no decode column | `data_points[].tps` |
+
+The Explorer's TPS is decode speed, 1000 ÷ ITL, with TTFT excluded. Some versions
+of the tool write that as `Decode TPS` and use `TPS` for tokens over the whole
+request; `bench_import.py` takes the decode column whenever it is there.
 
 Everything else the CSV carries — p50/p90 for TTFT, ITL, TPS and Latency, plus
 `Throughput (RPS)` — has **no field in the table**. Read it, ignore it, do not
@@ -97,8 +101,8 @@ step 5b computes it for every row.
 
 ## 3. Ask the user
 
-Ask in one round, showing the guesses from `inspect` for confirmation. Nothing in
-this list is recoverable from the folder.
+Ask in one round, showing the guesses from `inspect` for confirmation. Apart from a
+date the folder's timestamps suggest, nothing in this list is recoverable from it.
 
 **Always:**
 
@@ -153,7 +157,12 @@ this list is recoverable from the folder.
 
    If the notes mention `PP=` or `DP=`, the matching field must be set or the
    validator warns that the column will render blank.
-7. **Any other unverified results?** Runs that were measured but are not going in
+7. **Measurement date** — the day the benchmark ran, as `YYYY-MM-DD`
+   (`YYYY-MM` when only the month is known). It is the run's date, not the
+   model's release date: the Explorer's Date column and Measured filter show it.
+   Propose it from the result folder's timestamps and ask the user to confirm.
+   If nobody knows, store `null` (the validator warns) rather than guessing.
+8. **Any other unverified results?** Runs that were measured but are not going in
    as their own row — a variant with no full sweep, a partial re-run, a
    configuration tested once. These belong in `notes` on the row they relate to,
    phrased so a reader knows they are not in the table:
@@ -162,7 +171,7 @@ this list is recoverable from the folder.
 
 **Only when the model is new to the file:**
 
-8. **Parameter count** — as released, e.g. `753B`, `27B`, `2.8T`. For
+9. **Parameter count** — as released, e.g. `753B`, `27B`, `2.8T`. For
    mixture-of-experts models this is the **total**, not the active-per-token
    count: the column tracks weight memory, not per-token compute. It is now
    load-bearing — the memory limit multiplies it by the quantization's bytes
@@ -253,7 +262,7 @@ followed.
 
 ## 5. Build the entry
 
-Every entry carries **all 23 keys in this order**, `null` where a value does not
+Every entry carries **all 24 keys in this order**, `null` where a value does not
 apply:
 
 | Field | Type | Source |
@@ -269,6 +278,7 @@ apply:
 | `mtp_k` | number \| null | user; the depth guessed ahead, null when `mtp` is false |
 | `tp` | number | user; `1` on a single GPU or node, never null |
 | `notes` | string | user; `""` when there is nothing to say; facts about the run only, no company names |
+| `measured` | string \| null | user, step 3 — `YYYY-MM-DD` (or `YYYY-MM`), the day the benchmark ran |
 | `sources` | array | `[]`, or the URL of the white paper this run came from |
 | `data_points` | array | the CSV — `{c, ttft_ms, tps}`, ascending by `c` |
 | `dp` | number \| null | user |
@@ -394,6 +404,42 @@ the user what you decided:
 - **context window shorter than the default agentic context** — the model
   cannot hold a 64K session, so its agentic capacity shows a dash. Correct if
   the config says so; tell the user.
+
+## 6b. Regenerate the prompt-length estimates
+
+The Explorer's "Prompt length" control shows estimated TTFT and TPS at 1K–64K
+for every row, read from `assets/data/llm-estimates.json`. That file is
+generated, never edited by hand. After any change to the store, rebuild it and
+check it is current:
+
+```bash
+python3 _tools/llm_estimate.py           # rewrites assets/data/llm-estimates.json
+python3 _tools/llm_estimate.py --check   # exit 0 = the file matches the store
+```
+
+A row is estimated when its model has a `config.json` under
+`_tools/model_meta/models/` (step 4) and a C=1 measurement. The script prints
+any row it skipped or withheld and why; tell the user.
+
+Some deployments do not fit the estimator's equations, and an ordinary estimate
+for them would be wrong. Add the row's id, a reason (`offload`,
+`expert_parallel` or `precision_conflict`) and one sentence of evidence to
+`_tools/estimator_data/applicability.json` when:
+
+- part of the weights or a lookup table is read from host memory (a lookup
+  table on disk that the run was measured with is fine);
+- expert parallelism is on, or DP is used with a checkpoint too large for one
+  replica;
+- the measured speed contradicts the recorded weight format: at one user without
+  speculation, 1 ÷ TPS should not be far below checkpoint size ÷ memory bandwidth
+  for a dense model.
+
+The Explorer then shows the reason in place of the estimate. A model whose
+attention layout the script cannot read is withheld by itself; tell the user
+rather than forcing it. Long-prompt measurements of our own
+(TTFT and ITL at 1K–64K, one user) go in `_tools/estimator_data/` and are what
+the estimator is fitted and validated on. Add them there when a run includes
+them, then rerun.
 
 ## 7. Add a changelog entry
 

@@ -10,6 +10,7 @@
   "mtp_k": null,
   "tp": 2,
   "notes": "Best 2-node config. 55% faster than PP=2.",
+  "measured": "2026-05-15",
   "sources": [
     "https://whitepapers.openzeka.com/papers/dgx-spark-2node-cluster-setup/"
   ],
