@@ -10,6 +10,7 @@
   "mtp_k": 6,
   "tp": 2,
   "notes": "DFly2 k=6, 1M context. Multimodal checkpoint measured on text. Model: tencent/Hy4-flash",
+  "measured": "2026-11-25",
   "sources": [],
   "data_points": [
     {

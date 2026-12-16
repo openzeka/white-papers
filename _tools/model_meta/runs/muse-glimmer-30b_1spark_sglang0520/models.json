@@ -1,0 +1,14 @@
+{
+  "object": "list",
+  "data": [
+    {
+      "id": "meta-models/Muse-Glimmer-30B",
+      "object": "model",
+      "created": 1797237632,
+      "owned_by": "sglang",
+      "root": "meta-models/Muse-Glimmer-30B",
+      "parent": null,
+      "max_model_len": 40960
+    }
+  ]
+}

@@ -11,7 +11,7 @@ description: >-
   cihaza, kuantizasyona ve eşzamanlılığa göre filtreleyin, kendi performans
   hedeflerinizi girin.
 permalink: /llm-inference-benchmarks/
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-16
 toc: false
 ---
 
@@ -108,9 +108,12 @@ Bir satıra tıkladığınızda şunları görürsünüz:
   hangi hedefi karşılamadığını gösterir; bu, başarısız bir çalıştırma değil,
   hedefinizin altında kalan bir ölçümdür;
 - ölçülmüş herhangi bir seviyedeki hızın önizlemesi; böylece C=1 ile C=32'yi gözle karşılaştırabilirsiniz;
+- taramanın yanında, 1K ile 64K token arası istemlerde tek kullanıcı için
+  tahmini TPS ve TTFT; ≈ ile işaretlidir, her birinin hata aralığı fareyle
+  üzerine gelindiğinde görünür;
 - istek başına TPS'yi (her kullanıcının gördüğü hız) toplam TPS ile (sistemin
   toplamda ürettiği) karşılaştıran bir grafik — kapasite planlaması bu ikisi
-  arasındaki dengedir; TPS hedefiniz grafikte kesikli çizgiyle gösterilir;
+  arasındaki dengedir;
 - kısa bir kapasite özeti: her sınırın neye izin verdiği ve KV cache için ne
   kadar bellek kaldığı;
 - çalıştırmanın notları: cache hassasiyeti, kernel'lar, bellek ayarları,
@@ -154,9 +157,10 @@ boyutlandırmasından ayrı tutarsınız.
 ### Sayılar nasıl ölçüldü {#sayilar-nasil-olculdu}
 
 Tablodaki her TPS ve TTFT değeri, açık kaynaklı
-[CordatusAI LLM Benchmark Tool](https://github.com/CordatusAI/llm-benchmark) ile
+[LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark) ile
 NVIDIA DGX B300, bir ile sekiz node arası DGX Spark, RTX PRO 6000 Blackwell ve
-Jetson AGX Thor üzerinde yapılmış bir OpenZeka ölçümüdür.
+Jetson AGX Thor üzerinde yapılmış bir OpenZeka ölçümüdür. Bu, 128 token ayarı
+için geçerlidir; daha uzun istemlerde iki sütun ≈ ile işaretli tahminler gösterir.
 
 Her yapılandırma **128 girdi ve 128 çıktı token'ı** ile, farklı konulardaki
 istemlerle ve her eşzamanlılık seviyesinde on tur olarak çalıştırılır:
@@ -210,6 +214,11 @@ miktar risk taşır. BF16 ve FP16 tam hassasiyettir; FP8 ve MXFP8 ağırlık ba�
 bunları tek geçişte doğrular; kabul edilen token'lar korunur, böylece aynı çıktı
 daha erken gelir. Sütun, çalıştırmanın bunu kullanıp kullanmadığını gösterir;
 mekanizma ve kaç token ileri gidildiği satırın notlarında yazar.
+
+**Tarih** — benchmark'ın ölçüldüğü tarih; yıl ve ay olarak gösterilir (biliniyorsa
+gün, üzerine gelince görünür). Modelin yayımlanma tarihi değildir. En yeni
+ölçümleri üstte görmek için sütuna göre sıralayın ya da yalnızca yakın bir
+dönemin ölçümlerini tutmak için Ölçüm filtresini kullanın.
 
 **TP / DP / PP** — modelin GPU'lara ya da makinelere nasıl bölündüğü. Tensor
 paralelliği (TP) her katmanın içindeki işi böler, pipeline paralelliği (PP)
@@ -333,6 +342,16 @@ kabaca orantılı artar. TPS daha yavaş düşer: her token'ı üretmenin ana ma
 olan ağırlık-matrisi çarpımları istemin uzunluğuna bağlı değildir; yine de
 attention ve cache okumaları bağlamla birlikte büyür.
 
+### Daha uzun istemler için tahminler {#long-prompt-estimates}
+
+**İstem uzunluğu** düğmeleri, 1K–64K tokenlık istemler ve 256 çıktı token'ı için tek kullanıcılı TPS ve TTFT tahminlerini ≈ işaretiyle ve görünür hata aralıklarıyla gösterir. Her tahmin satırın kendi 128/128 ölçümünden başlar; daha uzun prefill ve cache okumalarının modellenen maliyetini ekler. Ölçekleme terimleri donanım özelliklerinden ve model mimarisinden, ayarlanmış verimler ise tamamlanan DGX Spark kampanyasından gelir. Her tahmin, kapasite sütunlarında olduğu gibi FP8 KV cache varsayar; BF16 cache kullanan bir kurulum iki kat KV baytı okur ve uzun bağlamlarda gösterilenden daha yavaş decode eder.
+
+Spekülatif kod çözmede ana eğri, ölçülen uzatılmış istem referans senaryosunu ve değişen döngü maliyeti için ampirik bir düzeltmeyi kullanır. Ayrı belge eğrisi yalnızca o yapılandırmada belge ölçümleri varsa görünür. Tek başına hız, taslak kabul oranını belirlemez. Kabul oranı belirli bağlama ve örnekleme ayarlarına da bağlıdır; uzunlukla azalması gerekmez. Ana aralık, herhangi bir bağlam için kapsama garantisi vermez.
+
+DGX Spark tahminleri kendi ölçümlerimiz üzerinde kalibre edilmiştir. Ne kadar güvenilecekleri büyüklüğe ve satıra bağlıdır. Tahmin aracının ilk sürümü, kalibrasyonunda yer almayan dokuz modelde düz decode hızını, 128 tokenlık satır aynı oturumdan geldiğinde 31 durumun 28'inde, daha eski bir satırdan geldiğinde ise 31 durumun 16'sında 1,2 kat içinde tahmin etti; çünkü motorlar değişir. Spekülatif decoding metnin içeriğine de bağlıdır. TTFT'yi tahmin etmek daha zordur, çünkü 128 tokenlık bir ölçüm modelin uzun bir istemi ne hızda işlediğini göstermez. Kendi uzun istem ölçümü olmayan bir satırda TTFT tahminini, gecikmenin düzeyi ve istemle birlikte nasıl büyüdüğü için yaklaşık bir rehber olarak, hata aralığıyla birlikte okuyun. Bu aralık geçmiş hataların kaydıdır, garanti değildir; bir gecikme hedefine bağlanmadan önce uzun bir istem ölçün. B300, RTX PRO 6000 Blackwell ve Thor tahminleri **senaryodur**: DGX Spark üzerinde kalibre edilen verimlilikleri her cihazın kendi veri sayfası tepe değerleriyle kullanırlar; bu yüzden hata aralıkları daha geniştir. Bu genişlik ölçülmüş bir kapsama değil, geçici bir paydır. Bir modelleme kuralı olarak her hata aralığı, satırın ölçülen 128 tokenlık TTFT'sinin altına inmez. Birkaç satırda tahmin gösterilmez: modelin bir bölümü ana bellektedir, uzmanları bütün olarak farklı cihazlara yerleştirilmiştir ya da kayıtlı ağırlık formatı ölçülen hızıyla uyuşmaz; açılan satır nedenini söyler.
+
+Max C ve kapasite sütunları istem uzunluğu ayarıyla değişmez; 128 tokenlık istem de varsaymazlar. Kapasite zaten varsayımlarda ayarlanan bağlam uzunluklarındaki (varsayılan 16K ve 64K) sohbet ve ajan oturumları için bir tahmindir. Bellek tarafı, o bağlam uzunluğundaki kaç oturumun KV önbelleğine sığdığını sayar. Hız tarafı Max C'yi kullanır: Max C'nin ölçüldüğü TTFT ve TPS hedefleri, daha uzun istemlere de taşındığı varsayılan kullanılabilirlik sınırları olarak ele alınır; uzun bir istemin 128 tokenlık bir istem kadar hızlı başladığı iddia edilmez. İstem uzunluğu tahminleri, bu uzunluklarda tek bir kullanıcının bekleme süresini ve hızını gösterir.
+
 ### Sayıların söylemedikleri {#sayilarin-soylemedikleri}
 
 Tablo, yapılandırmalar önce bir trafik modeli kurmadan karşılaştırılabilsin diye
@@ -360,6 +379,7 @@ dayanan kapasite tahminleri var.
 <link rel="stylesheet" href="/assets/css/benchmark-table.css">
 
 <div data-bt-src="/assets/data/benchmarks.json"
+     data-bt-estimates="/assets/data/llm-estimates.json"
      data-bt-logo="/assets/images/benchmark-logo.png"></div>
 
 <p class="bt-attribution">Zekâ Endeksi değerleri

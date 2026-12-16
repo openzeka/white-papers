@@ -10,6 +10,7 @@
   "mtp_k": null,
   "tp": 8,
   "notes": "2.8T MoE, 104B active, 896 experts, 1M context. GMU 0.95",
+  "measured": "2026-07-28",
   "sources": [
     "https://whitepapers.openzeka.com/papers/kimi-k3-dgx-b300-inference-benchmark/"
   ],

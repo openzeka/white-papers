@@ -1,0 +1,62 @@
+{
+  "id": "gemma-4-31b_2spark_nvfp4_vllm_eugr",
+  "model": "Gemma-4-31B-it",
+  "params": "31B",
+  "intelligence_index": 21.3,
+  "device": "2× DGX Spark",
+  "quantization": "NVFP4",
+  "engine": "vLLM",
+  "mtp": false,
+  "mtp_k": null,
+  "tp": 2,
+  "notes": "Community nightly vLLM 0.30.1rc1, TP=2. Model: RedHatAI/gemma-4-31B-it-NVFP4. Anchor run of the long-prompt estimator test in the inference paper; FP8 KV cache, 8,192-token prefill chunks.",
+  "measured": "2026-12-14",
+  "sources": [],
+  "data_points": [
+    {
+      "c": 1,
+      "ttft_ms": 167.52,
+      "tps": 18.87
+    },
+    {
+      "c": 2,
+      "ttft_ms": 296.06,
+      "tps": 19.31
+    },
+    {
+      "c": 4,
+      "ttft_ms": 329.74,
+      "tps": 18.63
+    },
+    {
+      "c": 8,
+      "ttft_ms": 352.89,
+      "tps": 18.35
+    },
+    {
+      "c": 16,
+      "ttft_ms": 465.22,
+      "tps": 16.39
+    },
+    {
+      "c": 32,
+      "ttft_ms": 635.99,
+      "tps": 13.71
+    },
+    {
+      "c": 64,
+      "ttft_ms": 1169.52,
+      "tps": 9.6
+    }
+  ],
+  "dp": null,
+  "pp": null,
+  "kv_bytes_per_token": 40960,
+  "kv_window_bytes": 419430400,
+  "kv_heads": 4,
+  "model_context_length": 262144,
+  "kv_replicated_bytes_per_token": 0,
+  "kv_state_bytes": 0,
+  "served_repo": "RedHatAI/gemma-4-31B-it-NVFP4",
+  "weights_gb": 23.27
+}

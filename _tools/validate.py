@@ -16,6 +16,7 @@ Warnings do not fail the run, but each one is a thing a visitor will notice.
 Kept out of the build: Jekyll ignores paths beginning with an underscore.
 """
 
+import datetime
 import json
 import os
 import re
@@ -37,7 +38,7 @@ KNOWN_DEVICES = {
 }
 
 REQUIRED = ["id", "model", "device", "quantization", "engine",
-            "mtp", "tp", "dp", "pp", "data_points",
+            "mtp", "tp", "dp", "pp", "data_points", "measured",
             "kv_bytes_per_token", "kv_window_bytes", "kv_heads", "model_context_length",
             "kv_replicated_bytes_per_token", "kv_state_bytes", "served_repo", "weights_gb"]
 
@@ -124,6 +125,17 @@ def main():
         for field in REQUIRED:
             if field not in e:
                 err(f"{eid}: missing required field '{field}'")
+
+        # The benchmark date: when the run was measured, not when the model was
+        # released. Null only where no record of the date survives.
+        measured = e.get("measured")
+        if measured is None:
+            warn(f"{eid}: no measurement date ('measured' is null) — the Date column shows a dash "
+                 "and the Measured filter hides the row while a period is chosen")
+        elif not isinstance(measured, str) or not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?", measured):
+            err(f"{eid}: 'measured' must be YYYY-MM-DD, or YYYY-MM when only the month is known; got {measured!r}")
+        elif measured > datetime.date.today().isoformat():
+            err(f"{eid}: 'measured' {measured} lies in the future")
 
         if e.get("device") not in KNOWN_DEVICES:
             err(f"{eid}: unknown device {e.get('device')!r} — it will sort last "

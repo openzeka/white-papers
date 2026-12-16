@@ -10,6 +10,7 @@
   "mtp_k": 7,
   "tp": 4,
   "notes": "DFlash speculative decoding k=7, 1M context. Model: XiaomiMiMo/MiMo-V2.6-Pro-MOPD",
+  "measured": "2026-10-01",
   "sources": [],
   "data_points": [
     {

@@ -10,6 +10,7 @@
   "mtp_k": 3,
   "tp": 1,
   "notes": "Speculative MTP k=3, 1M context. Model: Qwen/Qwen4-35B-A3B",
+  "measured": "2026-12-04",
   "sources": [],
   "data_points": [
     {

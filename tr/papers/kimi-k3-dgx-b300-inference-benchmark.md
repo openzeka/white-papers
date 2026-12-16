@@ -1,7 +1,7 @@
 ---
 title: Kimi K3 DGX-B300 Inference Benchmark
 parent: White Papers
-nav_order: 20
+nav_order: 21
 lang: tr
 page_id: kimi-k3-dgx-b300-inference-benchmark
 date: 2026-07-30 08:27:02 +0300
@@ -137,7 +137,7 @@ altında yayımlanmıştır.
 
 ### 2.4 Benchmark Aracı
 
-[CordatusAI/llm-benchmark](https://github.com/CordatusAI/llm-benchmark) — Streamlit tabanlı, OpenAI-uyumlu API'leri test eden etkileşimli araç.
+[LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark) — Streamlit tabanlı, OpenAI-uyumlu API'leri test eden etkileşimli araç.
 
 ### 2.5 Test Parametreleri
 
@@ -583,7 +583,7 @@ P90 percentile için her config/concurrency kombinasyonunda SLO durumu:
 
 ### 6.1 Bu Benchmark Ne Yapar?
 
-[CordatusAI/llm-benchmark](https://github.com/CordatusAI/llm-benchmark), LLM inference
+[LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark), LLM inference
 sunucularını **göreli karşılaştırmak** için tasarlanmıştır. Sabit iş yükü (128/128 token)
 kullanarak **tekrarlanabilir** ölçümler sağlar.
 
@@ -790,7 +790,7 @@ Aşağıdaki grafikler bu rapor için üretilmiştir (`karsilastirma/` klasörü
 
 ---
 
-*Bu rapor [CordatusAI/llm-benchmark](https://github.com/CordatusAI/llm-benchmark) aracı ile üretilen ölçümlerden oluşturulmuştur.*
+*Bu rapor [LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark) aracı ile üretilen ölçümlerden oluşturulmuştur.*
 *Dağıtım komutları vLLM ve SGLang'in resmi Kimi K3 reçetelerinden alınmıştır.*
 *Grafikler matplotlib 3.7.5 + plotly 6.8.0 ile üretilmiştir.*
 *Rapor tarihi: Temmuz 2026*

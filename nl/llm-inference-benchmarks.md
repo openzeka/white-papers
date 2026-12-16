@@ -10,7 +10,7 @@ description: >-
   RTX PRO 6000 Blackwell en Jetson Thor. Filter op model, aantal parameters,
   apparaat, kwantisatie en gelijktijdigheid, en stel uw eigen prestatiedoelen in.
 permalink: /llm-inference-benchmarks/
-last_modified_date: 2026-11-27
+last_modified_date: 2026-12-16
 toc: false
 ---
 
@@ -111,9 +111,11 @@ Klik op een rij om het volgende te zien:
   doel blijft, geen mislukte run;
 - een snelheidspreview voor elk gemeten niveau, zodat C=1 en C=32 met het oog
   kunnen worden vergeleken;
+- naast de reeks de geschatte TPS en TTFT voor één gebruiker bij prompts van 1K
+  tot 64K tokens, gemarkeerd met ≈, met elk foutbereik in de hovertekst;
 - een grafiek van TPS per verzoek, de snelheid die elke gebruiker ziet, tegenover
   geaggregeerde TPS, wat het systeem in totaal produceert — de afweging waartussen
-  capaciteitsplanning zich beweegt — met uw TPS-doel als stippellijn;
+  capaciteitsplanning zich beweegt;
 - een korte capaciteitssamenvatting: wat elke limiet toelaat en hoeveel geheugen
   er overblijft voor de KV-cache;
 - de notities van de run: cacheprecisie, kernels, geheugeninstellingen,
@@ -160,9 +162,10 @@ in plaats van aan te nemen dat het snelste model het meest geschikt is.
 ### Hoe de getallen zijn gemeten
 
 Elk TPS- en TTFT-getal is een meting van OpenZeka, uitgevoerd met de open-source
-[CordatusAI LLM Benchmark Tool](https://github.com/CordatusAI/llm-benchmark) op
+[LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark) op
 NVIDIA DGX B300, één tot acht DGX Spark-nodes, RTX PRO 6000 Blackwell en Jetson
-AGX Thor.
+AGX Thor. Dat geldt bij de instelling 128 tokens; bij langere prompts tonen de
+twee kolommen schattingen, gemarkeerd met ≈.
 
 Elke configuratie wordt gedraaid met **128 input-tokens en 128 output-tokens**,
 tien rondes per gelijktijdigheidsniveau met prompts over verschillende
@@ -221,6 +224,11 @@ vooruit en controleert ze in één pass; de geaccepteerde tokens worden behouden
 zodat dezelfde output eerder aankomt. De kolom toont of een run het gebruikte;
 het mechanisme en hoe ver vooruit het concepten maakte, staan in de notities van
 de rij.
+
+**Datum** — wanneer de benchmark is gemeten, weergegeven als jaar en maand (de
+dag verschijnt bij aanwijzen, waar die bekend is). Het is niet de releasedatum van
+het model. Sorteer op de kolom om de nieuwste metingen bovenaan te zien, of gebruik
+het filter Gemeten om alleen runs uit een recente periode te tonen.
 
 **TP / DP / PP** — hoe het model over GPU's of machines wordt verdeeld.
 Tensorparallellisme (TP) verdeelt het werk binnen elke laag,
@@ -349,6 +357,16 @@ meegroeit. TPS daalt langzamer: de hoofdkosten van het produceren van elk token,
 de gewichtsmatrixvermenigvuldigingen, hangen niet af van de lengte van de prompt,
 al groeien attention en het lezen van de cache wel mee met de context.
 
+### Schattingen bij langere prompts {#long-prompt-estimates}
+
+De knoppen **Promptlengte** tonen schattingen van TPS en TTFT voor één gebruiker, prompts van 1K–64K tokens en 256 output-tokens, met ≈ en zichtbare foutbereiken. Elke schatting begint bij de eigen 128/128-meting van de rij en voegt de gemodelleerde kosten van langere prefill en cachelezingen toe. Hardwarespecificaties en modelarchitectuur leveren de schaaltermen; de afgeronde DGX Spark-campagne levert de afgestemde efficiënties. Elke schatting gaat uit van een FP8-KV-cache, net als de capaciteitskolommen; een deployment met een BF16-cache leest twee keer zoveel KV-bytes en decodeert bij lange contexten langzamer dan getoond.
+
+Bij speculatieve decodering gebruikt de hoofdcurve het gemeten referentiescenario met opgevulde prompts en een empirische correctie voor veranderende cycluskosten. Een afzonderlijke documentcurve verschijnt alleen als voor die configuratie documenten zijn gemeten. Snelheid alleen bepaalt de acceptatiegraad van concepttokens niet. Acceptatie hangt ook af van de specifieke context en samplinginstellingen en hoeft niet af te nemen met de lengte. Het hoofdbereik biedt geen vastgestelde dekking voor willekeurige contexten.
+
+DGX Spark-schattingen zijn gekalibreerd op onze eigen metingen. Hoe ver u erop kunt vertrouwen, hangt af van de grootheid en van de rij. Bij negen modellen waarop de eerste versie van de schatter niet was gekalibreerd, voorspelde deze de gewone decodeersnelheid in 28 van de 31 gevallen binnen een factor 1.2 wanneer de 128-tokenrij uit dezelfde sessie kwam, en in 16 van de 31 wanneer die uit een oudere rij kwam, omdat engines veranderen. Speculatieve decodering hangt ook van de tekst af. TTFT is moeilijker te schatten, omdat een meting met 128 tokens niet laat zien hoe snel een model een lange prompt verwerkt. Lees de TTFT-schatting van een rij zonder eigen meting met een lange prompt als een globale richtlijn voor de latentie en voor hoe die met de prompt groeit, samen met het foutbereik. Dat bereik legt eerdere fouten vast en is geen garantie; meet één lange prompt voordat u zich op een latentiedoel vastlegt. Schattingen voor B300, RTX PRO 6000 Blackwell en Thor zijn **scenario's**: ze gebruiken de op DGX Spark gekalibreerde efficiënties met de eigen datasheetpieken van elk apparaat, dus hun foutbereiken zijn ruimer, een voorlopige marge en geen gemeten dekking. Als modelleringsregel begint elk foutbereik niet lager dan de gemeten 128-token-TTFT van de rij. Enkele rijen tonen geen schatting, omdat een deel van het model in hostgeheugen staat, de experts in hun geheel op verschillende apparaten staan of het vastgelegde gewichtsformaat niet bij de gemeten snelheid past; de geopende rij zegt welke reden geldt.
+
+Max C en de capaciteitskolommen veranderen niet met de instelling voor promptlengte, en ze gaan ook niet uit van prompts van 128 tokens. Capaciteit is al een schatting voor chat- en agentische sessies bij de contextlengtes uit de aannames (standaard 16K en 64K). De geheugenkant telt hoeveel sessies van die contextlengte in de KV-cache passen. De snelheidskant gebruikt Max C: de TTFT- en TPS-doelen waaraan Max C wordt getoetst, worden opgevat als bruikbaarheidsgrenzen waarvan wordt aangenomen dat ze ook bij langere prompts gelden, niet als een bewering dat een lange prompt even snel begint als een prompt van 128 tokens. De schattingen per promptlengte laten zien hoe de wachttijd en de snelheid van één gebruiker er bij die lengtes uitzien.
+
 ### Wat de getallen u niet vertellen
 
 De tabel gebruikt één vaste workload, gemiddelde waarden, eenvoudige
@@ -376,6 +394,7 @@ denktijd van gebruikers en de wet van Little.
 <link rel="stylesheet" href="/assets/css/benchmark-table.css">
 
 <div data-bt-src="/assets/data/benchmarks.json"
+     data-bt-estimates="/assets/data/llm-estimates.json"
      data-bt-logo="/assets/images/benchmark-logo.png"></div>
 
 <p class="bt-attribution">De waarden van de Intelligence Index

@@ -10,6 +10,7 @@
   "mtp_k": null,
   "tp": 8,
   "notes": "Model: Inferact/Qwen3.8-2.4T-A95B-NVFP4, 262K context",
+  "measured": "2026-08-13",
   "sources": [],
   "data_points": [
     {

@@ -1,7 +1,7 @@
 ---
 title: DGX Spark 8-Node AI Cluster Setup Guide
 parent: White Papers
-nav_order: 10
+nav_order: 11
 lang: en
 page_id: dgx-spark-8node-cluster-setup
 date: 2026-07-24 14:01:17 +0300
@@ -1012,7 +1012,7 @@ When the model starts, you will receive a message "Application startup complete.
 
 **Benchmark Results**
 
-The average values obtained as a result of the tests performed with the benchmark tool we provided at [this link](https://github.com/CordatusAI/llm-benchmark) on the model deployed this way are as follows:
+The average values obtained as a result of the tests performed with the benchmark tool we provided at [this link](https://github.com/openzeka/llm-benchmark) on the model deployed this way are as follows:
 
 | Concurrency | Avg TTFT | Avg ITL | Avg TPS | Avg Latency | p90 Latency |
 | ----------: | -------: | ------: | ------: | -----------: | ----------: |

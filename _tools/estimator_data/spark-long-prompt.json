@@ -1,0 +1,1392 @@
+{
+ "note": "Our own long-prompt measurements on DGX Spark, 1-7 Dec 2026, one user (C=1), measured with the LLM Benchmark Tool and its document-prompt extension. Columns: prompt_tokens, output_tokens, ttft_ms (null = excluded), itl_ms (null = not measured: 16-token outputs are too short), speculative decoding on, prompt kind (synthetic = a short question padded to length; document = a real long document with a question about it; code = a real code file). Values are means of 2-3 requests. Per configuration, \"audit\" lists every measurement that _tools/llm_estimate.py --audit flags as more than 10% slower than expected, with its cause and what was done; see DECISIONS.md. tokens_per_step: the engine's speculative-counter mean of emitted tokens per verification step at ~1K padded prompts (vLLM accepted/drafted counters read before and after each cell; SGLang per-batch acceptance in the log), as reported in the paper; the counter readings behind them, per cell, are summarised in spark-run-records.json (Qwen3.8-27B DFlash2: SGLang (generated tokens - requests) / verify calls; Qwen3.8-Flash-Next: the engine log's accept length, its build exposing no counters). kv_cache_dtype: the KV cache each run actually used, from its launch settings (\"auto\" in vLLM and SGLang means the model dtype, BF16); the fit and validation model each run with it, while every Explorer estimate assumes an FP8 cache like the capacity calculation (D32). Prompt kind \"bridge\": a 128-token measurement with unique prompt prefixes of the same build as the Explorer row, taken to check the row's anchor; 128-token cells of kind \"synthetic\" belong to builds other than the Explorer row's and serve as their own anchors (D17). prefill_chunk: the run's prefill token budget per scheduler step where it was set; null = the engine default, not logged (8,192 assumed, vLLM's server default on large-memory devices).",
+ "columns": [
+  "prompt_tokens",
+  "output_tokens",
+  "ttft_ms",
+  "itl_ms",
+  "spec_on",
+  "kind"
+ ],
+ "configs": [
+  {
+   "key": "qwen3.8-27b_1spark_nvfp4_sglang_dflash2_ult",
+   "row": "qwen3.8-27b_1spark_nvfp4_sglang_dflash2_ult",
+   "model": "Qwen3.8-27B",
+   "device": "1× DGX Spark",
+   "tp": 1,
+   "quantization": "NVFP4",
+   "engine": "SGLang",
+   "spec_method": "DFlash2",
+   "draft_len": 8,
+   "tokens_per_step": 4.22,
+   "kv_cache_dtype": "fp8",
+   "prefill_chunk": 8192,
+   "cells": [
+    [
+     4096,
+     16,
+     1875,
+     null,
+     true,
+     "synthetic"
+    ],
+    [
+     16384,
+     16,
+     10181,
+     null,
+     true,
+     "synthetic"
+    ],
+    [
+     65536,
+     16,
+     54208,
+     null,
+     true,
+     "synthetic"
+    ],
+    [
+     32768,
+     256,
+     22804,
+     35.2,
+     true,
+     "synthetic"
+    ],
+    [
+     1024,
+     256,
+     504,
+     29.2,
+     true,
+     "synthetic"
+    ],
+    [
+     1024,
+     256,
+     444,
+     89.8,
+     false,
+     "synthetic"
+    ],
+    [
+     32768,
+     256,
+     19708,
+     94.3,
+     false,
+     "synthetic"
+    ],
+    [
+     1106,
+     256,
+     543,
+     32.5,
+     true,
+     "document"
+    ],
+    [
+     958,
+     256,
+     416,
+     38.0,
+     true,
+     "code"
+    ],
+    [
+     4335,
+     256,
+     1971,
+     36.9,
+     true,
+     "document"
+    ],
+    [
+     17854,
+     256,
+     9631,
+     37.8,
+     true,
+     "document"
+    ],
+    [
+     36889,
+     256,
+     22713,
+     32.8,
+     true,
+     "document"
+    ],
+    [
+     74518,
+     256,
+     56963,
+     34.3,
+     true,
+     "document"
+    ],
+    [
+     4096,
+     256,
+     1881,
+     30.5,
+     true,
+     "synthetic"
+    ],
+    [
+     16384,
+     256,
+     8953,
+     31.3,
+     true,
+     "synthetic"
+    ],
+    [
+     65536,
+     256,
+     48257,
+     32.6,
+     true,
+     "synthetic"
+    ],
+    [
+     4096,
+     256,
+     1815,
+     90.7,
+     false,
+     "synthetic"
+    ],
+    [
+     16384,
+     256,
+     8938,
+     92.5,
+     false,
+     "synthetic"
+    ],
+    [
+     65536,
+     256,
+     47705,
+     99.3,
+     false,
+     "synthetic"
+    ]
+   ],
+   "audit": [
+    {
+     "id": "engine",
+     "cause": "The same model on plain vLLM prefills about 25-30% faster at 1K-32K (documents, 3 and 7 Dec 2026). The DFlash SGLang build is the slower engine, not the device.",
+     "action": "not in the dense fit (D12, in force 7 Dec 2026); its points are reported as a slower build in the validation"
+    },
+    {
+     "id": "cell:synthetic:16384:on",
+     "cause": "Measured 1 Dec 2026; the same length on 3 Dec took 8953 ms (spec on) and 8938 ms (spec off), 12% faster: session-to-session variation.",
+     "action": "kept; the repeats are fitted together"
+    },
+    {
+     "id": "cell:synthetic:32768:on",
+     "cause": "Measured 1 Dec 2026; spec-off at the same length took 19708 ms, 14% faster: session-to-session variation.",
+     "action": "kept; the repeats are fitted together"
+    },
+    {
+     "id": "prefill-class",
+     "cause": "The slower of two builds of this model on this device: plain vLLM v0.34 prefills the same prompts 1.4-1.8x faster (padded, 1K-32K, 7 Dec 2026). Same cause as the engine flag.",
+     "action": "not in the dense fit (D12); its points are reported as a slower build in the validation"
+    },
+    {
+     "id": "cell:synthetic:65536:on",
+     "cause": "Real growth with length: this configuration's TTFT grows faster than the shared attention rate predicts; its requests agree with one another.",
+     "action": "kept; no rerun"
+    },
+    {
+     "id": "cell:synthetic:65536:off",
+     "cause": "Growth with length beyond the shared attention rate: the ratio to the shared fit rises steadily with length (0.83 at 4K, 0.98, 1.02, 1.13 at 64K), with and without speculation. The three requests agree within 1.3%.",
+     "action": "kept; no rerun"
+    },
+    {
+     "id": "cell:document:74518:on",
+     "cause": "Same growth as the padded 64K cells of this configuration (1.16 against 1.14 and 1.28 for padded prompts). The three documents differ in length (71K-77K tokens) and take 53-59 s.",
+     "action": "kept; validation only (D8)"
+    }
+   ]
+  },
+  {
+   "key": "qwen3.8-flash-next_1spark_nvfp4_sglang",
+   "row": "qwen3.8-flash-next_1spark_nvfp4_sglang",
+   "model": "Qwen3.8-Flash-Next",
+   "device": "1× DGX Spark",
+   "tp": 1,
+   "quantization": "NVFP4",
+   "engine": "SGLang",
+   "spec_method": "MTP",
+   "draft_len": 3,
+   "tokens_per_step": 2.45,
+   "kv_cache_dtype": "bf16",
+   "prefill_chunk": 4096,
+   "cells": [
+    [
+     128,
+     128,
+     334,
+     27.6,
+     true,
+     "bridge"
+    ],
+    [
+     4096,
+     16,
+     1859,
+     null,
+     true,
+     "synthetic"
+    ],
+    [
+     16384,
+     16,
+     7072,
+     null,
+     true,
+     "synthetic"
+    ],
+    [
+     65536,
+     16,
+     29184,
+     null,
+     true,
+     "synthetic"
+    ],
+    [
+     32768,
+     256,
+     14693,
+     42.3,
+     true,
+     "synthetic"
+    ],
+    [
+     1024,
+     256,
+     661,
+     38.5,
+     true,
+     "synthetic"
+    ],
+    [
+     1024,
+     256,
+     null,
+     59.0,
+     false,
+     "synthetic"
+    ],
+    [
+     32768,
+     256,
+     16627,
+     59.7,
+     false,
+     "synthetic"
+    ],
+    [
+     1105,
+     256,
+     1329,
+     44.2,
+     true,
+     "document"
+    ],
+    [
+     957,
+     256,
+     781,
+     54.0,
+     true,
+     "code"
+    ],
+    [
+     4334,
+     256,
+     2847,
+     41.7,
+     true,
+     "document"
+    ],
+    [
+     17855,
+     256,
+     10397,
+     45.3,
+     true,
+     "document"
+    ],
+    [
+     36889,
+     256,
+     20987,
+     44.4,
+     true,
+     "document"
+    ],
+    [
+     74520,
+     256,
+     45193,
+     42.8,
+     true,
+     "document"
+    ],
+    [
+     4096,
+     256,
+     3121,
+     40.5,
+     true,
+     "synthetic"
+    ],
+    [
+     16384,
+     256,
+     7117,
+     40.1,
+     true,
+     "synthetic"
+    ],
+    [
+     65536,
+     256,
+     29245,
+     40.9,
+     true,
+     "synthetic"
+    ],
+    [
+     4096,
+     256,
+     null,
+     59.7,
+     false,
+     "synthetic"
+    ],
+    [
+     16384,
+     256,
+     7380,
+     60.5,
+     false,
+     "synthetic"
+    ],
+    [
+     65536,
+     256,
+     28444,
+     59.9,
+     false,
+     "synthetic"
+    ],
+    [
+     1105,
+     256,
+     850,
+     42.8,
+     true,
+     "document"
+    ],
+    [
+     4096,
+     256,
+     1836,
+     38.8,
+     true,
+     "synthetic"
+    ],
+    [
+     16384,
+     256,
+     7359,
+     40.7,
+     true,
+     "synthetic"
+    ],
+    [
+     17854,
+     256,
+     14902,
+     46.9,
+     true,
+     "document"
+    ]
+   ],
+   "audit": [
+    {
+     "id": "cell:document:17855:on",
+     "cause": "Probable: this deployment keeps a 47.7 GiB per-layer embedding table on disk (--ple-offload-embedding, 8 GiB resident). Real text gathers many different rows of it; padded prompts reuse a few. Word-shuffled check (7 Dec 2026): most of the slowdown stays when the words are shuffled (D8).",
+     "action": "validation only, not in the fit (D8)"
+    },
+    {
+     "id": "cell:document:36889:on",
+     "cause": "Probable: this deployment keeps a 47.7 GiB per-layer embedding table on disk (--ple-offload-embedding, 8 GiB resident). Real text gathers many different rows of it; padded prompts reuse a few. Word-shuffled check (7 Dec 2026): most of the slowdown stays when the words are shuffled (D8).",
+     "action": "validation only, not in the fit (D8)"
+    },
+    {
+     "id": "cell:document:74520:on",
+     "cause": "Probable: this deployment keeps a 47.7 GiB per-layer embedding table on disk (--ple-offload-embedding, 8 GiB resident). Real text gathers many different rows of it; padded prompts reuse a few. Word-shuffled check (7 Dec 2026): most of the slowdown stays when the words are shuffled (D8).",
+     "action": "validation only, not in the fit (D8)"
+    },
+    {
+     "id": "excluded:synthetic:4096:off",
+     "cause": "First long request after the spec-off relaunch: 7.9 s, slower than the 16K cell (7.4 s).",
+     "action": "excluded from the TTFT fit; ITL kept"
+    },
+    {
+     "id": "prefill-class",
+     "cause": "Session-to-session variation of this deployment (47.7 GiB embedding table on disk, 8 GiB resident; D8): the 4K padded cell took 3121 ms on 3 Dec and 1836 ms on 7 Dec. Without the 3 Dec cell the configuration sits within 10% of the pooled MoE fit.",
+     "action": "kept; the repeats are fitted together"
+    },
+    {
+     "id": "cell:synthetic:4096:on",
+     "cause": "Repeat on 7 Dec 2026 took 1836 ms (3121 ms on 3 Dec): session variation of the on-disk embedding table (D8).",
+     "action": "kept; the repeats are fitted together"
+    },
+    {
+     "id": "cell:document:17854:on",
+     "cause": "Real document, 7 Dec 2026, the session of the word-shuffled check; the 3 Dec run of the same document took 10397 ms. Content effect of the on-disk embedding table plus session variation (D8).",
+     "action": "validation only, not in the fit (D8)"
+    },
+    {
+     "id": "cell:synthetic:32768:off",
+     "cause": "Second request after the spec-off relaunch (the 4K warm-up before it took 20.2 s); the spec-on 32K cell took 14693 ms. Probably the embedding table still loading into the page cache; not demonstrated.",
+     "action": "kept; no rerun (measurement campaign closed 7 Dec 2026)"
+    },
+    {
+     "id": "excluded:synthetic:1024:off",
+     "cause": "First measured request after the spec-off relaunch (the 4K warm-up before it took 20.2 s): 1322 ms, twice the spec-on 1K cell (661 ms).",
+     "action": "excluded from the TTFT fit; ITL kept"
+    },
+    {
+     "id": "cell:document:4334:on",
+     "cause": "Real documents on this deployment prefill 30-45% slower than padded prompts of the same length: it keeps a large per-layer embedding table on disk (D8). This cell, at 1.41 of the fit, is in the range of the 17K-74K document cells (1.30-1.87). Appeared with D29 (8 Dec 2026).",
+     "action": "kept; documents validate only (D8)"
+    }
+   ]
+  },
+  {
+   "key": "minimax-m3.1-flash_4spark_nvfp4_vllm_tp4",
+   "row": "minimax-m3.1-flash_4spark_nvfp4_vllm_tp4",
+   "model": "MiniMax-M3.1-Flash",
+   "device": "4× DGX Spark",
+   "tp": 4,
+   "quantization": "NVFP4",
+   "engine": "vLLM",
+   "spec_method": "DSpark",
+   "draft_len": 7,
+   "tokens_per_step": 2.3,
+   "kv_cache_dtype": "fp8",
+   "prefill_chunk": 8192,
+   "cells": [
+    [
+     4096,
+     16,
+     1688,
+     null,
+     true,
+     "synthetic"
+    ],
+    [
+     16384,
+     16,
+     7079,
+     null,
+     true,
+     "synthetic"
+    ],
+    [
+     65536,
+     16,
+     27850,
+     null,
+     true,
+     "synthetic"
+    ],
+    [
+     32768,
+     256,
+     13585,
+     37.5,
+     true,
+     "synthetic"
+    ],
+    [
+     1024,
+     256,
+     619,
+     33.8,
+     true,
+     "synthetic"
+    ],
+    [
+     1024,
+     256,
+     724,
+     33.3,
+     false,
+     "synthetic"
+    ],
+    [
+     32768,
+     256,
+     14492,
+     35.8,
+     false,
+     "synthetic"
+    ]
+   ],
+   "audit": [
+    {
+     "id": "prefill-class",
+     "cause": "One factor per model: the shared MoE rate is set by all measured MoE models, and this one prefills more slowly (paper, Section 9.9).",
+     "action": "kept; no rerun"
+    }
+   ]
+  },
+  {
+   "key": "mimo-v2.6-flash-rl_2spark_fp4_vllm_256k",
+   "row": "mimo-v2.6-flash-rl_2spark_fp4_vllm_256k",
+   "anchor_row": "mimo-v2.6-flash-rl_2spark_fp4_vllm_256k_c1c8",
+   "model": "MiMo-V2.6-Flash-RL",
+   "device": "2× DGX Spark",
+   "tp": 2,
+   "quantization": "FP4",
+   "engine": "vLLM",
+   "spec_method": "DFlash",
+   "draft_len": 7,
+   "tokens_per_step": 2.06,
+   "kv_cache_dtype": "fp8",
+   "prefill_chunk": null,
+   "cells": [
+    [
+     128,
+     128,
+     499,
+     30.4,
+     true,
+     "bridge"
+    ],
+    [
+     4096,
+     16,
+     2415,
+     null,
+     true,
+     "synthetic"
+    ],
+    [
+     16384,
+     16,
+     10251,
+     null,
+     true,
+     "synthetic"
+    ],
+    [
+     65536,
+     16,
+     53997,
+     null,
+     true,
+     "synthetic"
+    ],
+    [
+     32768,
+     256,
+     22638,
+     45.2,
+     true,
+     "synthetic"
+    ],
+    [
+     1024,
+     256,
+     742,
+     44.3,
+     true,
+     "synthetic"
+    ],
+    [
+     1024,
+     256,
+     789,
+     37.7,
+     false,
+     "synthetic"
+    ],
+    [
+     32768,
+     256,
+     16628,
+     38.8,
+     false,
+     "synthetic"
+    ],
+    [
+     1029,
+     256,
+     976,
+     28.4,
+     true,
+     "document"
+    ],
+    [
+     850,
+     256,
+     692,
+     35.0,
+     true,
+     "code"
+    ],
+    [
+     4181,
+     256,
+     2506,
+     25.6,
+     true,
+     "document"
+    ],
+    [
+     17249,
+     256,
+     10608,
+     27.0,
+     true,
+     "document"
+    ],
+    [
+     35800,
+     256,
+     24846,
+     33.4,
+     true,
+     "document"
+    ],
+    [
+     72642,
+     256,
+     61824,
+     30.8,
+     true,
+     "document"
+    ],
+    [
+     4096,
+     256,
+     2458,
+     37.6,
+     false,
+     "synthetic"
+    ],
+    [
+     16384,
+     256,
+     7444,
+     38.8,
+     false,
+     "synthetic"
+    ],
+    [
+     65536,
+     256,
+     40786,
+     40.5,
+     false,
+     "synthetic"
+    ],
+    [
+     1029,
+     256,
+     803,
+     29.0,
+     true,
+     "document"
+    ],
+    [
+     4096,
+     256,
+     2432,
+     44.2,
+     true,
+     "synthetic"
+    ],
+    [
+     16384,
+     256,
+     10520,
+     41.5,
+     true,
+     "synthetic"
+    ]
+   ],
+   "audit": [
+    {
+     "id": "cell:synthetic:65536:on",
+     "cause": "Speculation on: on this configuration speculation adds 32-41% to prefill at 16K-64K (spec-off 40786 ms against 53997 ms at 64K; D9). The flag compares it with spec-off and shorter cells.",
+     "action": "kept; the speculation effect on prefill is not modelled (D9)"
+    },
+    {
+     "id": "cell:document:72642:on",
+     "cause": "Speculation on, as in the 64K padded cell: +32-41% prefill on this configuration at 16K and above (D9).",
+     "action": "kept; validation only (D8)"
+    },
+    {
+     "id": "prefill-class",
+     "cause": "One factor per model: the shared MoE rate is set by all measured MoE models, and this one prefills more slowly (paper, Section 9.9).",
+     "action": "kept; no rerun"
+    },
+    {
+     "id": "cell:synthetic:32768:on",
+     "cause": "Speculation on: 22.6 s against 16.6 s without it at the same length, as at 16K and 64K on this configuration (D9). The two requests agree within 1.1%.",
+     "action": "kept; the fit compares cells of one speculation setting (D9)"
+    },
+    {
+     "id": "cell:document:35800:on",
+     "cause": "Speculation on, at the level of the padded 32K cell (1.18 against 1.20). The three documents differ in length (33K-39K tokens) and take 22-28 s.",
+     "action": "kept; validation only (D8)"
+    }
+   ]
+  },
+  {
+   "key": "mimo-v2.6-flash-rl_4spark_fp4_vllm_500k",
+   "row": "mimo-v2.6-flash-rl_4spark_fp4_vllm_500k",
+   "anchor_row": "mimo-v2.6-flash-rl_4spark_fp4_vllm_500k_c1c8",
+   "model": "MiMo-V2.6-Flash-RL",
+   "device": "4× DGX Spark",
+   "tp": 4,
+   "quantization": "FP4",
+   "engine": "vLLM",
+   "spec_method": "DFlash",
+   "draft_len": 7,
+   "tokens_per_step": 2.39,
+   "kv_cache_dtype": "fp8",
+   "prefill_chunk": null,
+   "cells": [
+    [
+     128,
+     128,
+     407,
+     18.4,
+     true,
+     "bridge"
+    ],
+    [
+     4096,
+     16,
+     1679,
+     null,
+     true,
+     "synthetic"
+    ],
+    [
+     16384,
+     16,
+     5357,
+     null,
+     true,
+     "synthetic"
+    ],
+    [
+     65536,
+     16,
+     26401,
+     null,
+     true,
+     "synthetic"
+    ],
+    [
+     32768,
+     256,
+     11403,
+     34.5,
+     true,
+     "synthetic"
+    ],
+    [
+     1024,
+     256,
+     481,
+     26.7,
+     true,
+     "synthetic"
+    ],
+    [
+     1029,
+     256,
+     765,
+     20.1,
+     true,
+     "document"
+    ],
+    [
+     852,
+     256,
+     647,
+     25.7,
+     true,
+     "code"
+    ],
+    [
+     4182,
+     256,
+     1482,
+     17.8,
+     true,
+     "document"
+    ],
+    [
+     17250,
+     256,
+     5619,
+     20.8,
+     true,
+     "document"
+    ],
+    [
+     35800,
+     256,
+     12634,
+     20.2,
+     true,
+     "document"
+    ],
+    [
+     72643,
+     256,
+     30548,
+     30.6,
+     true,
+     "document"
+    ],
+    [
+     4096,
+     256,
+     1370,
+     26.8,
+     false,
+     "synthetic"
+    ],
+    [
+     16384,
+     256,
+     4988,
+     27.3,
+     false,
+     "synthetic"
+    ],
+    [
+     65536,
+     256,
+     27928,
+     28.7,
+     false,
+     "synthetic"
+    ],
+    [
+     1030,
+     256,
+     499,
+     19.6,
+     true,
+     "document"
+    ],
+    [
+     4096,
+     256,
+     1459,
+     26.9,
+     true,
+     "synthetic"
+    ],
+    [
+     16384,
+     256,
+     5604,
+     27.0,
+     true,
+     "synthetic"
+    ]
+   ],
+   "audit": [
+    {
+     "id": "prefill-class",
+     "cause": "Partly speculation and session variation: speculation adds 7-12% to prefill on this configuration at 4K-16K (D9), and the 4K cell took 1679 ms in one session and 1459 ms in another. Without that 4K cell the series is 1.11x the pooled MoE fit; the spec-off 16K step matches it (0.99x), the spec-off 64K step does not (1.20x). Not fully explained.",
+     "action": "kept; no rerun (measurement campaign closed 7 Dec 2026); the transfer band carries it"
+    },
+    {
+     "id": "cell:synthetic:4096:on",
+     "cause": "Repeat on 7 Dec 2026 took 1459 ms (1679 ms earlier): session variation.",
+     "action": "kept; the repeats are fitted together"
+    },
+    {
+     "id": "cell:synthetic:65536:off",
+     "cause": "Real growth with length: this configuration's TTFT grows faster than the shared attention rate predicts; its requests agree with one another.",
+     "action": "kept; no rerun"
+    },
+    {
+     "id": "cell:synthetic:65536:on",
+     "cause": "Growth with length beyond the shared fit, also without speculation (1.19 on, 1.28 off at 64K against 1.03-1.08 and 0.94 at 16K). Two requests agree within 2%; an earlier pair took 27.3 s.",
+     "action": "kept; no rerun"
+    },
+    {
+     "id": "cell:document:72643:on",
+     "cause": "Same level as the padded 64K cells of this configuration (1.22 against 1.19 and 1.28). The three documents (70K-74K tokens) take 29-31 s.",
+     "action": "kept; validation only (D8)"
+    }
+   ]
+  },
+  {
+   "key": "inkling-2-mini_1spark_mxfp8_vllm",
+   "row": "inkling-2-mini_1spark_mxfp8_vllm",
+   "model": "Inkling-2-Mini",
+   "device": "1× DGX Spark",
+   "tp": 1,
+   "quantization": "MXFP8",
+   "engine": "vLLM",
+   "spec_method": "DSpark",
+   "draft_len": 7,
+   "tokens_per_step": 2.46,
+   "note": "1K cells excluded from TTFT: the first requests after launch took 2.3-4.6 s (warm-up), longer than the 4K cell",
+   "kv_cache_dtype": "bf16",
+   "prefill_chunk": null,
+   "cells": [
+    [
+     4096,
+     16,
+     2680,
+     null,
+     true,
+     "synthetic"
+    ],
+    [
+     16384,
+     16,
+     5786,
+     null,
+     true,
+     "synthetic"
+    ],
+    [
+     65536,
+     16,
+     26533,
+     null,
+     true,
+     "synthetic"
+    ],
+    [
+     32768,
+     256,
+     12319,
+     21.4,
+     true,
+     "synthetic"
+    ],
+    [
+     1024,
+     256,
+     null,
+     22.6,
+     true,
+     "synthetic"
+    ],
+    [
+     1024,
+     256,
+     null,
+     25.4,
+     false,
+     "synthetic"
+    ],
+    [
+     32768,
+     256,
+     12714,
+     29.5,
+     false,
+     "synthetic"
+    ]
+   ],
+   "audit": [
+    {
+     "id": "excluded:synthetic:1024:on",
+     "cause": "First requests after launch took 2.3-4.6 s (warm-up), longer than the 4K cell.",
+     "action": "excluded from the TTFT fit; ITL kept"
+    },
+    {
+     "id": "excluded:synthetic:1024:off",
+     "cause": "First requests after launch took 2.3-4.6 s (warm-up), longer than the 4K cell.",
+     "action": "excluded from the TTFT fit; ITL kept"
+    },
+    {
+     "id": "decode:32768",
+     "cause": "Probable: vLLM decode slows with context more than the bandwidth model at the fitted efficiency. On Qwen3.8-27B, same device, both vLLM v0.34 builds slow down 2x as fast as the SGLang build (0.43 against 0.82 of bandwidth). Only a vLLM build of this model was measured.",
+     "action": "kept; the KV-read fit uses the build that slows least (D16), so a slower engine lands below the estimate (D2)"
+    },
+    {
+     "id": "prefill-class",
+     "cause": "One factor per model: the shared MoE rate is set by all measured MoE models, and this one prefills more slowly (paper, Section 9.9).",
+     "action": "kept; no rerun"
+    }
+   ]
+  },
+  {
+   "key": "deepseek-v4.1-flash-1017_4spark_fp8_vllm_tp4",
+   "row": null,
+   "model": "DeepSeek-V4.1-Flash-1017",
+   "device": "4× DGX Spark",
+   "tp": 4,
+   "quantization": "FP8",
+   "engine": "vLLM",
+   "spec_method": "DSpark",
+   "draft_len": 5,
+   "note": "no Explorer row for this exact model version on 4× Spark; used for the fit only (differences between its own points)",
+   "kv_cache_dtype": "bf16",
+   "prefill_chunk": 8192,
+   "cells": [
+    [
+     65536,
+     16,
+     33752,
+     null,
+     true,
+     "synthetic"
+    ],
+    [
+     1024,
+     256,
+     863,
+     65.0,
+     false,
+     "synthetic"
+    ],
+    [
+     32768,
+     256,
+     16734,
+     64.9,
+     false,
+     "synthetic"
+    ],
+    [
+     986,
+     256,
+     1353,
+     20.1,
+     true,
+     "document"
+    ],
+    [
+     861,
+     256,
+     905,
+     22.7,
+     true,
+     "code"
+    ],
+    [
+     3999,
+     256,
+     2559,
+     20.1,
+     true,
+     "document"
+    ]
+   ],
+   "audit": [
+    {
+     "id": "prefill-class",
+     "cause": "Model-level difference: the fit leaves 7-15% on this configuration's two cells above 1K. The shared MoE rate does not describe every model; not isolated further.",
+     "action": "kept; no rerun"
+    }
+   ]
+  },
+  {
+   "key": "qwen3.8-27b_1spark_nvfp4_vllm_c1",
+   "row": "qwen3.8-27b_1spark_nvfp4_vllm_c1",
+   "model": "Qwen3.8-27B",
+   "device": "1× DGX Spark",
+   "tp": 1,
+   "quantization": "NVFP4",
+   "engine": "vLLM",
+   "spec_method": null,
+   "draft_len": null,
+   "kv_cache_dtype": "bf16",
+   "prefill_chunk": null,
+   "cells": [
+    [
+     128,
+     128,
+     178,
+     105.8,
+     false,
+     "bridge"
+    ],
+    [
+     1106,
+     256,
+     472,
+     106.2,
+     false,
+     "document"
+    ],
+    [
+     958,
+     256,
+     465,
+     106.1,
+     false,
+     "code"
+    ],
+    [
+     4334,
+     256,
+     1668,
+     107.1,
+     false,
+     "document"
+    ],
+    [
+     17853,
+     256,
+     7364,
+     110.9,
+     false,
+     "document"
+    ],
+    [
+     36889,
+     256,
+     17619,
+     111.9,
+     false,
+     "document"
+    ]
+   ],
+   "note": "Plain-decode check, vLLM v0.32.0 defaults. The 128/128 cell bridges to the Explorer row (155 ms / 9.74 tok/s there; 178-180 ms / 9.5-9.8 tok/s here, 3 and 7 Dec). The 32K cell is from 7 Dec; no 64K cell: the node went down during it on both days.",
+   "audit": [
+    {
+     "id": "engine",
+     "cause": "Older engine: vLLM v0.32.0 defaults, against v0.34.0 for the fastest build of the same model and quantization.",
+     "action": "no padded series, so not in the fit; validation only"
+    },
+    {
+     "id": "cell:document:4334:off",
+     "cause": "13% above the rest of the configuration, within the up-to-15% spread between sessions; the 4K step is steep on every build of this model (also v0.34 padded and the DFlash build).",
+     "action": "kept; no rerun (measurement campaign closed 7 Dec 2026)"
+    },
+    {
+     "id": "cell:document:36889:off",
+     "cause": "The ratio to the shared fit rises steadily with length (0.69, 0.72, 0.79), as on the v0.34 build of this model. The three documents differ in length (34K-41K tokens) and take 16-20 s.",
+     "action": "kept; validation only (D8)"
+    }
+   ]
+  },
+  {
+   "key": "qwen3.8-27b_1spark_nvfp4_vllm034",
+   "row": "qwen3.8-27b_1spark_nvfp4_vllm_c1",
+   "model": "Qwen3.8-27B",
+   "device": "1× DGX Spark",
+   "tp": 1,
+   "quantization": "NVFP4",
+   "engine": "vLLM",
+   "spec_method": null,
+   "draft_len": null,
+   "kv_cache_dtype": "bf16",
+   "prefill_chunk": 8192,
+   "cells": [
+    [
+     128,
+     128,
+     123,
+     78.9,
+     false,
+     "synthetic"
+    ],
+    [
+     1024,
+     256,
+     315,
+     79.2,
+     false,
+     "synthetic"
+    ],
+    [
+     4096,
+     256,
+     1286,
+     80.0,
+     false,
+     "synthetic"
+    ],
+    [
+     16384,
+     256,
+     5791,
+     83.3,
+     false,
+     "synthetic"
+    ],
+    [
+     17854,
+     256,
+     6421,
+     84.3,
+     false,
+     "document"
+    ],
+    [
+     36889,
+     256,
+     15402,
+     89.6,
+     false,
+     "document"
+    ],
+    [
+     74520,
+     256,
+     39128,
+     99.8,
+     false,
+     "document"
+    ],
+    [
+     32768,
+     256,
+     13392,
+     88.7,
+     false,
+     "synthetic"
+    ]
+   ],
+   "note": "Plain vLLM v0.34.0 (no speculation), GMU 0.5, 8192-token prefill chunks; padded prompts to 16K on a second node (7 Dec 2026). Second build of the same model and device as the DFlash SGLang row, for the dense-prefill fit (DECISIONS.md D12). The 128/128 cell bridges to the Explorer row, which was measured on an older vLLM.",
+   "audit": [
+    {
+     "id": "cell:synthetic:4096:off",
+     "cause": "The 1K-to-4K step is steeper per token than the 4K-to-16K step on every build of this model (v0.32 documents, the DFlash build); not a one-off cell. Cause not found.",
+     "action": "kept; no rerun (measurement campaign closed 7 Dec 2026)"
+    },
+    {
+     "id": "cell:synthetic:16384:off",
+     "cause": "Flagged against this configuration's median, which its long real-document cells pull down: they run below the modelled attention growth (0.82 and 0.74 of the fit at 37K and 74K). The padded cells sit at 1.05, 0.99 and 0.91 of the fit. Appeared with the per-run prefill chunk (D33, 8 Dec 2026).",
+     "action": "kept; no rerun (measurement campaign closed 7 Dec 2026)"
+    },
+    {
+     "id": "cell:document:36889:off",
+     "cause": "Real growth with length: this configuration's TTFT grows faster than the shared attention rate predicts; its requests agree with one another.",
+     "action": "kept; no rerun"
+    },
+    {
+     "id": "cell:document:74520:off",
+     "cause": "Real growth with length: this configuration's TTFT grows faster than the shared attention rate predicts; its requests agree with one another.",
+     "action": "kept; no rerun"
+    }
+   ]
+  },
+  {
+   "key": "qwen3.8-27b_1spark_fp8_vllm034",
+   "row": "qwen3.8-27b_1spark_fp8_vllm_c1",
+   "model": "Qwen3.8-27B",
+   "device": "1× DGX Spark",
+   "tp": 1,
+   "quantization": "FP8",
+   "engine": "vLLM",
+   "spec_method": null,
+   "draft_len": null,
+   "kv_cache_dtype": "bf16",
+   "prefill_chunk": 8192,
+   "cells": [
+    [
+     128,
+     128,
+     170,
+     124.4,
+     false,
+     "synthetic"
+    ],
+    [
+     1024,
+     256,
+     482,
+     124.6,
+     false,
+     "synthetic"
+    ],
+    [
+     4096,
+     256,
+     1829,
+     125.4,
+     false,
+     "synthetic"
+    ],
+    [
+     16384,
+     256,
+     7961,
+     128.7,
+     false,
+     "synthetic"
+    ],
+    [
+     17854,
+     256,
+     8608,
+     130.2,
+     false,
+     "document"
+    ],
+    [
+     36890,
+     256,
+     19835,
+     135.5,
+     false,
+     "document"
+    ],
+    [
+     74520,
+     256,
+     48340,
+     145.7,
+     false,
+     "document"
+    ]
+   ],
+   "note": "Plain vLLM v0.34.0 (no speculation), GMU 0.5, 8192-token prefill chunks; padded prompts to 16K on a second node (7 Dec 2026). Second build of the same model and device as the DFlash SGLang row, for the dense-prefill fit (DECISIONS.md D12). The 128/128 cell bridges to the Explorer row, which was measured on an older vLLM.",
+   "audit": [
+    {
+     "id": "cell:synthetic:4096:off",
+     "cause": "Flagged against this configuration's median, which its long real-document cells pull down: they run below the modelled attention growth (0.95, 0.90, 0.83 at 18K-74K). The padded cells sit at 0.91, 0.99 and 0.98 of the fit. Appeared with D29 (8 Dec 2026).",
+     "action": "kept; no rerun (measurement campaign closed 7 Dec 2026)"
+    },
+    {
+     "id": "cell:synthetic:16384:off",
+     "cause": "Same as the 4K flag: the median is pulled down by the long document cells (0.83-0.95 of the fit); this padded cell is at 0.98 of the fit. Appeared with D29 (8 Dec 2026).",
+     "action": "kept; no rerun (measurement campaign closed 7 Dec 2026)"
+    },
+    {
+     "id": "engine",
+     "cause": "Not an engine difference: the same engine in another weight format. FP8 and BF16 dense weights share one efficiency, which the BF16 model sets higher than this FP8 build reaches.",
+     "action": "kept; no rerun"
+    },
+    {
+     "id": "cell:document:74520:off",
+     "cause": "The ratio to the shared fit rises steadily with length (1.11 at 4K to 1.31 at 74K), as on the NVFP4 build. The three documents differ in length (71K-77K tokens) and take 45-50 s.",
+     "action": "kept; validation only (D8)"
+    }
+   ]
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 ---
 title: DeepSeek-V4.1-Flash 4× DGX Spark Deployment
 parent: White Papers
-nav_order: 18
+nav_order: 19
 lang: en
 page_id: deepseek-v4.1-flash-4spark-deployment
 date: 2026-09-16 11:17:32 +0300
@@ -220,7 +220,7 @@ The model is served with thinking mode disabled (`"thinking": false`), tool call
 
 ### 6.1 Benchmark Table
 
-Measurements were taken with [CordatusAI/llm-benchmark](https://github.com/CordatusAI/llm-benchmark) (2nd run, after JIT warmup).
+Measurements were taken with the [LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark) (2nd run, after JIT warmup).
 
 | Concurrency | TTFT (ms) | ITL (ms) | TPS (tok/s) | Latency (s) | Throughput (RPS) |
 |---|---|---|---|---|---|
@@ -432,6 +432,6 @@ curl http://192.168.1.153:8000/v1/chat/completions \
 
 {% include company/block.html name="footer" %}
 
-*This report was generated from measurements produced with the [CordatusAI/llm-benchmark](https://github.com/CordatusAI/llm-benchmark) tool.*
+*This report was generated from measurements produced with the [LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark).*
 *Deployment recipe adapted from [tonyd2wild/DeepSeek-V4.1-Flash-vLLM-DGX-Spark](https://github.com/tonyd2wild/DeepSeek-V4.1-Flash-vLLM-DGX-Spark) boot10 config.*
 *Report date: September 2026*

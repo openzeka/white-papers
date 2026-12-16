@@ -24,7 +24,7 @@ DATA = bench_store.LLM_DIR
 # entry produces a needlessly large diff and hides the real change.
 FIELDS = ["id", "model", "params", "intelligence_index",
           "device", "quantization", "engine", "mtp", "mtp_k", "tp",
-          "notes", "sources", "data_points", "dp", "pp",
+          "notes", "measured", "sources", "data_points", "dp", "pp",
           "kv_bytes_per_token", "kv_window_bytes", "kv_heads", "model_context_length",
           "kv_replicated_bytes_per_token", "kv_state_bytes", "served_repo", "weights_gb"]
 
@@ -34,6 +34,10 @@ FIELDS = ["id", "model", "params", "intelligence_index",
 CSV_C    = "Concurrency"
 CSV_TTFT = "TTFT (Mean, ms)"
 CSV_TPS  = "TPS (Mean, tokens/s)"
+# The Explorer's TPS is decode speed, 1000 / ITL, with TTFT excluded. Some
+# versions of the tool write that as "Decode TPS" and use "TPS" for tokens over
+# the whole request, TTFT included; where the decode column exists it is used.
+CSV_DECODE_TPS = "Decode TPS (Mean, tokens/s)"
 
 DEVICE_SLUG = {
     "Thor": "thor", "1× DGX Spark": "1spark", "2× DGX Spark": "2spark",
@@ -78,14 +82,15 @@ def read_csv(folder):
                  f"  columns found: {list(rows[0])}\n"
                  f"  If the tool's header changed, update CSV_C/CSV_TTFT/CSV_TPS here "
                  f"and the mapping table in the skill.")
-    pts, dropped = [], sorted(set(rows[0]) - {CSV_C, CSV_TTFT, CSV_TPS})
+    tps_col = CSV_DECODE_TPS if CSV_DECODE_TPS in rows[0] else CSV_TPS
+    pts, dropped = [], sorted(set(rows[0]) - {CSV_C, CSV_TTFT, tps_col})
     for r in rows:
         c = num(r[CSV_C])
         if c is None:
             continue
         pts.append(OrderedDict(c=int(c),
                                ttft_ms=num(r[CSV_TTFT]),
-                               tps=num(r[CSV_TPS])))
+                               tps=num(r[tps_col])))
     pts.sort(key=lambda p: p["c"])
     return path, pts, dropped
 

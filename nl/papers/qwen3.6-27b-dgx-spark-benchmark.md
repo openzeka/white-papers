@@ -1,7 +1,7 @@
 ---
 title: Qwen3.6-27B DGX Spark-benchmark
 parent: White Papers
-nav_order: 11
+nav_order: 12
 lang: nl
 page_id: qwen3.6-27b-dgx-spark-benchmark
 date: 2026-07-03 14:10:23 +0300
@@ -93,7 +93,7 @@ MTP is een techniek waarmee het model meerdere tokens per forward pass kan voors
 | **Latentie** (latency) | s | De totale tijd vanaf het begin van een verzoek tot de voltooiing ervan (end-to-end). |
 | **Doorvoer** (throughput) | RPS | Definitie per verzoek van de meettool: `valid_request_count / Σ(latency) = 1 / average_latency`. Dit is **de voltooiingssnelheid per seconde van één enkele verzoekstroom**; het is NIET de totale werkcapaciteit (fleet) van het systeem. |
 
-> **⚠️ Belangrijk — Correcte interpretatie van de metriek "Throughput (RPS)":** De gebruikte meettool (CordatusAI/llm-benchmark) berekent deze waarde in de broncode als `throughput = valid_request_count / Σ(latency_i)`; dit is algebraïsch gelijk aan `1 / average_latency` en **is per definitie onafhankelijk van de gelijktijdigheid (concurrency)**. Met andere woorden: dat de metriek vlak blijft, bewijst niet dat de GPU niet schaalt — het weerspiegelt alleen dat één enkele stroom de inverse van de latentie meet. De werkelijke totale capaciteit van het systeem wordt gemeten als `TPS × Concurrency` (totaal aantal tokens/s) of `Concurrency / average_latency` (totale RPS) en neemt duidelijk toe met de gelijktijdigheid (zie paragrafen 5.5 en 6.1). Dit onderscheid is cruciaal voor de interpretaties van gelijktijdigheid in dit rapport (paragrafen 5.5, 8.2, 9.1).
+> **⚠️ Belangrijk — Correcte interpretatie van de metriek "Throughput (RPS)":** De gebruikte meettool (LLM Benchmark Tool) berekent deze waarde in de broncode als `throughput = valid_request_count / Σ(latency_i)`; dit is algebraïsch gelijk aan `1 / average_latency` en **is per definitie onafhankelijk van de gelijktijdigheid (concurrency)**. Met andere woorden: dat de metriek vlak blijft, bewijst niet dat de GPU niet schaalt — het weerspiegelt alleen dat één enkele stroom de inverse van de latentie meet. De werkelijke totale capaciteit van het systeem wordt gemeten als `TPS × Concurrency` (totaal aantal tokens/s) of `Concurrency / average_latency` (totale RPS) en neemt duidelijk toe met de gelijktijdigheid (zie paragrafen 5.5 en 6.1). Dit onderscheid is cruciaal voor de interpretaties van gelijktijdigheid in dit rapport (paragrafen 5.5, 8.2, 9.1).
 
 ### 1.6 Testomstandigheden
 
@@ -104,7 +104,7 @@ MTP is een techniek waarmee het model meerdere tokens per forward pass kan voors
 
 ### 1.7 Meettool
 
-Alle metingen zijn uitgevoerd met de opensourcetool **[CordatusAI/llm-benchmark](https://github.com/CordatusAI/llm-benchmark)**. Deze tool is een op Streamlit gebaseerde applicatie, ontworpen om de prestaties van LLM-inferentieservers (inference) te meten via de OpenAI-compatibele streaming-API.
+Alle metingen zijn uitgevoerd met de open-source **[LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark)**. Deze tool is een op Streamlit gebaseerde applicatie, ontworpen om de prestaties van LLM-inferentieservers (inference) te meten via de OpenAI-compatibele streaming-API.
 
 **Werkwijze:**
 
@@ -1043,7 +1043,7 @@ Elke map bevat 5 PNG-grafieken (TTFT, ITL, TPS, latentie, doorvoer), 5 interacti
 
 {% include company/block.html name="about_report" %}
 
-Alle metingen in dit rapport zijn uitgevoerd met de opensourcetool **[CordatusAI/llm-benchmark](https://github.com/CordatusAI/llm-benchmark)** van Openzeka, op een **NVIDIA DGX Spark (GB10)**-systeem.
+Alle metingen in dit rapport zijn uitgevoerd met de open-source **[LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark)** van Openzeka, op een **NVIDIA DGX Spark (GB10)**-systeem.
 
 {% include company/block.html name="contact_table" %}
 

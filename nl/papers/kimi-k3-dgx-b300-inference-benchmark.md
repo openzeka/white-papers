@@ -1,7 +1,7 @@
 ---
 title: Kimi K3-inferentiebenchmark op DGX-B300
 parent: White Papers
-nav_order: 20
+nav_order: 21
 lang: nl
 page_id: kimi-k3-dgx-b300-inference-benchmark
 date: 2026-07-30 08:27:02 +0300
@@ -136,7 +136,7 @@ en beperkt het nauwkeurigheidsverlies tot een minimum, terwijl de omvang van de 
 
 ### 2.4 Benchmarktool
 
-[CordatusAI/llm-benchmark](https://github.com/CordatusAI/llm-benchmark) — een interactieve tool
+[LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark) — een interactieve tool
 op basis van Streamlit die OpenAI-compatibele API's test.
 
 ### 2.5 Testparameters
@@ -583,7 +583,7 @@ Totaal aantal gebruikers berekend met `N = C_max x (1 + 45s / L_mean)`:
 
 ### 6.1 Wat deze benchmark doet
 
-[CordatusAI/llm-benchmark](https://github.com/CordatusAI/llm-benchmark) is ontworpen om LLM-inferentieservers
+[LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark) is ontworpen om LLM-inferentieservers
 **relatief te vergelijken**. De tool gebruikt een vaste workload (128/128 tokens) om **reproduceerbare**
 metingen te leveren.
 
@@ -789,7 +789,7 @@ De volgende grafieken zijn voor dit rapport gemaakt (map `karsilastirma-en/`):
 ---
 
 *Dit rapport is opgesteld op basis van metingen die zijn verricht met de tool
-[CordatusAI/llm-benchmark](https://github.com/CordatusAI/llm-benchmark).*
+[LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark).*
 *De deploymentcommando's zijn overgenomen uit de officiële Kimi K3-recipes van vLLM en SGLang.*
 *De grafieken zijn gemaakt met matplotlib 3.7.5 + plotly 6.8.0.*
 *Rapportdatum: juli 2026*

@@ -10,6 +10,7 @@
   "mtp_k": null,
   "tp": 8,
   "notes": "DSpark speculative. Draft model: Inferact/Kimi-K3-DSpark. 1.86x speedup at C1.",
+  "measured": "2026-07-28",
   "sources": [
     "https://whitepapers.openzeka.com/papers/kimi-k3-dgx-b300-inference-benchmark/"
   ],

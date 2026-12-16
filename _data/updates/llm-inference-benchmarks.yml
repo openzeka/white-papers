@@ -7,6 +7,13 @@
 # paper or explorer". Check with: python3 _tools/check_updates.py
 
 updates:
+  - date: 2026-12-16
+    type: method
+    sections: [long-prompt-estimates]
+    text:
+      en: "An opened row now also estimates one user's time to first token and decode speed for prompts of 1K to 64K tokens, starting from the run's 128-token measurement and shown with an error range. A Date column and a Measured filter show when each run was measured."
+      tr: "Açılan bir satır artık tek kullanıcının ilk token süresini ve decode hızını 1K ile 64K token arasındaki prompt'lar için de tahmin ediyor. Tahmin, çalıştırmanın 128 token'lık ölçümünden yola çıkıyor ve bir hata aralığıyla gösteriliyor. Tarih sütunu ve Ölçüm filtresi her çalıştırmanın ne zaman ölçüldüğünü gösteriyor."
+      nl: "Een geopende rij schat nu ook de tijd tot het eerste token en de decodesnelheid voor één gebruiker bij prompts van 1K tot 64K tokens, uitgaand van de meting van 128 tokens van de run en met een foutmarge. Een kolom Datum en een filter Gemeten tonen wanneer elke run is gemeten."
   - date: 2026-11-27
     type: method
     text:

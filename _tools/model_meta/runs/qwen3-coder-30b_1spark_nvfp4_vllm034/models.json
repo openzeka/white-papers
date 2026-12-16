@@ -1,0 +1,30 @@
+{
+  "object": "list",
+  "data": [
+    {
+      "id": "OPENZEKA/Qwen3-Coder-30B-A3B-Instruct-NVFP4",
+      "object": "model",
+      "created": 1797318150,
+      "owned_by": "vllm",
+      "root": "OPENZEKA/Qwen3-Coder-30B-A3B-Instruct-NVFP4",
+      "parent": null,
+      "max_model_len": 73728,
+      "permission": [
+        {
+          "id": "modelperm-8245868fdfdbab4a",
+          "object": "model_permission",
+          "created": 1797318150,
+          "allow_create_engine": false,
+          "allow_sampling": true,
+          "allow_logprobs": true,
+          "allow_search_indices": false,
+          "allow_view": true,
+          "allow_fine_tuning": false,
+          "organization": "*",
+          "group": null,
+          "is_blocking": false
+        }
+      ]
+    }
+  ]
+}

@@ -24,6 +24,110 @@
 # Running text names no company.
 # Check with: python3 _tools/check_changelog.py
 
+- date: 2026-12-16
+  type: paper
+  page: how-llm-inference-works
+  text:
+    en: "An engineering guide to what sets time to first token and decode speed in LLM inference, built up mechanism by mechanism into an experimental estimator that extends the LLM Inference Benchmark Explorer's 128-token measurements to prompts of up to 64K tokens, with long-prompt measurements on DGX Spark and a test on models the estimator was not fitted on."
+    tr: "LLM çıkarımında ilk token süresini ve decode hızını neyin belirlediğini açıklayan bir mühendislik rehberi. Mekanizmalar adım adım deneysel bir tahmin modeline dönüşüyor; bu model LLM Çıkarım Benchmark Gezgini'nin 128 token'lık ölçümlerini 64K token'a kadar prompt'lara genişletiyor. DGX Spark'ta uzun prompt ölçümleri ve kalibrasyonda kullanılmayan modellerle yapılan bir test de yer alıyor."
+    nl: "Een technische gids over wat de tijd tot het eerste token en de decodesnelheid bij LLM-inferentie bepaalt, mechanisme voor mechanisme opgebouwd tot een experimenteel schattingsmodel dat de metingen van 128 tokens uit de LLM Inference Benchmark Explorer doortrekt naar prompts tot 64K tokens, met metingen met lange prompts op DGX Spark en een test op modellen waarop het schattingsmodel niet is gefit."
+
+- date: 2026-12-16
+  type: benchmarks
+  run: gemma-4-26b_1spark_fp16_vllm034_mtp
+  text:
+    en: "Gemma-4-26B-A4B-it on a single DGX Spark: FP16 weights served with vLLM 0.34.0, with MTP speculative decoding (k=3), measured up to 64 concurrent requests."
+    tr: "Gemma-4-26B-A4B-it, tek bir DGX Spark üzerinde: FP16 ağırlıklar vLLM 0.34.0 ile sunuldu; MTP spekülatif kod çözme (k=3) ile 64 eşzamanlı isteğe kadar ölçüldü."
+    nl: "Gemma-4-26B-A4B-it op één DGX Spark: FP16-gewichten geserveerd met vLLM 0.34.0, met MTP-speculatieve decodering (k=3), gemeten tot 64 gelijktijdige verzoeken."
+
+- date: 2026-12-16
+  type: benchmarks
+  run: gemma-4-31b_1spark_nvfp4_vllm_eugr
+  text:
+    en: "Gemma-4-31B-it on a single DGX Spark: NVFP4 weights served with a community nightly build of vLLM (0.30.1rc1), measured up to 64 concurrent requests."
+    tr: "Gemma-4-31B-it, tek bir DGX Spark üzerinde: NVFP4 ağırlıklar vLLM'in topluluk nightly derlemesiyle (0.30.1rc1) sunuldu; 64 eşzamanlı isteğe kadar ölçüldü."
+    nl: "Gemma-4-31B-it op één DGX Spark: NVFP4-gewichten geserveerd met een nightly communitybuild van vLLM (0.30.1rc1), gemeten tot 64 gelijktijdige verzoeken."
+
+- date: 2026-12-16
+  type: benchmarks
+  run: gpt-oss-120b_1spark_mxfp4_vllm034
+  text:
+    en: "GPT-OSS 120B on a single DGX Spark: MXFP4 weights served with stock vLLM 0.34.0, measured up to 32 concurrent requests."
+    tr: "GPT-OSS 120B, tek bir DGX Spark üzerinde: MXFP4 ağırlıklar standart vLLM 0.34.0 ile sunuldu; 32 eşzamanlı isteğe kadar ölçüldü."
+    nl: "GPT-OSS 120B op één DGX Spark: MXFP4-gewichten geserveerd met standaard vLLM 0.34.0, gemeten tot 32 gelijktijdige verzoeken."
+
+- date: 2026-12-16
+  type: benchmarks
+  run: muse-glimmer-30b_1spark_sglang0520
+  text:
+    en: "Muse-Glimmer-30B on a single DGX Spark: BF16 weights served with SGLang 0.5.20, measured up to 64 concurrent requests."
+    tr: "Muse-Glimmer-30B, tek bir DGX Spark üzerinde: BF16 ağırlıklar SGLang 0.5.20 ile sunuldu; 64 eşzamanlı isteğe kadar ölçüldü."
+    nl: "Muse-Glimmer-30B op één DGX Spark: BF16-gewichten geserveerd met SGLang 0.5.20, gemeten tot 64 gelijktijdige verzoeken."
+
+- date: 2026-12-16
+  type: benchmarks
+  run: qwen3-4b_1spark_nvfp4_vllm034
+  text:
+    en: "Qwen3-4B-Instruct-2507 on a single DGX Spark: NVFP4 weights served with vLLM 0.34.0, measured up to 32 concurrent requests."
+    tr: "Qwen3-4B-Instruct-2507, tek bir DGX Spark üzerinde: NVFP4 ağırlıklar vLLM 0.34.0 ile sunuldu; 32 eşzamanlı isteğe kadar ölçüldü."
+    nl: "Qwen3-4B-Instruct-2507 op één DGX Spark: NVFP4-gewichten geserveerd met vLLM 0.34.0, gemeten tot 32 gelijktijdige verzoeken."
+
+- date: 2026-12-16
+  type: benchmarks
+  run: qwen3-coder-30b_1spark_nvfp4_vllm034
+  text:
+    en: "Qwen3-Coder-30B-A3B-Instruct on a single DGX Spark: NVFP4 weights served with vLLM 0.34.0, measured up to 64 concurrent requests."
+    tr: "Qwen3-Coder-30B-A3B-Instruct, tek bir DGX Spark üzerinde: NVFP4 ağırlıklar vLLM 0.34.0 ile sunuldu; 64 eşzamanlı isteğe kadar ölçüldü."
+    nl: "Qwen3-Coder-30B-A3B-Instruct op één DGX Spark: NVFP4-gewichten geserveerd met vLLM 0.34.0, gemeten tot 64 gelijktijdige verzoeken."
+
+- date: 2026-12-16
+  type: benchmarks
+  run: qwen3.6-35b-a3b_1spark_fp8_vllm_mtp_0221
+  text:
+    en: "Qwen3.6-35B-A3B on a single DGX Spark: FP8 weights served with vLLM 0.22.1, with MTP speculative decoding (k=3), measured up to 64 concurrent requests."
+    tr: "Qwen3.6-35B-A3B, tek bir DGX Spark üzerinde: FP8 ağırlıklar vLLM 0.22.1 ile sunuldu; MTP spekülatif kod çözme (k=3) ile 64 eşzamanlı isteğe kadar ölçüldü."
+    nl: "Qwen3.6-35B-A3B op één DGX Spark: FP8-gewichten geserveerd met vLLM 0.22.1, met MTP-speculatieve decodering (k=3), gemeten tot 64 gelijktijdige verzoeken."
+
+- date: 2026-12-16
+  type: benchmarks
+  run: gemma-4-31b_2spark_nvfp4_vllm_eugr
+  text:
+    en: "Gemma-4-31B-it on two DGX Sparks: NVFP4 weights served with a community nightly build of vLLM (0.30.1rc1) at TP=2, measured up to 64 concurrent requests."
+    tr: "Gemma-4-31B-it, iki DGX Spark üzerinde: NVFP4 ağırlıklar vLLM'in topluluk nightly derlemesiyle (0.30.1rc1) TP=2 olarak sunuldu; 64 eşzamanlı isteğe kadar ölçüldü."
+    nl: "Gemma-4-31B-it op twee DGX Sparks: NVFP4-gewichten geserveerd met een nightly communitybuild van vLLM (0.30.1rc1) op TP=2, gemeten tot 64 gelijktijdige verzoeken."
+
+- date: 2026-12-16
+  type: benchmarks
+  run: mimo-v2.6-flash-rl_2spark_fp4_vllm_256k_c1c8
+  text:
+    en: "MiMo-V2.6-Flash-RL (310B) on two DGX Sparks: FP4 weights served with vLLM at TP=2, with DFlash speculative decoding (k=7) and a 256K context, measured at one and eight concurrent requests."
+    tr: "MiMo-V2.6-Flash-RL (310B), iki DGX Spark üzerinde: FP4 ağırlıklar vLLM ile TP=2 olarak sunuldu; DFlash spekülatif kod çözme (k=7) ve 256K bağlam ile bir ve sekiz eşzamanlı istekte ölçüldü."
+    nl: "MiMo-V2.6-Flash-RL (310B) op twee DGX Sparks: FP4-gewichten geserveerd met vLLM op TP=2, met DFlash speculatieve decodering (k=7) en een context van 256K, gemeten bij één en acht gelijktijdige verzoeken."
+
+- date: 2026-12-16
+  type: benchmarks
+  run: glm-5.3-flash_4spark_fp8_sglang_dflash2
+  text:
+    en: "GLM-5.3-Flash on four DGX Sparks: FP8 weights served with SGLang at TP=4, with DFlash2 speculative decoding (k=7), measured up to 8 concurrent requests."
+    tr: "GLM-5.3-Flash, dört DGX Spark üzerinde: FP8 ağırlıklar SGLang ile TP=4 olarak sunuldu; DFlash2 spekülatif kod çözme (k=7) ile 8 eşzamanlı isteğe kadar ölçüldü."
+    nl: "GLM-5.3-Flash op vier DGX Sparks: FP8-gewichten geserveerd met SGLang op TP=4, met DFlash2 speculatieve decodering (k=7), gemeten tot 8 gelijktijdige verzoeken."
+
+- date: 2026-12-16
+  type: benchmarks
+  run: mimo-v2.6-flash-rl_4spark_fp4_vllm_500k_c1c8
+  text:
+    en: "MiMo-V2.6-Flash-RL (310B) on four DGX Sparks: FP4 weights served with vLLM at TP=4, with DFlash speculative decoding (k=7) and a 500K context, measured at one and eight concurrent requests."
+    tr: "MiMo-V2.6-Flash-RL (310B), dört DGX Spark üzerinde: FP4 ağırlıklar vLLM ile TP=4 olarak sunuldu; DFlash spekülatif kod çözme (k=7) ve 500K bağlam ile bir ve sekiz eşzamanlı istekte ölçüldü."
+    nl: "MiMo-V2.6-Flash-RL (310B) op vier DGX Sparks: FP4-gewichten geserveerd met vLLM op TP=4, met DFlash speculatieve decodering (k=7) en een context van 500K, gemeten bij één en acht gelijktijdige verzoeken."
+
+- date: 2026-12-16
+  type: benchmarks
+  run: qwen3.5-397b-a17b_4spark_int4_vllm034
+  text:
+    en: "Qwen3.5-397B-A17B on four DGX Sparks: INT4 weights served with vLLM 0.34.0 at TP=4, measured up to 64 concurrent requests."
+    tr: "Qwen3.5-397B-A17B, dört DGX Spark üzerinde: INT4 ağırlıklar vLLM 0.34.0 ile TP=4 olarak sunuldu; 64 eşzamanlı isteğe kadar ölçüldü."
+    nl: "Qwen3.5-397B-A17B op vier DGX Sparks: INT4-gewichten geserveerd met vLLM 0.34.0 op TP=4, gemeten tot 64 gelijktijdige verzoeken."
+
 - date: 2026-12-15
   type: benchmarks
   run: deepseek-v4.1-flash-1214_b300_fp8_vllm_tp2

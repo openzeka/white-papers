@@ -10,6 +10,7 @@
   "mtp_k": 5,
   "tp": 8,
   "notes": "V3 Final, 256K context, TP=8, EP, GMU 0.75, KV fp8_ds_mla",
+  "measured": null,
   "sources": [],
   "data_points": [
     {

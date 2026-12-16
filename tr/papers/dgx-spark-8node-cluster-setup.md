@@ -1,7 +1,7 @@
 ---
 title: DGX Spark 8-Node AI Cluster Kurulum Rehberi
 parent: White Papers
-nav_order: 10
+nav_order: 11
 lang: tr
 page_id: dgx-spark-8node-cluster-setup
 date: 2026-07-24 14:01:17 +0300
@@ -1016,7 +1016,7 @@ Model başladığında “Application startup complete.” şeklinde bir mesaj a
 
 **Benchmark Sonuçları**
 
-Bu şekilde ayağa kalkan modelde [linkte](https://github.com/CordatusAI/llm-benchmark) verdiğimiz benchmark aracıyla yapılan testler sonucunda elde edilen ortalama değerler şu şekildedir:
+Bu şekilde ayağa kalkan modelde [linkte](https://github.com/openzeka/llm-benchmark) verdiğimiz benchmark aracıyla yapılan testler sonucunda elde edilen ortalama değerler şu şekildedir:
 
 | Concurrency | Ortalama TTFT | Ortalama ITL |  Ortalama TPS | Ortalama Gecikme | p90 Gecikme |
 | ----------: | ------------: | -----------: | ------------: | ---------------: | ----------: |

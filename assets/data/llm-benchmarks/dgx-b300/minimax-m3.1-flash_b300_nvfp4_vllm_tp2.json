@@ -10,6 +10,7 @@
   "mtp_k": 8,
   "tp": 2,
   "notes": "DSpark k=8, 1M context. MXFP8 dense layers, NVFP4 experts. Model: MiniMaxAI/MiniMax-M3.1-Flash",
+  "measured": "2026-10-28",
   "sources": [],
   "data_points": [
     {

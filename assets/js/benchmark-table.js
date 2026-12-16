@@ -26,6 +26,8 @@
     searchModels: "Search models…",
     noMtp: "Off",
     withMtp: "On",
+    measured: "Measured",
+    measuredWithin: function (m) { return m === 1 ? "Last month" : "Last " + m + " months"; },
     resetFilters: "Reset All Filters",
 
     minTps: "Min TPS",
@@ -56,18 +58,21 @@
 
     /* Table */
     colModel: "Model",
-    colParams: "Parameters",
-    colIntel: "Intelligence Index",
+    colParams: "Para\u00ADmeters",
+    colIntel: "Intelli\u00ADgence Index",
     colDevice: "Device",
-    colQuant: "Quantization",
+    colQuant: "Quanti\u00ADzation",
     colTps: "TPS",
     colTtft: "TTFT",
     colMaxC: "Max C",
-    colChat: "Chat Capacity",
-    colAgentic: "Agentic Capacity",
+    colChat: "Chat Capa\u00ADcity",
+    colAgentic: "Agentic Capa\u00ADcity",
     colTp: "TP", colDp: "DP", colPp: "PP",
     colEngine: "Engine",
-    colMtp: "Speculative Decoding",
+    colMtp: "Specu\u00ADlative Decoding",
+    colDate: "Date",
+    measuredOn: function (d) { return "Benchmark measured: " + d; },
+    measuredUnknown: "Measurement date not recorded",
     yes: "Yes",
     users: "users",
     matching: "Matching Configurations",
@@ -114,7 +119,7 @@
     unitModule: "module",
 
     /* Expanded row */
-    detailC: "C", detailTtft: "TTFT (ms)", detailTps: "TPS (tok/s)", detailStatus: "Meets targets",
+    detailC: "Concur\u00ADrency (C)", detailTtft: "Time to First Token (TTFT)", detailTps: "Tokens per Second (TPS)", detailStatus: "Meets targets",
     statusMet: "Yes",
     maxcTag: "Max C",
     maxcTagTitle: "The highest measured level that meets your targets: this row's Max C.",
@@ -123,7 +128,6 @@
     rowTargetDefault: function (v, unit) { return "Default: " + v + " " + unit; },
     rowTargetsReset: "Back to the default targets",
     sweepNote: "Edit the targets to match your use; Max C and the capacity figures follow. A level that misses one is a measurement below your target, not a failed run.",
-    chartTarget: function (t) { return "Your TPS target: " + t + " tok/s"; },
     notes: "Notes:",
     downloadChart: "Download Chart",
     chartFileSuffix: "-chart.png",
@@ -132,7 +136,7 @@
     aggLabel: "Aggregate TPS",
     leftAxis: " — left axis",
     rightAxis: " — right axis",
-    xTitle: "Number of Concurrent Requests",
+    xTitle: "Concurrency C (requests at once) — 128-token prompt",
 
     /* TPS speed preview */
     previewHeading: "What this speed looks like",
@@ -145,6 +149,39 @@
     previewDisclaimer: "This is an approximate simulation designed to visualize the selected TPS value. Actual response experience may vary depending on TTFT, output length, and application behavior.",
     sampleText: "Running a large language model on your own hardware means the response speed depends on the accelerator, the quantization format and how many people are using the system at the same time. At low token rates the text appears word by word and the wait becomes noticeable, so the interface feels like it is thinking out loud. As the rate increases the reply arrives faster than most people can read it, and the experience changes character entirely: instead of watching the answer being assembled, you simply read it. Somewhere between those two extremes is the point where a chat assistant stops feeling like a machine you are waiting on and starts feeling like a tool that keeps up with you. Where exactly that point falls depends on the task. Skimming a short answer tolerates far less speed than reading a long technical explanation, and a background job that nobody watches tolerates less still.",
 
+    /* Estimates at longer prompts */
+    promptLength: "Prompt length",
+    lengthMeasured: "128 · measured",
+    estColSuffix: function (len) { return " · " + len; },
+    estModeNote: function (len) { return "Prompt length " + len + ", one user: TPS and TTFT are estimates (≈) with their error range, assuming an FP8 KV cache. B300, RTX PRO 6000 and Thor rows are scenarios: they use efficiencies fitted on DGX Spark, so their ranges are wider. Max C and capacity do not change with this setting: capacity already estimates chat and agentic sessions at the context lengths set in the assumptions."; },
+    concDisabled: "Estimates are for one user (C = 1). Choose 128 to compare concurrency levels.",
+    at128: "128",
+    at128Title: "Measured by concurrency with 128-token prompts; not estimated for longer prompts.",
+    estCellTitle: function (len, lo, hi, unit, basis) { return "C = 1 · " + len + "-token prompt · estimate, error range " + lo + "–" + hi + " " + unit + ". " + basis; },
+    estBasisValidated: "Experimental estimate, calibrated on DGX Spark, for the configuration as recorded in this row. Plain decode carried over well from matched short measurements; a row measured on an older engine build, or one that uses speculative decoding, can be much further off. TTFT is a rough guide: measure one long prompt before sizing against a latency target.",
+    estBasisTransferred: "Scenario · this device uses the estimation efficiencies fitted on DGX Spark with its own datasheet peaks; its ranges are wider until it is measured.",
+    estNone: "No estimate for this configuration at this prompt length yet.",
+    estWithheld: "No long-prompt estimate for this row",
+    estWhy: { precision_conflict: "Its measured speed does not fit the weight format on record, so the estimate would start from the wrong model size.", offload: "Part of the model is read from host memory, which the estimator does not model.", expert_parallel: "Its experts are placed whole on different devices (expert parallelism), which the estimator does not model.", layout: "The estimator cannot read this model’s attention layout." },
+    estIf: { replica: "Assumes one of the data-parallel replicas serves the request alone.", precision: "Assumes BF16 weights: the run did not record its weight format.", lookup: "This model also looks up large embedding tables, whose reads are not timed.", sparse: "This model’s sparse attention is modelled from its configuration, not from a kernel trace." },
+    estNote: function (out) { return "Estimated from this row’s measured 128-token values, datasheet peaks and efficiencies fitted on DGX Spark for well-optimised software: one user, the benchmark’s prompts made longer, " + out + " output tokens and an FP8 KV cache, as in the capacity calculation (a BF16 cache would slow decode at long contexts about twice as fast). Max C and capacity do not change with prompt length: capacity already estimates chat and agentic sessions at the context lengths set in the assumptions (16K and 64K by default), from the KV memory those contexts need and from Max C, whose speed targets are treated as usability limits that carry over to longer prompts."; },
+    estPaperLink: "How the estimates are made",
+    estSpecNote: function (ratio, own) { var p = Math.round(Math.abs(1 - 1 / ratio) * 100); return "On the benchmark’s padded prompts, speculative decode at about 1K is " + p + "% " + (ratio >= 1 ? "slower" : "faster") + (own ? " on this configuration" : " using the median of measured configurations") + " than at 128 tokens. The length adjustment is empirical; it does not isolate acceptance from verification and drafting cost."; },
+    estDocsNote: function (ratio) { var p = ratio >= 1 ? Math.round((1 - 1 / ratio) * 100) : Math.round((1 / ratio - 1) * 100); return "The hover text of each TPS estimate also gives our technical-document workload, measured on this configuration: section-by-section summaries of long technical papers and manuals, about " + p + "% " + (ratio >= 1 ? "slower" : "faster") + " than at 128 tokens. Content moves the speed either way, depending on the model and its draft.";},
+    sweepCaption: "Measured — TPS and TTFT by concurrency",
+    sweepSub: "Fixed 128-token prompts · 128 in, 128 out",
+    concChartTitle: "Measured — TPS and aggregate TPS by concurrency",
+    concChartSub: "Fixed 128-token prompts · 128 in, 128 out",
+    estTableTitle: "Estimated — TPS and TTFT by prompt length",
+    estTableSub: function (out) { return "One user (C = 1) · longer prompts · " + out + " out"; },
+    estColLength: "Prompt (tokens)",
+    estRowMeasured: "measured",
+    estCellTip: function (lo, hi, unit) { return "Estimate · error range " + lo + "–" + hi + " " + unit; },
+    estDocsTip: function (v) { return "technical documents ≈ " + v + " tok/s"; },
+    previewEstSub: function (len, n) { return "▶ " + len + " · " + n + " tok/s"; },
+    previewEstLabel: function (len) { return "Play the speed at a " + len + "-token prompt"; },
+    tipConc: function (c) { return "C = " + c + " · 128-token prompt"; },
+
     /* Tooltips */
     tip: {
       model: "<strong>Model</strong><p>The large language model being served.</p><p>A row is a whole deployment, so the same model appears in several rows with different hardware, format, engine or parallelism.</p>",
@@ -153,13 +190,14 @@
       device: "<strong>Device</strong><p>The hardware the run used, and how many units served the model together.</p><p>4× DGX Spark means four machines serving one model as a single system.</p>",
       quant: "<strong>Quantization</strong><p>The number format the weights are stored in.</p><p>Fewer bits per weight means less memory and usually more speed, at some risk to quality. BF16 and FP16 are full precision, FP8 and MXFP8 use 8 bits, and NVFP4, MXFP4, FP4, INT4 and AWQ use 4.</p>",
       tps: "<strong>TPS — tokens per second</strong><p>How fast one request’s reply is produced at the selected concurrency. A token is about three quarters of a word.</p><p>Per request, not in total: at C=8, each of the eight requests gets this rate. Mean of ten rounds with 128-token prompts and replies. Higher is better.</p>",
-      ttft: "<strong>TTFT — time to first token</strong><p>How long a request waits for its first token at the selected concurrency, in milliseconds.</p><p>Mean of ten rounds with 128-token prompts; longer prompts take roughly proportionally longer. Lower is better.</p>",
+      ttft: "<strong>TTFT — time to first token</strong><p>How long a request waits for its first token at the selected concurrency, in milliseconds.</p><p>Mean of ten rounds with 128-token prompts. Longer prompts take longer; the Prompt length buttons show estimates. Lower is better.</p>",
       maxc: "<strong>Max C — maximum supported concurrency</strong><p>The highest measured concurrency at which both your TTFT and your TPS target are met. It counts simultaneous requests, not people.</p><p>It follows your targets: tighten one and Max C can fall. 0 means no measured level passes.</p><p>A plus (64+) means even the highest level tested passed, so the real maximum is higher than measured.</p>",
       chat: "<strong>Chat Capacity</strong><p>Roughly how many people can use this configuration for chat at once — the smaller of two estimates:</p><p><strong>Speed:</strong> Max C × Chat Usage Multiplier, because chat users spend most of their time reading and typing.<br><strong>Memory:</strong> how many sessions of the Chat Context Length fit in the KV cache.</p><p>A plus (256+) marks a speed figure from a run that never failed your targets: it is a minimum, because the speed limit was not reached.</p><p>The icon shows which one set the figure. An estimate, not a measured user count.</p>",
       agentic: "<strong>Agentic Capacity</strong><p>Roughly how many people can use this configuration at once for agentic work, where the model carries out multi-step tasks and tool calls — the smaller of two estimates:</p><p><strong>Speed:</strong> Max C × Agentic Usage Multiplier, lower than for chat because an agent keeps sending requests while it works.<br><strong>Memory:</strong> how many sessions of the Agentic Context Length fit in the KV cache.</p><p>A plus (256+) marks a speed figure from a run that never failed your targets: it is a minimum, because the speed limit was not reached.</p><p>The icon shows which one set the figure. An estimate, not a measured user count.</p>",
       par: "<strong>Parallelism — TP / DP / PP</strong><p>How the model is split across GPUs or machines.</p><p><strong>TP</strong> divides the work inside each layer, <strong>PP</strong> places different layers on different devices, and <strong>DP</strong> runs full copies that each serve their own requests. — means not used.</p>",
       engine: "<strong>Inference Engine</strong><p>The server software that loads the model and schedules requests, such as vLLM or SGLang.</p><p>It affects speed as much as the hardware does: the same model on the same hardware can differ measurably between engines.</p>",
       mtp: "<strong>Speculative Decoding</strong><p>The model drafts several tokens ahead and checks them in one pass; accepted tokens are kept, so the same output arrives sooner.</p><p>Yes means the run used it. The mechanism — MTP, a draft model or DSpark — and how far ahead it drafted are in the row’s notes.</p>",
+      date: "<strong>Date</strong><p>When the benchmark was measured (year and month), not when the model was released. Hover a date to see the day, where it is known. Click the header to sort; the first click puts the newest first.</p>",
 
       fConcurrency: "<strong>Concurrency</strong><p>The number of requests being processed at the same moment — a load level, not a number of people.</p><p>Chooses which measurement the TPS and TTFT columns show. Rows not measured at this level are hidden.</p>",
       fModel: "<strong>Model filter</strong><p>Shows only the chosen models. Pick several to compare them side by side.</p>",
@@ -167,6 +205,7 @@
       fDevice: "<strong>Device filter</strong><p>Shows only runs on the chosen hardware. Pick several to compare devices directly.</p>",
       fQuant: "<strong>Quantization filter</strong><p>Shows only the chosen weight formats. Pick FP8 and NVFP4 together to compare the two.</p>",
       fMtp: "<strong>Speculative Decoding filter</strong><p>Shows runs with speculative decoding on, off or both. Choose both to see what it gains.</p>",
+      fDate: "<strong>Measured filter</strong><p>Shows only runs measured within the chosen period before today. It goes by the benchmark date, not the model's release date. Runs without a recorded date are hidden while a period is chosen.</p>",
       fMinTps: "<strong>Minimum TPS</strong><p>Hides configurations whose per-request speed at the selected concurrency is below this.</p>",
       fMaxTtft: "<strong>Maximum TTFT</strong><p>Hides configurations whose first token takes longer than this at the selected concurrency.</p>",
       fMinChat: "<strong>Minimum Chat Capacity</strong><p>Hides configurations estimated to serve fewer chat users than this. Counted in people.</p>",
@@ -181,7 +220,11 @@
       aEngineDiscrete: "<strong>Engine Memory Allocation — Discrete GPU</strong><p>The share of each GPU’s memory given to the inference engine, what vLLM calls <code>gpu_memory_utilization</code>.</p><p>Applies to DGX B300 and RTX PRO 6000.</p>",
       aEngineUnified: "<strong>Engine Memory Allocation — Unified Memory</strong><p>The same share where the CPU and GPU draw on one memory pool. The operating system runs in that pool too, so the default is lower.</p><p>Applies to DGX Spark and Jetson Thor.</p>",
       aShare: "<strong>Weights and KV Cache Share</strong><p>The part of the engine’s memory that holds the weights and the KV cache; the rest is working memory for activations.</p><p>KV cache = memory × allocation × this share − weights.</p>",
-      reset: "<strong>Reset All Filters</strong><p>Clears every filter and returns the targets and assumptions to their defaults.</p>"
+      reset: "<strong>Reset All Filters</strong><p>Clears every filter and returns the targets and assumptions to their defaults.</p>",
+
+      fLength: "<strong>Prompt length</strong><p>The prompt length the TPS and TTFT columns are shown for. 128 shows our measurements.</p><p>The longer lengths show estimates for one user, marked ≈. Each starts from the row's own 128-token measurement and adds the extra work a longer prompt costs, worked out from the hardware's datasheet values and the model's architecture.</p><p>Max C stays the 128-token measurement. The capacity columns are a sizing calculation and do not change with this setting.</p>",
+      estTps: "<strong>TPS — estimated</strong><p>Estimated decode speed for one user, the selected prompt length and 256 output tokens, for padded prompts like the benchmark's own. Cache growth and an empirical speculative correction set how it changes with length.</p><p>Acceptance depends on the draft–target pair, the particular context and sampling settings; it need not fall with length. This estimator does not predict acceptance for arbitrary prompts. Where a configuration was also measured with documents, a value's hover text gives that speed too. The range describes the reference workload, not all contexts.</p><p>Without speculation the range's upper edge can pass the 128-token TPS near 1K, because the same error factors apply at every length: decode itself does not get faster with a longer prompt, and that side reflects differences between measurement sessions. With speculative decoding a higher TPS can be real, as acceptance depends on the content.</p>",
+      estTtft: "<strong>TTFT — estimated</strong><p>The estimated wait for the first token when the prompt has the chosen length, in milliseconds. The whole prompt has to be processed first, so TTFT grows with its length, and faster than in proportion once attention dominates.</p><p>An estimate, not a measurement: one user, a prompt of the same kind as the 128-token test, only longer, and 256 output tokens. Hover a value for its likely range.</p>"
     }
   };
 
@@ -208,7 +251,12 @@
     devices: [],
     quants: [],
     mtp: "all",
-    concurrency: 1
+    /* Months back from today that the Measured filter keeps; 0 = all. */
+    measured: 0,
+    concurrency: 1,
+    /* Prompt length the TPS and TTFT columns show: 128 is the measurement,
+       anything else an estimate for one user (see estMode). */
+    length: 128
   };
   var sortCol = "tps";
   var sortDir = "desc";
@@ -219,6 +267,10 @@
   /* Set from data-bt-only: the id of the one run a permanent result page shows.
      The row is then drawn opened, with no filters, targets or collapsing. */
   var only = null;
+  /* Prompt-length estimates, from the file named by data-bt-estimates. Null
+     when the page names none (openzeka.com's embed) or it fails to load: the
+     length control and the estimate block are then simply not drawn. */
+  var estimates = null;
 
 
   var allDevices = [];
@@ -265,10 +317,19 @@
 
     container.innerHTML = '<div class="bt-loading">' + escapeHTML(S.loading) + "</div>";
 
+    var estSrc = container.getAttribute("data-bt-estimates");
+    var estLoad = estSrc ? fetch(estSrc)
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (e) { return e && e.rows && e.lengths ? e : null; })
+      .catch(function () { return null; }) : Promise.resolve(null);
+
     fetch(dataSource)
       .then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
         return r.json();
+      })
+      .then(function (data) {
+        return estLoad.then(function (est) { estimates = est; return data; });
       })
       .then(function (data) {
         rawData = data;
@@ -387,6 +448,248 @@
     }
     return null;
   }
+
+  /* ── Prompt-length estimates ──
+     At 128 the table is exactly the measurement, as before. At a longer
+     length the TPS and TTFT columns show the estimate for one user instead;
+     Max C and the capacity columns stay the 128-token measurement. */
+  function estMode() {
+    return !!estimates && !only && state.length !== 128;
+  }
+
+  function curC() {
+    return estMode() ? 1 : state.concurrency;
+  }
+
+  function estPoint(entry, n) {
+    var r = estimates && estimates.rows[entry.id];
+    if (!r || !r.points) return null;
+    for (var i = 0; i < r.points.length; i++) if (r.points[i].n === n) return r.points[i];
+    return null;
+  }
+
+  /* The value a TPS or TTFT cell shows, filters on and sorts by. */
+  function shown(entry, metric) {
+    if (!estMode()) return getMetricAtC(entry, state.concurrency, metric);
+    var p = estPoint(entry, state.length);
+    return p && p[metric] != null ? p[metric] : null;
+  }
+
+  function estBasis(entry) {
+    var r = estimates && estimates.rows[entry.id];
+    return r && r.basis === "validated" ? S.estBasisValidated : S.estBasisTransferred;
+  }
+
+  /* Why a row has no long-prompt estimate, or null when it has one: the
+     estimator withholds deployments its equations do not describe. */
+  function estWithheld(entry) {
+    var r = estimates && estimates.rows[entry.id];
+    return r && r.status === "withheld" ? S.estWithheld + ". " + (S.estWhy[r.reason] || "") : null;
+  }
+
+  function estCell(entry, metric) {
+    var p = estPoint(entry, state.length);
+    if (!p || p[metric] == null) {
+      return '<td class="bt-num bt-est-none" title="' + escapeHTML(estWithheld(entry) || S.estNone) + '"><span class="bt-muted">—</span></td>';
+    }
+    var isT = metric === "ttft_ms";
+    var f = isT ? function (v) { return fmtInt(v); } : function (v) { return fmt(v, 1); };
+    var lo = p[isT ? "ttft_lo" : "tps_lo"], hi = p[isT ? "ttft_hi" : "tps_hi"];
+    var title = S.estCellTitle(fmtTokens(state.length), lo != null ? f(lo) : "?", hi != null ? f(hi) : "?",
+      isT ? "ms" : "tok/s", estBasis(entry));
+    var r = estimates.rows[entry.id], pending = r.basis !== "validated";
+    return '<td class="bt-num bt-est' + (pending ? ' bt-est-pending' : '') + '" title="' + escapeHTML(title) + '">≈\u202f' + f(p[metric]) +
+      '<small class="bt-est-range">' + f(lo) + '–' + f(hi) + '</small></td>';
+  }
+
+  function paperUrl() {
+    if (!estimates || !estimates.paper) return null;
+    var translated = (estimates.paper_languages || ["en"]).indexOf(S.lang) >= 0;
+    return (translated && S.lang !== "en" ? "/" + S.lang : "") + estimates.paper;
+  }
+
+  /* ── Charts ──
+     The opened row's measured chart is drawn by chartCard() + chartOptions():
+     card, title block, legend, axis styling, tooltip and download button.
+     Colours keep one meaning: TPS blue, TTFT purple, aggregate TPS orange.
+     Long-prompt estimates are shown as a table (estBox), not as a chart. */
+  var BT_COLORS = {
+    tps: "#2196F3", ttft: "#7E57C2", agg: "#FF6D00", target: "#555555",
+    grid: "#eef0f3", axis: "#525f7a", meets: "#2e7d32", misses: "#d32f2f"
+  };
+
+  function rowLabel(entry) {
+    var dev = entry.device;
+    var par = [];
+    if (entry.tp != null && entry.tp !== 1) par.push("TP=" + entry.tp);
+    if (entry.dp != null && entry.dp !== 1) par.push("DP=" + entry.dp);
+    if (entry.pp != null && entry.pp !== 1) par.push("PP=" + entry.pp);
+    if (par.length) dev += " (" + par.join(", ") + ")";
+    var parts = [entry.model, dev, entry.quantization, entry.engine];
+    if (entry.mtp) parts.push(S.colMtp);
+    return parts.join(" · ");
+  }
+
+  function swatch(kind, color) {
+    if (kind === "line") return '<span class="bt-sw bt-sw-line" style="background:' + color + '"></span>';
+    if (kind === "dash") return '<span class="bt-sw bt-sw-dash" style="border-color:' + color + '"></span>';
+    if (kind === "band") return '<span class="bt-sw bt-sw-band" style="background:' + color + '"></span>';
+    if (kind === "dot") return '<span class="bt-sw bt-sw-dot" style="background:' + color + '"></span>';
+    if (kind === "dotted") return '<span class="bt-sw bt-sw-dotted" style="border-color:' + color + '"></span>';
+    if (kind === "ring") return '<span class="bt-sw bt-sw-ring" style="border-color:' + color + '"></span>';
+    return '<span class="bt-sw bt-sw-target" style="border-color:' + color + '"></span>';
+  }
+
+  function chartCard(entry, kind, o) {
+    var id = escapeHTML(entry.id) + "-" + kind;
+    var h = '<div class="bt-chart-card bt-fam" id="bt-chart-card-' + id + '">';
+    h += '<div class="bt-fam-top"><div class="bt-fam-heads">';
+    h += '<div class="bt-fam-title">' + escapeHTML(o.title) + "</div>";
+    h += '<div class="bt-fam-sub">' + escapeHTML(o.sub) + "</div>";
+    h += "</div>";
+    h += '<div class="bt-fam-actions">';
+    h += '<button type="button" class="bt-fam-dl" data-download="' + id + '" title="' + escapeHTML(S.downloadChart) +
+      '" aria-label="' + escapeHTML(S.downloadChart) + '">&#8595; PNG</button></div>';
+    h += "</div>";
+    h += '<div class="bt-fam-legend">' + o.legend.map(function (l) {
+      return '<span class="bt-fam-item' + (l[0] === "target" ? " bt-fam-target" : "") + '">' + swatch(l[0], l[1]) + escapeHTML(l[2]) + "</span>";
+    }).join("") + "</div>";
+    h += '<div class="bt-fam-canvas"><canvas id="bt-chart-' + id + '"></canvas></div>';
+    h += '<div class="bt-fam-footer"><span class="bt-fam-row">' + escapeHTML(rowLabel(entry)) + "</span>";
+    h += '<span class="bt-fam-logo-box"><img src="' + (logoPath || "logo.png") + '" alt="OpenZeka" class="bt-fam-logo"></span></div>';
+    h += "</div>";
+    return h;
+  }
+
+  function fontFamily() {
+    var c = document.querySelector(".bt-container");
+    return (c && getComputedStyle(c).fontFamily) || "sans-serif";
+  }
+
+  function axis(title, color, extra) {
+    var f = fontFamily();
+    var a = {
+      grid: { color: BT_COLORS.grid },
+      border: { color: "#d5dae1" },
+      ticks: { color: color || BT_COLORS.axis, font: { family: f, size: 11 } },
+      title: { display: !!title, text: title || "", color: color || BT_COLORS.axis,
+               font: { family: f, size: 12, weight: "600" }, padding: { top: 6, bottom: 2 } }
+    };
+    for (var k in extra) if (extra.hasOwnProperty(k)) a[k] = extra[k];
+    return a;
+  }
+
+  /* Hover: the nearest plotted point, within a generous radius. Every
+     dataset is drawn, so nothing invisible can win the hover and leave the
+     tooltip empty. */
+  function chartOptions(scales, tooltip, extra) {
+    var f = fontFamily();
+    var o = {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      layout: { padding: { top: 10, right: 10, bottom: 0, left: 0 } },
+      interaction: { mode: "nearest", intersect: false, axis: "xy" },
+      scales: scales,
+      plugins: {
+        legend: { display: false },
+        datalabels: { display: false },
+        tooltip: {
+          backgroundColor: "rgba(26,26,46,0.94)",
+          titleFont: { family: f, size: 12, weight: "600" },
+          bodyFont: { family: f, size: 12 },
+          padding: 8, boxPadding: 4, usePointStyle: true,
+          callbacks: tooltip.callbacks,
+          filter: tooltip.filter
+        }
+      }
+    };
+    for (var k in extra) if (extra.hasOwnProperty(k)) o.plugins[k] = extra[k];
+    /* Headroom above the highest point on every y-axis, so no point or value
+       label touches the top edge. */
+    for (var sk in scales) if (scales.hasOwnProperty(sk) && sk.charAt(0) === "y" && scales[sk].grace == null) scales[sk].grace = "12%";
+    return o;
+  }
+
+  /* A box heading in the one style every box of the opened row uses. */
+  function boxHead(title, sub, tipHtml, link) {
+    return '<div class="bt-box-head"><div class="bt-fam-title">' + escapeHTML(title) + (tipHtml ? " " + tip(tipHtml) : "") + "</div>" +
+      (sub ? '<div class="bt-fam-sub">' + escapeHTML(sub) + (link ? " · " + link : "") + "</div>" : "") + "</div>";
+  }
+
+  /* The speed preview of one table, under it in the same box. */
+  function previewBox() {
+    return '<div class="bt-detail-preview"><div class="bt-tps-preview-head"><span class="bt-tps-preview-title">' +
+      escapeHTML(S.previewRowHeading) + '</span><span class="bt-preview-sub" data-rowsub></span></div>' +
+      '<div class="bt-preview-text" data-rowtext></div>' +
+      '<p class="bt-preview-note">' + escapeHTML(S.previewPick) + "</p></div>";
+  }
+
+  /* The status cell of either table: which target a level misses, not
+     PASS/FAIL. */
+  function statusCell(ttftOk, tpsOk, tag) {
+    var passes = ttftOk && tpsOk, why = [];
+    if (!ttftOk) why.push("TTFT");
+    if (!tpsOk) why.push("TPS");
+    return '<td class="' + (passes ? "bt-detail-pass" : "bt-detail-miss") + '" title="' +
+      escapeHTML(passes ? S.targetMet : S.targetNotMet) + '">' +
+      (passes ? "✓ " + escapeHTML(S.statusMet) + (tag || "") : "✗ " + why.join(" + ")) + "</td>";
+  }
+
+  /* The estimates by prompt length, in exactly the measured sweep's form
+     the same heading style, the same targets row, the
+     same columns with the status last, and its own speed preview. The
+     measured 128-token row comes first; every estimate is marked ≈ and
+     carries its error range in its hover text. The basis and the notes
+     live in the heading's ⓘ. */
+  function estBox(entry) {
+    var r = estimates && estimates.rows[entry.id];
+    if (r && r.status === "withheld") {
+      return '<div class="bt-box bt-od-box bt-od-est">' + boxHead(S.estTableTitle, S.estTableSub(estimates.output_tokens || 256)) +
+        '<div class="bt-od-body"><p class="bt-est-withheld"><strong>' + escapeHTML(S.estWithheld) + ".</strong> " +
+        escapeHTML(S.estWhy[r.reason] || "") + "</p></div></div>";
+    }
+    if (!r || !r.points || !r.points.length) return "";
+    var out = estimates.output_tokens || 256;
+    var docs = entry.mtp && r.docs ? r.docs : null;
+    var c1 = null;
+    entry.data_points.forEach(function (p) { if (p.c === 1) c1 = p; });
+    var url = paperUrl();
+    var notes = "<p>" + escapeHTML(estBasis(entry)) + "</p>";
+    (r.conditions || []).forEach(function (c) { if (S.estIf[c]) notes += "<p>" + escapeHTML(S.estIf[c]) + "</p>"; });
+    if (entry.mtp && r.main) notes += "<p>" + escapeHTML(S.estSpecNote(r.main.ratio, r.main.basis === "own") +
+      (docs ? " " + S.estDocsNote(docs.ratio) : "")) + "</p>";
+    notes += "<p>" + escapeHTML(S.estNote(out)) + "</p>";
+    var sub = S.estTableSub(out);
+    var h = '<div class="bt-box bt-od-box bt-od-est">' + boxHead(S.estTableTitle, sub, notes,
+      url ? '<a class="bt-box-link" href="' + escapeHTML(url) + '">' + escapeHTML(S.estPaperLink) + "</a>" : "");
+    h += '<div class="bt-od-body"><div class="bt-sweep" data-row="' + escapeHTML(entry.id) + '">';
+    h += '<table class="bt-detail-table bt-od-table bt-est-table"><thead><tr><th>' + escapeHTML(S.estColLength) + "</th><th>" +
+      escapeHTML(S.detailTtft) + "</th><th>" + escapeHTML(S.detailTps) + '</th><th class="bt-sweep-status">' +
+      escapeHTML(S.detailStatus) + "</th></tr>" + sweepTargets() + "</thead><tbody>";
+    function row(len, ttft, tps, cells, tipT, tipP, measured) {
+      var ttftOk = ttftMeets(ttft), tpsOk = tpsMeets(tps);
+      return '<tr class="bt-dp-row' + (measured ? " bt-est-measured" : "") + '" data-tps="' + tps + '" data-len="' + len +
+        '" data-est="' + (measured ? "" : "1") + '" tabindex="0" role="button" aria-label="' + escapeHTML(S.previewEstLabel(fmtTokens(len))) + '">' +
+        "<td>" + escapeHTML(fmtTokens(len)) + (measured ? ' <span class="bt-est-tag">' + escapeHTML(S.estRowMeasured) + "</span>" : "") + "</td>" +
+        '<td class="' + (ttftOk ? "bt-dp-good" : "bt-dp-miss") + '" title="' + escapeHTML(tipT) + '">' + cells[0] + "</td>" +
+        '<td class="bt-dp-tps ' + (tpsOk ? "bt-dp-good" : "bt-dp-miss") + '" title="' + escapeHTML(tipP) + '">' + cells[1] + "</td>" +
+        statusCell(ttftOk, tpsOk) + "</tr>";
+    }
+    if (c1) {
+      h += row(128, c1.ttft_ms, c1.tps, [fmt(c1.ttft_ms, 0), fmt(c1.tps, 2)],
+        ttftMeets(c1.ttft_ms) ? S.targetMet : S.targetNotMet, tpsMeets(c1.tps) ? S.targetMet : S.targetNotMet, true);
+    }
+    r.points.slice().sort(function (a, b) { return a.n - b.n; }).forEach(function (p) {
+      h += row(p.n, p.ttft_ms, p.tps, ["≈ " + fmtInt(p.ttft_ms), "≈ " + fmt(p.tps, 1)],
+        S.estCellTip(fmtInt(p.ttft_lo), fmtInt(p.ttft_hi), "ms"),
+        S.estCellTip(fmt(p.tps_lo, 1), fmt(p.tps_hi, 1), "tok/s") +
+          (docs && p.tps_docs != null ? " · " + S.estDocsTip(fmt(p.tps_docs, 1)) : ""));
+    });
+    h += "</tbody></table></div>" + previewBox() + "</div></div>";
+    return h;
+  }
+
 
   /* One definition of "meets the target" per metric, driving every coloured
      cell in both tables as well as Max C. A minimum of 20 tok/s is met by
@@ -615,7 +918,8 @@
     if (!el) return "";
     var d = sentenceData();
     if (!d) return el.innerHTML;
-    var html = explainParts(entry, d).map(function (p) { return "<p>" + p + "</p>"; }).join("");
+    var html = '<ul class="bt-explained-list">' +
+      explainParts(entry, d).map(function (p) { return "<li>" + p + "</li>"; }).join("") + "</ul>";
     var link = el.querySelector("a");
     if (link && link.parentNode) html += "<p>" + link.parentNode.innerHTML + "</p>";
     return html;
@@ -679,10 +983,19 @@
 
   function bold(v) { return "<strong>" + escapeHTML(v) + "</strong>"; }
 
-  /* A port of llm_text() in _plugins/visibility.rb — same sentences, same
-     choices — computed with the targets in force. "_set" templates say "your
-     chosen speed targets" once either target differs from the file's. */
+  /* The visible explanation leaves out the long-prompt estimates the
+     page's static copy ends with: the estimate table
+     beside the sweep already shows them. The static copy keeps them for
+     search engines and /llms-full.txt. */
   function explainParts(entry, d) {
+    return explainCore(entry, d);
+  }
+
+  /* A port of llm_text() in _plugins/visibility.rb without its estimate
+     sentences (est_parts) — same sentences, same choices — computed with the
+     targets in force. "_set" templates say "your
+     chosen speed targets" once either target differs from the file's. */
+  function explainCore(entry, d) {
     var t = d.t, lang = d.lang;
     var par = [["TP", entry.tp], ["DP", entry.dp], ["PP", entry.pp]]
       .filter(function (x) { return x[1] != null && x[1] !== 1; })
@@ -751,37 +1064,40 @@
      renderTable() rebuilds the row, which would throw the cursor out of the
      field halfway through typing "1500". Focus is put back afterwards. */
   function wireRowTargets(entry, container) {
-    var box = container.querySelector('.bt-sweep[data-row="' + CSS.escape(entry.id) + '"]');
-    if (!box) return;
-    function refocus(sel) {
-      var nb = container.querySelector('.bt-sweep[data-row="' + CSS.escape(entry.id) + '"]');
-      var el = nb && nb.querySelector(sel);
+    var sel = '.bt-sweep[data-row="' + CSS.escape(entry.id) + '"]';
+    var boxes = container.querySelectorAll(sel);
+    function refocus(i, q) {
+      var nb = container.querySelectorAll(sel)[i];
+      var el = nb && nb.querySelector(q);
       if (el) el.focus({ preventScroll: true });
     }
-    box.querySelectorAll("input[data-row-target]").forEach(function (input) {
-      var key = input.getAttribute("data-row-target");
-      function apply() {
-        if (!document.contains(input)) return;
-        var v = parseFloat(input.value);
-        if (isNaN(v) || v < 1 || v !== Math.floor(v)) { input.value = shownTarget(key); return; }
-        if (v === config[key]) return;
-        setSpeedTarget(container, key, v);
+    boxes.forEach(function (box, bi) {
+      box.querySelectorAll("input[data-row-target]").forEach(function (input) {
+        var key = input.getAttribute("data-row-target");
+        function apply() {
+          if (!document.contains(input)) return;
+          var v = parseFloat(input.value);
+          if (isNaN(v) || v < 1 || v !== Math.floor(v)) { input.value = shownTarget(key); return; }
+          if (v === config[key]) return;
+          setSpeedTarget(container, key, v);
+          renderTable(container);
+          refocus(bi, '[data-row-target="' + key + '"]');
+        }
+        input.addEventListener("change", apply);
+        input.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") { e.preventDefault(); apply(); }
+        });
+      });
+      var reset = box.querySelector(".bt-sweep-reset");
+      if (reset) reset.addEventListener("click", function () {
+        setSpeedTarget(container, "ttft_threshold_ms", fileConfig.ttft_threshold_ms);
+        setSpeedTarget(container, "tps_threshold", fileConfig.tps_threshold);
         renderTable(container);
-        refocus('[data-row-target="' + key + '"]');
-      }
-      input.addEventListener("change", apply);
-      input.addEventListener("keydown", function (e) {
-        if (e.key === "Enter") { e.preventDefault(); apply(); }
+        refocus(bi, '[data-row-target="ttft_threshold_ms"]');
       });
     });
-    var reset = box.querySelector(".bt-sweep-reset");
-    if (reset) reset.addEventListener("click", function () {
-      setSpeedTarget(container, "ttft_threshold_ms", fileConfig.ttft_threshold_ms);
-      setSpeedTarget(container, "tps_threshold", fileConfig.tps_threshold);
-      renderTable(container);
-      refocus('[data-row-target="ttft_threshold_ms"]');
-    });
   }
+
 
   /* One speed target changed from inside a row: keep the targets panel's
      field, and its speed preview, in step with it. */
@@ -942,8 +1258,26 @@
     mtp += "</div>";
     html += row(S.mtp, S.tip.fMtp, mtp);
 
+    var mea = '<div class="bt-filter-buttons" id="bt-filter-measured">';
+    mea += '<button type="button" class="bt-btn bt-active" data-measured="0">' + escapeHTML(S.all) + "</button>";
+    MEASURED_WINDOWS.forEach(function (m) {
+      mea += '<button type="button" class="bt-btn" data-measured="' + m + '">' + escapeHTML(S.measuredWithin(m)) + "</button>";
+    });
+    mea += "</div>";
+    html += row(S.measured, S.tip.fDate, mea);
+
     /* Concurrency leads — it frames every number in the table — and the two
        performance sliders read against it, so they share a row. */
+    if (estimates) {
+      var len = '<div class="bt-filter-buttons" id="bt-filter-length">';
+      [128].concat(estimates.lengths).forEach(function (n) {
+        len += '<button type="button" class="bt-btn' + (n === state.length ? " bt-active" : "") +
+          '" data-len="' + n + '">' + escapeHTML(n === 128 ? S.lengthMeasured : fmtTokens(n)) + "</button>";
+      });
+      len += "</div>";
+      html += row(S.promptLength, S.tip.fLength, len, "bt-filter-row-length");
+    }
+
     var perf = '<div class="bt-filter-row bt-filter-row-perf">';
     perf += '<span class="bt-filter-label">' + escapeHTML(S.concurrency) + tip(S.tip.fConcurrency) + "</span>";
     perf += '<div class="bt-filter-buttons" id="bt-filter-concurrency">';
@@ -952,6 +1286,7 @@
         '" data-conc="' + c + '">C=' + c + "</button>";
     });
     perf += "</div>";
+    if (estimates) perf += '<span class="bt-conc-note" id="bt-conc-note" hidden>' + escapeHTML(S.concDisabled) + "</span>";
     /* label and slider travel together so the row wraps cleanly */
     perf += '<div class="bt-perf-item"><span class="bt-filter-label bt-inline-label">' +
       escapeHTML(S.minTps) + tip(S.tip.fMinTps) + "</span>" +
@@ -1112,7 +1447,7 @@
   }
 
   function syncSliderLabels(container) {
-    var c = state.concurrency;
+    var c = curC();
     var tps = container.querySelector("#bt-min-tps").value;
     var ttft = parseInt(container.querySelector("#bt-max-ttft").value, 10);
     container.querySelector("#bt-min-tps-val").textContent = tps + S.atC(c);
@@ -1210,11 +1545,28 @@
       });
     });
 
+    container.querySelectorAll("[data-measured]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.measured = +btn.getAttribute("data-measured");
+        paintMeasured(container);
+        renderTable(container);
+      });
+    });
+
     container.querySelectorAll("[data-conc]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         container.querySelectorAll("[data-conc]").forEach(function (b) { b.classList.remove("bt-active"); });
         btn.classList.add("bt-active");
         state.concurrency = parseInt(btn.getAttribute("data-conc"), 10);
+        syncSliderLabels(container);
+        renderTable(container);
+      });
+    });
+
+    container.querySelectorAll("[data-len]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.length = parseInt(btn.getAttribute("data-len"), 10);
+        paintLength(container);
         syncSliderLabels(container);
         renderTable(container);
       });
@@ -1234,13 +1586,38 @@
     syncSliderLabels(container);
   }
 
+  /* The length buttons, and the concurrency buttons they override: an
+     estimate is for one user, so concurrency is set aside, not mixed in. */
+  function paintLength(container) {
+    container.querySelectorAll("[data-len]").forEach(function (b) {
+      b.classList.toggle("bt-active", b.getAttribute("data-len") === String(state.length));
+    });
+    var est = estMode();
+    container.querySelectorAll("[data-conc]").forEach(function (b) {
+      b.disabled = est;
+      b.classList.toggle("bt-disabled", est);
+    });
+    var note = container.querySelector("#bt-conc-note");
+    if (note) note.hidden = !est;
+  }
+
+  function paintMeasured(container) {
+    container.querySelectorAll("[data-measured]").forEach(function (b) {
+      b.classList.toggle("bt-active", +b.getAttribute("data-measured") === state.measured);
+    });
+  }
+
   /* One reset for everything. A separate "reset assumptions" action would make
      the user reason about which of two buttons they need. */
   function resetAll(container) {
     state.devices = [];
     state.quants = [];
     state.mtp = "all";
+    state.measured = 0;
+    paintMeasured(container);
     state.concurrency = 1;
+    state.length = 128;
+    paintLength(container);
     repaint.device();
     repaint.quant();
 
@@ -1408,41 +1785,49 @@
      table is currently showing, so it opens on the number the reader was
      already looking at. */
   function wireRowPreview(entry, container) {
-    var textEl = container.querySelector('[data-rowtext="' + CSS.escape(entry.id) + '"]');
-    var subEl = container.querySelector('[data-rowsub="' + CSS.escape(entry.id) + '"]');
-    if (!textEl || !subEl) return;
-    var detail = textEl.closest(".bt-detail-content");
-    var dpRows = detail.querySelectorAll("tr.bt-dp-row");
+    var any = container.querySelector('.bt-sweep[data-row="' + CSS.escape(entry.id) + '"]');
+    if (!any) return;
+    any.closest(".bt-detail-content").querySelectorAll(".bt-od-box").forEach(function (box) {
+      var textEl = box.querySelector("[data-rowtext]");
+      var subEl = box.querySelector("[data-rowsub]");
+      var dpRows = box.querySelectorAll("tr.bt-dp-row");
+      if (!textEl || !subEl || !dpRows.length) return;
 
-    function pick(tr) {
-      dpRows.forEach(function (r) { r.classList.remove("bt-dp-active"); });
-      tr.classList.add("bt-dp-active");
-      var tps = parseFloat(tr.getAttribute("data-tps"));
-      var c = tr.getAttribute("data-c");
-      /* The same figure, to the same decimals, as the framed row's TPS cell,
-         in a chip framed like that row: the link between the two is visible. */
-      subEl.textContent = S.previewRowSub(c, fmt(tps, 2));
-      /* Match the colour of the TPS cell it came from, so the heading does not
-         read as approval of a speed the table just marked red. */
-      subEl.classList.toggle("bt-sub-miss", !tpsMeets(tps));
-      if (isNaN(tps) || tps <= 0) { stopStream(textEl); textEl.textContent = ""; return; }
-      stream(textEl, tps);
-    }
+      function pick(tr) {
+        dpRows.forEach(function (r) { r.classList.remove("bt-dp-active"); });
+        tr.classList.add("bt-dp-active");
+        var tps = parseFloat(tr.getAttribute("data-tps"));
+        var len = tr.getAttribute("data-len");
+        /* The same figure, to the same decimals, as the framed row's TPS cell,
+           in a chip framed like that row: the link between the two is visible. */
+        subEl.textContent = len ? S.previewEstSub(fmtTokens(parseInt(len, 10)),
+          (tr.getAttribute("data-est") ? "≈ " + fmt(tps, 1) : fmt(tps, 2))) : S.previewRowSub(tr.getAttribute("data-c"), fmt(tps, 2));
+        /* Match the colour of the TPS cell it came from, so the heading does not
+           read as approval of a speed the table just marked amber. */
+        subEl.classList.toggle("bt-sub-miss", !tpsMeets(tps));
+        if (isNaN(tps) || tps <= 0) { stopStream(textEl); textEl.textContent = ""; return; }
+        stream(textEl, tps);
+      }
 
-    dpRows.forEach(function (tr) {
-      tr.addEventListener("click", function () { pick(tr); });
-      tr.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") { e.preventDefault(); pick(tr); }
+      dpRows.forEach(function (tr) {
+        tr.addEventListener("click", function () { pick(tr); });
+        tr.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") { e.preventDefault(); pick(tr); }
+        });
       });
-    });
 
-    var start = null;
-    dpRows.forEach(function (tr) {
-      if (tr.getAttribute("data-c") === String(state.concurrency)) start = tr;
+      /* Opens on what the reader was looking at: the table's concurrency, or
+         the chosen prompt length (the first estimate at 128). */
+      var start = null;
+      dpRows.forEach(function (tr) {
+        if (tr.getAttribute("data-c") === String(state.concurrency)) start = tr;
+        if (tr.getAttribute("data-len") === String(state.length > 128 ? state.length : -1)) start = tr;
+      });
+      if (!start) start = dpRows[0].getAttribute("data-len") && dpRows.length > 1 ? dpRows[1] : dpRows[0];
+      pick(start);
     });
-    if (!start && dpRows.length) start = dpRows[0];
-    if (start) pick(start);
   }
+
 
   /* One emitted piece is a whole word, but this page defines a token as
      roughly three quarters of a word, so a word is about 1.33 tokens.
@@ -1528,12 +1913,18 @@
       if (minParams > 0 && ep !== null && ep < minParams) return false;
       if (state.mtp === "none" && entry.mtp) return false;
       if (state.mtp === "with" && !entry.mtp) return false;
+      if (state.measured && !measuredWithin(entry, state.measured)) return false;
 
-      var tps = getMetricAtC(entry, state.concurrency, "tps");
-      var ttft = getMetricAtC(entry, state.concurrency, "ttft_ms");
-      if (tps === null) return false;
-      if (tps < minTps) return false;
-      if (ttft !== null && ttft > (maxTtft >= 10000 ? 99999 : maxTtft)) return false;
+      var tps = shown(entry, "tps");
+      var ttft = shown(entry, "ttft_ms");
+      /* A row with no estimate at the chosen length stays listed (as a dash)
+         unless a speed filter is set, which it could not be judged against. */
+      if (tps === null) {
+        if (!estMode() || minTps > 0 || maxTtft < 10000) return false;
+      } else {
+        if (tps < minTps) return false;
+        if (ttft !== null && maxTtft < 10000 && ttft > maxTtft) return false;   /* 10000 = no limit */
+      }
 
       if (getChatUsers(entry) < minChat) return false;
       if (getAgenticUsers(entry) < minAgentic) return false;
@@ -1550,6 +1941,27 @@
     return v == null ? '<span class="bt-muted">—</span>' : fmt(v, 1);
   }
 
+  /* The benchmark date ("measured": YYYY-MM-DD, or YYYY-MM where only the
+     month is known). A month-only date counts as its last day, so a window
+     never drops a run that may lie inside it. */
+  var MEASURED_WINDOWS = [1, 3, 6, 12];
+  function measuredEnd(entry) {
+    var m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(entry.measured || "");
+    if (!m) return null;
+    return m[3] ? new Date(+m[1], +m[2] - 1, +m[3], 23, 59, 59) : new Date(+m[1], +m[2], 0, 23, 59, 59);
+  }
+  function measuredWithin(entry, months) {
+    var end = measuredEnd(entry);
+    if (!end) return false;
+    var cut = new Date(); cut.setMonth(cut.getMonth() - months);
+    return end >= cut;
+  }
+  function dateCell(entry) {
+    var d = entry.measured;
+    if (!d) return '<td class="bt-num bt-date bt-muted" title="' + escapeHTML(S.measuredUnknown) + '">—</td>';
+    return '<td class="bt-num bt-date" title="' + escapeHTML(S.measuredOn(d)) + '">' + escapeHTML(d.slice(0, 7)) + "</td>";
+  }
+
   /* ── Rendering ── */
 
   function renderTable(container) {
@@ -1558,13 +1970,13 @@
     entries.sort(function (a, b) {
       var va, vb;
       if (sortCol === "tps") {
-        va = getMetricAtC(a, state.concurrency, "tps");
-        vb = getMetricAtC(b, state.concurrency, "tps");
+        va = shown(a, "tps");
+        vb = shown(b, "tps");
         if (va === null) va = -1;
         if (vb === null) vb = -1;
       } else if (sortCol === "ttft") {
-        va = getMetricAtC(a, state.concurrency, "ttft_ms");
-        vb = getMetricAtC(b, state.concurrency, "ttft_ms");
+        va = shown(a, "ttft_ms");
+        vb = shown(b, "ttft_ms");
         if (va === null) va = 99999;
         if (vb === null) vb = 99999;
       } else if (sortCol === "params") {
@@ -1579,6 +1991,13 @@
         if (va == null && vb == null) return 0;
         if (va == null) return 1;
         if (vb == null) return -1;
+      } else if (sortCol === "measured") {
+        /* ISO dates sort as strings; undated rows sink in both directions. */
+        va = a.measured; vb = b.measured;
+        if (!va && !vb) return 0;
+        if (!va) return 1;
+        if (!vb) return -1;
+        return sortDir === "asc" ? va.localeCompare(vb) : vb.localeCompare(va);
       } else if (sortCol === "maxc") {
         va = getMaxC(a); vb = getMaxC(b);
       } else if (sortCol === "chat") {
@@ -1606,7 +2025,8 @@
     var countEl = container.querySelector("#bt-results-count");
     if (countEl) {
       countEl.innerHTML = '<span class="bt-count"><span class="bt-count-label">' + escapeHTML(S.matching) + "</span> " +
-        S.matchingCount(entries.length, rawData.benchmarks.length) + "</span>" + capLegend(entries);
+        S.matchingCount(entries.length, rawData.benchmarks.length) + "</span>" + capLegend(entries) +
+        (estMode() ? '<span class="bt-est-mode-note">' + escapeHTML(S.estModeNote(fmtTokens(state.length))) + "</span>" : "");
     }
 
     var wrap = container.querySelector("#bt-table-wrap");
@@ -1615,18 +2035,21 @@
       return;
     }
 
-    var c = state.concurrency;
+    var c = curC();
+    var est = estMode();
+    var lenLabel = fmtTokens(state.length);
     var cols = [
+      { key: "measured",     label: S.colDate,    t: S.tip.date,    sortable: true,  num: true },
       { key: "model",        label: S.colModel,   t: S.tip.model,   sortable: true,  num: false, left: true },
       { key: "params",       label: S.colParams,  t: S.tip.params,  sortable: true,  num: true },
       { key: "intelligence_index", label: S.colIntel, t: S.tip.intel, sortable: true, num: true },
       { key: "device",       label: S.colDevice,  t: S.tip.device,  sortable: true,  num: false, left: true },
       { key: "quantization", label: S.colQuant,   t: S.tip.quant,   sortable: true,  num: false },
-      { key: "tps",          label: S.colTps + " @ C=" + c,  t: S.tip.tps,  sortable: true, num: true },
-      { key: "ttft",         label: S.colTtft + " @ C=" + c, t: S.tip.ttft, sortable: true, num: true },
-      { key: "maxc",         label: S.colMaxC,    t: S.tip.maxc,    sortable: true,  num: true  },
-      { key: "chat",         label: S.colChat,    t: S.tip.chat,    sortable: true,  num: true  },
-      { key: "agentic",      label: S.colAgentic, t: S.tip.agentic, sortable: true,  num: true  },
+      { key: "tps",          label: S.colTps + (est ? S.estColSuffix(lenLabel) : " @ C=" + c),  t: est ? S.tip.estTps : S.tip.tps,  sortable: true, num: true },
+      { key: "ttft",         label: S.colTtft + (est ? S.estColSuffix(lenLabel) : " @ C=" + c), t: est ? S.tip.estTtft : S.tip.ttft, sortable: true, num: true },
+      { key: "maxc",         label: S.colMaxC,    t: S.tip.maxc,    sortable: true,  num: true, at128: est },
+      { key: "chat",         label: S.colChat,    t: S.tip.chat,    sortable: true,  num: true, at128: est },
+      { key: "agentic",      label: S.colAgentic, t: S.tip.agentic, sortable: true,  num: true, at128: est },
       { key: "tp",           label: S.colTp,      t: S.tip.par,     sortable: true,  num: true  },
       { key: "dp",           label: S.colDp,      t: S.tip.par,     sortable: true,  num: true  },
       { key: "pp",           label: S.colPp,      t: S.tip.par,     sortable: true,  num: true  },
@@ -1650,7 +2073,9 @@
          table cannot silently re-align the wrong column. */
       if (col.left) classes.push("bt-th-left");
       html += '<th class="' + classes.join(" ") + '" data-col="' + col.key + '">' +
-        escapeHTML(col.label) + (col.t ? tip(col.t) : "") + "</th>";
+        escapeHTML(col.label) +
+        (col.at128 ? ' <span class="bt-at128" title="' + escapeHTML(S.at128Title) + '">' + escapeHTML(S.at128) + "</span>" : "") +
+        (col.t ? tip(col.t) : "") + "</th>";
     });
     html += "</tr></thead><tbody>";
 
@@ -1664,30 +2089,35 @@
         '<tr class="bt-row" data-id="' + escapeHTML(entry.id) + '" tabindex="0" role="button" aria-expanded="' +
         (isExpanded ? "true" : "false") + '" title="' + escapeHTML(S.viewDetails) + '">';
 
+      html += dateCell(entry);
       /* A break opportunity after every hyphen: the Model column is the only
-         one that may wrap, and only when the window is too narrow for the
-         whole table (see .bt-model in the stylesheet). */
+         one that may wrap, and only when the whole table does not fit its box
+         (fitNames below; .bt-names-wrap in the stylesheet). */
       html += '<td class="bt-left bt-model">' + escapeHTML(entry.model).replace(/-/g, "-<wbr>") + "</td>";
       html += '<td class="bt-num">' + escapeHTML(entry.params) + "</td>";
       html += '<td class="bt-num">' + idxCell(entry.intelligence_index) + "</td>";
-      html += '<td class="bt-left">' + escapeHTML(entry.device) + "</td>";
+      html += '<td class="bt-left bt-device">' + escapeHTML(entry.device) + "</td>";
       html += "<td>" + escapeHTML(entry.quantization) + "</td>";
 
-      var tpsCls = "bt-num", tpsTitle = "";
-      if (tps !== null) {
-        var tpsOk = tpsMeets(tps);
-        tpsCls += tpsOk ? " bt-good" : " bt-miss";
-        tpsTitle = ' title="' + escapeHTML(tpsOk ? S.targetMet : S.targetNotMet) + '"';
-      }
-      html += '<td class="' + tpsCls + '"' + tpsTitle + ">" + fmt(tps, 2) + "</td>";
+      if (est) {
+        html += estCell(entry, "tps") + estCell(entry, "ttft_ms");
+      } else {
+        var tpsCls = "bt-num", tpsTitle = "";
+        if (tps !== null) {
+          var tpsOk = tpsMeets(tps);
+          tpsCls += tpsOk ? " bt-good" : " bt-miss";
+          tpsTitle = ' title="' + escapeHTML(tpsOk ? S.targetMet : S.targetNotMet) + '"';
+        }
+        html += '<td class="' + tpsCls + '"' + tpsTitle + ">" + fmt(tps, 2) + "</td>";
 
-      var ttftCls = "bt-num", ttftTitle = "";
-      if (ttft !== null) {
-        var ttftOk = ttftMeets(ttft);
-        ttftCls += ttftOk ? " bt-good" : " bt-miss";
-        ttftTitle = ' title="' + escapeHTML(ttftOk ? S.targetMet : S.targetNotMet) + '"';
+        var ttftCls = "bt-num", ttftTitle = "";
+        if (ttft !== null) {
+          var ttftOk = ttftMeets(ttft);
+          ttftCls += ttftOk ? " bt-good" : " bt-miss";
+          ttftTitle = ' title="' + escapeHTML(ttftOk ? S.targetMet : S.targetNotMet) + '"';
+        }
+        html += '<td class="' + ttftCls + '"' + ttftTitle + ">" + (ttft !== null ? fmt(ttft, 0) : "—") + "</td>";
       }
-      html += '<td class="' + ttftCls + '"' + ttftTitle + ">" + (ttft !== null ? fmt(ttft, 0) : "—") + "</td>";
 
       /* A plus when even the highest tested level met the targets: the real
          maximum was not reached, so Max C is a minimum. */
@@ -1708,15 +2138,21 @@
       if (isExpanded) {
         html += '<tr class="bt-detail-row"><td colspan="' + cols.length + '">';
         html += '<div class="bt-detail-content bt-visible">';
-        html += '<div class="bt-detail-top">';
-        html += '<div class="bt-sweep" data-row="' + escapeHTML(entry.id) + '">';
-        html += '<table class="bt-detail-table"><thead><tr>';
+        /* Opened row: every element in a box of one style
+           with one heading style that says what it shows and whether it is
+           measured or estimated. Top: the measured sweep with the speed
+           preview of its framed row, beside the estimates by prompt length
+           and their explanation. Bottom: the measured chart beside capacity
+           and the results explained. */
+        html += '<div class="bt-od-top">';
+        html += '<div class="bt-box bt-od-box">' + boxHead(S.sweepCaption, S.sweepSub, "<p>" + escapeHTML(S.sweepNote) + "</p>");
+        html += '<div class="bt-od-body"><div class="bt-sweep" data-row="' + escapeHTML(entry.id) + '">';
+        html += '<table class="bt-detail-table bt-od-table"><thead><tr>';
         html += "<th>" + escapeHTML(S.detailC) + "</th><th>" + escapeHTML(S.detailTtft) +
                 "</th><th>" + escapeHTML(S.detailTps) + '</th><th class="bt-sweep-status">' + escapeHTML(S.detailStatus) + "</th>";
         html += "</tr>" + sweepTargets() + "</thead><tbody>";
 
         entry.data_points.forEach(function (dp) {
-          var passes = meetsTargets(dp);
           /* Focusable and Enter/Space-activated, so it has to announce itself
              as a control. The label carries the concurrency, because one
              shared title on every row tells a screen reader nothing. */
@@ -1735,81 +2171,43 @@
           html += '<td class="bt-dp-tps ' + (dpTpsOk ? "bt-dp-good" : "bt-dp-miss") + '" title="' +
             escapeHTML(dpTpsOk ? S.targetMet : S.targetNotMet) + '">' +
             fmt(dp.tps, 2) + "</td>";
-          /* Not PASS/FAIL: a level that misses is a measurement that does not
-             meet the reader's own targets, not a run that failed, so the cell
-             says which target it misses and by what bound. */
-          var status;
-          if (passes) {
-            status = "✓ " + escapeHTML(S.statusMet) + (dp.c === maxC ?
-              ' <span class="bt-maxc-tag" title="' + escapeHTML(S.maxcTagTitle) + '">' + escapeHTML(S.maxcTag) + "</span>" : "");
-          } else {
-            /* The target it misses sits right above, in that column's
-               header, so naming the metric is enough. */
-            var why = [];
-            if (!dpTtftOk) why.push("TTFT");
-            if (!dpTpsOk) why.push("TPS");
-            status = "✗ " + why.join(" + ");
-          }
-          html += '<td class="' + (passes ? "bt-detail-pass" : "bt-detail-miss") + '" title="' +
-            escapeHTML(passes ? S.targetMet : S.targetNotMet) + '">' + status + "</td></tr>";
+          html += statusCell(dpTtftOk, dpTpsOk, dp.c === maxC ?
+            ' <span class="bt-maxc-tag" title="' + escapeHTML(S.maxcTagTitle) + '">' + escapeHTML(S.maxcTag) + "</span>" : "") + "</tr>";
         });
 
-        html += "</tbody></table>";
-        html += '<p class="bt-preview-note">' + escapeHTML(S.sweepNote) + "</p>";
+        html += "</tbody></table></div>";
+        /* The speed preview plays the framed row of the table above it, in
+           the same box, so the number turns into something the reader can
+           feel and the link to that row is visible. */
+        html += previewBox() + "</div></div>";
+        html += estBox(entry);
         html += "</div>";
 
-        /* The same speed preview as the targets panel, but driven by whichever
-           measured point the reader picks — so the number in the table turns
-           into something they can feel. */
-        html += '<div class="bt-detail-preview">';
-        html += '<div class="bt-tps-preview-head"><span class="bt-tps-preview-title">' +
-          escapeHTML(S.previewRowHeading) + '</span>' +
-          '<span class="bt-preview-sub" data-rowsub="' + escapeHTML(entry.id) + '"></span></div>';
-        html += '<div class="bt-preview-text" data-rowtext="' + escapeHTML(entry.id) + '"></div>';
-        html += '<p class="bt-preview-note">' + escapeHTML(S.previewPick) + "</p>";
+        /* Bottom: the measured chart on the left, filling the height of the
+           capacity box and the explanation stacked on the right. */
+        var expl = explanation(entry);
+        html += '<div class="bt-od-bottom">';
+        html += '<div class="bt-od-col bt-od-chart">' + chartCard(entry, "conc", {
+          title: S.concChartTitle,
+          sub: S.concChartSub,
+          legend: [["line", BT_COLORS.tps, S.tpsAxis + S.leftAxis], ["line", BT_COLORS.agg, S.aggAxis + S.rightAxis]]
+        }) + "</div>";
+        html += '<div class="bt-od-col bt-od-side">' + capBreakdown(entry) +
+          (expl ? '<div class="bt-explained bt-explained-full"><div class="bt-capacity-title">' +
+            escapeHTML(S.explainedHeading) + "</div>" + expl + "</div>" : "") + "</div>";
         html += "</div>";
-        html += "</div>";
-
-        html += detailPair(entry);
-
-        var deviceStr = escapeHTML(entry.device);
-        if (entry.tp != null && entry.tp !== 1) {
-          deviceStr += " (TP=" + entry.tp;
-          if (entry.dp != null && entry.dp !== 1) deviceStr += ", DP=" + entry.dp;
-          deviceStr += ")";
-        } else if (entry.dp != null && entry.dp !== 1) {
-          deviceStr += " (DP=" + entry.dp + ")";
-        }
-        var headerParts = [escapeHTML(entry.model), deviceStr, escapeHTML(entry.quantization), escapeHTML(entry.engine)];
-        if (entry.mtp) headerParts.push("MTP");
-
-        html += '<div class="bt-chart-card" id="bt-chart-card-' + escapeHTML(entry.id) + '">';
-        html += '<div class="bt-chart-header">' + headerParts.join(" &middot; ") + "</div>";
-        html += '<div class="bt-chart-legend">';
-        html += '<span class="bt-legend-item"><span class="bt-legend-swatch" style="background:#2196F3"></span> ' + escapeHTML(S.tpsAxis + S.leftAxis) + "</span>";
-        html += '<span class="bt-legend-item"><span class="bt-legend-swatch" style="background:#FF6D00"></span> ' + escapeHTML(S.aggAxis + S.rightAxis) + "</span>";
-        html += "</div>";
-        html += '<div class="bt-chart-axis-titles">';
-        html += '<span class="bt-axis-title-left" style="color:#2196F3">' + escapeHTML(S.tpsAxis) + "</span>";
-        html += '<span class="bt-axis-title-right" style="color:#FF6D00">' + escapeHTML(S.aggAxis) + "</span>";
-        html += "</div>";
-        html += '<div class="bt-chart-canvas-wrap"><canvas id="bt-chart-' + escapeHTML(entry.id) + '"></canvas></div>';
-        html += '<div class="bt-chart-x-title">' + escapeHTML(S.xTitle) + "</div>";
-        html += '<div class="bt-chart-footer"><span></span>';
-        html += '<span class="bt-chart-logo"><img src="' + (logoPath || "logo.png") + '" alt="OpenZeka" class="bt-chart-logo-img" style="height:72px;width:auto;"></span>';
-        html += "</div></div>";
 
         if (entry.notes) {
           html += '<div class="bt-detail-notes"><strong>' + escapeHTML(S.notes) + "</strong> " + escapeHTML(entry.notes) + "</div>";
         }
 
-        html += '<button type="button" class="bt-chart-download" data-download="' + escapeHTML(entry.id) + '">' + escapeHTML(S.downloadChart) + "</button>";
         html += "</div></td></tr>";
       }
     });
 
     html += "</tbody></table>";
     wrap.innerHTML = html;
+    syncWrapWidth(wrap);
 
     wrap.querySelectorAll("th[data-col]").forEach(function (th) {
       if (th.classList.contains("bt-no-sort")) return;
@@ -1817,7 +2215,7 @@
         if (e.target.closest(".bt-tip")) return;
         var col = th.getAttribute("data-col");
         if (sortCol === col) sortDir = sortDir === "asc" ? "desc" : "asc";
-        else { sortCol = col; sortDir = "asc"; }
+        else { sortCol = col; sortDir = col === "measured" ? "desc" : "asc"; }
         renderTable(container);
       });
     });
@@ -1865,98 +2263,115 @@
     });
   }
 
+  /* The visible width of the table's scroll box, for the opened row's
+     content (see .bt-detail-content in the stylesheet). */
+  function syncWrapWidth(wrap) {
+    if (!wrap) return;
+    fitNames(wrap);
+    wrap.style.setProperty("--bt-wrap-w", wrap.clientWidth + "px");
+  }
+
+  /* The table is fitted to its box in steps, each taken only when the one
+     before still overflows: first everything on one line; then model names
+     may break after a hyphen (.bt-names-wrap); then device names may wrap
+     and long header words may break at their soft hyphens (.bt-fit-tight).
+     Measured, not set by window width, so it holds for every language, font
+     and browser zoom. */
+  function fitNames(wrap) {
+    var t = wrap.querySelector("table.bt-table");
+    if (!t) return;
+    var over = function () { return t.offsetWidth > wrap.clientWidth + 1; };
+    wrap.classList.remove("bt-names-wrap", "bt-fit-tight");
+    if (!over()) return;
+    wrap.classList.add("bt-names-wrap");
+    if (over()) wrap.classList.add("bt-fit-tight");
+  }
+
+  if (typeof window !== "undefined") {
+    window.addEventListener("resize", function () {
+      syncWrapWidth(document.querySelector(".bt-container #bt-table-wrap"));
+    });
+  }
+
   /* ── Chart Rendering ── */
 
+  function fmtLen(n) {
+    return n % 1024 === 0 ? fmtTokens(n) : fmtInt(n);
+  }
+
+  function fmtNum(v) {
+    return String(Number(v.toFixed(2)));
+  }
+
+  /* Measured by concurrency at the fixed 128-token prompt. Two y-axes on
+     purpose (per-request TPS left, aggregate right) — the one chart that
+     keeps them; the estimate charts never do. */
   function renderChart(entry, container) {
-    var canvas = container.querySelector("#bt-chart-" + CSS.escape(entry.id));
+    var canvas = container.querySelector("#bt-chart-" + CSS.escape(entry.id + "-conc"));
     if (!canvas) return;
     if (typeof Chart === "undefined") return;
 
     if (chartInstances[entry.id]) chartInstances[entry.id].destroy();
 
-    var cValues = entry.data_points.map(function (dp) { return dp.c; });
-    var tpsData = entry.data_points.map(function (dp) { return dp.tps; });
-    var aggData = entry.data_points.map(function (dp) { return dp.tps * dp.c; });
+    var tpsData = entry.data_points.map(function (dp) { return { x: dp.c, y: dp.tps }; });
+    var aggData = entry.data_points.map(function (dp) { return { x: dp.c, y: dp.tps * dp.c }; });
+    var cs = entry.data_points.map(function (dp) { return dp.c; });
 
-    var tpsColor = "#2196F3";
-    var aggColor = "#FF6D00";
-    var target = config.tps_threshold;
-
-    /* The reader's TPS target as a dashed line on the TPS axis, so "below the
-       target" can be read off the curve. The axis always reaches the target,
-       or a high target would simply not be drawn. */
-    var targetLine = {
-      id: "btTpsTarget",
-      afterDatasetsDraw: function (chart) {
-        var y = chart.scales.y_tps, a = chart.chartArea;
-        if (!y || !(target > 0)) return;
-        var py = y.getPixelForValue(target);
-        if (py < a.top || py > a.bottom) return;
-        var ctx = chart.ctx;
-        ctx.save();
-        ctx.strokeStyle = "#555555";
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([6, 4]);
-        ctx.beginPath();
-        ctx.moveTo(a.left, py);
-        ctx.lineTo(a.right, py);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = "#555555";
-        ctx.font = "600 11px " + (Chart.defaults.font.family || "sans-serif");
-        ctx.textAlign = "left";
-        ctx.textBaseline = "bottom";
-        ctx.fillText(S.chartTarget(target), a.left + 6, py - 3);
-        ctx.restore();
+    var opts = chartOptions({
+      x: axis(S.xTitle, null, {
+        type: "category", labels: cs,
+        ticks: { color: BT_COLORS.axis, font: { family: fontFamily(), size: 11 },
+                 callback: function (v, i) { return "C=" + cs[i]; } }
+      }),
+      y: axis(S.tpsAxis, BT_COLORS.tps, { position: "left", beginAtZero: true }),
+      y_agg: axis(S.aggAxis, BT_COLORS.agg, { position: "right", beginAtZero: true, grid: { drawOnChartArea: false } })
+    }, {
+      callbacks: {
+        title: function (items) { return items.length ? S.tipConc(cs[items[0].dataIndex]) : ""; },
+        label: function (ctx) {
+          return ctx.datasetIndex === 0 ? "TPS: " + ctx.parsed.y.toFixed(2) + " tok/s" :
+            S.aggLabel + ": " + Math.round(ctx.parsed.y) + " tok/s";
+        }
       }
-    };
+    }, {
+      datalabels: {
+        /* Where the two lines cross, the labels at one C can collide: the
+           per-request TPS label always shows, the aggregate one hides when it
+           would overlap ("auto"). Both values stay in the tooltip. */
+        display: function (ctx) { return ctx.datasetIndex === 0 ? true : "auto"; },
+        /* Per-request TPS labelled above its points, aggregate below, kept
+           inside the plot so the last label never runs into the right axis. */
+        align: function (ctx) {
+          if (ctx.dataIndex === ctx.dataset.data.length - 1) return ctx.datasetIndex === 0 ? "top" : "left";
+          return ctx.datasetIndex === 0 ? "top" : "bottom";
+        },
+        anchor: "center",
+        offset: 5,
+        clamp: true,
+        color: function (ctx) { return ctx.datasetIndex === 0 ? BT_COLORS.tps : BT_COLORS.agg; },
+        font: { family: fontFamily(), weight: "600", size: 10 },
+        formatter: function (value, ctx) {
+          if (value === null || value.y == null) return "";
+          return ctx.datasetIndex === 0 ? value.y.toFixed(1) : Math.round(value.y);
+        }
+      }
+    });
+    /* Both series at one C sit on one vertical: the tooltip shows the pair. */
+    opts.interaction = { mode: "index", intersect: false };
 
     chartInstances[entry.id] = new Chart(canvas, {
       type: "line",
-      plugins: [targetLine],
+      /* No target line here: the sweep table above checks every level
+         against the reader's targets. */
       data: {
-        labels: cValues.map(function (c) { return "C=" + c; }),
         datasets: [
-          { label: "TPS", data: tpsData, yAxisID: "y_tps", borderColor: tpsColor,
-            backgroundColor: tpsColor, pointRadius: 5, pointHoverRadius: 7, tension: 0 },
-          { label: S.aggLabel, data: aggData, yAxisID: "y_agg", borderColor: aggColor,
-            backgroundColor: aggColor, pointRadius: 5, pointHoverRadius: 7, tension: 0 }
+          { label: "TPS", data: tpsData, yAxisID: "y", borderColor: BT_COLORS.tps, backgroundColor: BT_COLORS.tps,
+            borderWidth: 2, pointRadius: 5, pointHoverRadius: 7, pointHitRadius: 10, tension: 0 },
+          { label: S.aggLabel, data: aggData, yAxisID: "y_agg", borderColor: BT_COLORS.agg, backgroundColor: BT_COLORS.agg,
+            borderWidth: 2, pointRadius: 5, pointHoverRadius: 7, pointHitRadius: 10, tension: 0 }
         ]
       },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        interaction: { mode: "index", intersect: false },
-        scales: {
-          x: { type: "category", grid: { color: "#eeeeee" }, ticks: { font: { size: 12 } } },
-          y_tps: { position: "left", beginAtZero: true, suggestedMax: target > 0 ? target * 1.15 : undefined, ticks: { color: tpsColor, font: { size: 12 } },
-                   grid: { color: "#eeeeee" }, title: { display: false } },
-          y_agg: { position: "right", beginAtZero: true, ticks: { color: aggColor, font: { size: 12 } },
-                   grid: { drawOnChartArea: false }, title: { display: false } }
-        },
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            callbacks: {
-              label: function (ctx) {
-                var label = ctx.dataset.label || "";
-                if (label === "TPS") return "TPS: " + ctx.parsed.y.toFixed(2) + " tok/s";
-                return S.aggLabel + ": " + Math.round(ctx.parsed.y) + " tok/s";
-              }
-            }
-          },
-          datalabels: {
-            align: "bottom",
-            anchor: "end",
-            color: function (ctx) { return ctx.datasetIndex === 0 ? tpsColor : aggColor; },
-            font: { weight: "bold", size: 11 },
-            formatter: function (value, ctx) {
-              if (value === null) return "";
-              return ctx.datasetIndex === 0 ? value.toFixed(1) : Math.round(value);
-            }
-          }
-        }
-      }
+      options: opts
     });
   }
 
@@ -1967,27 +2382,62 @@
     }
   }
 
-  function downloadChart(entryId, container) {
-    var card = container.querySelector("#bt-chart-card-" + CSS.escape(entryId));
+  /* Each card downloads itself, logo and row label included, without its
+     own download button. */
+  var EXPORT_W = 1000, EXPORT_PLOT_H = 520;
+  function downloadChart(cardId, container) {
+    var card = container.querySelector("#bt-chart-card-" + CSS.escape(cardId));
     if (!card) return;
+    var name = cardId + S.chartFileSuffix;
+    var chart = typeof Chart !== "undefined" && card.querySelector("canvas") ? Chart.getChart(card.querySelector("canvas")) : null;
+    /* The canvas holds the chart at screen resolution; html2canvas would only
+       enlarge that bitmap. For the export the chart is redrawn at 4× pixel
+       density, matching html2canvas's scale, then put back. */
+    var screenDpr = chart ? chart.options.devicePixelRatio : undefined;
+    /* The download has one shape whatever the card's shape on screen:
+       the card is laid out at a fixed width and plot height
+       while it is captured, then put back. */
+    var plot = card.querySelector(".bt-fam-canvas");
+    var saved = [card.getAttribute("style"), plot ? plot.getAttribute("style") : null];
+    function redraw(exporting) {
+      if (exporting) {
+        card.style.cssText += ";width:" + EXPORT_W + "px;height:auto;flex:none;max-width:none";
+        if (plot) plot.style.cssText += ";height:" + EXPORT_PLOT_H + "px;min-height:0;flex:none";
+      } else {
+        if (saved[0] == null) card.removeAttribute("style"); else card.setAttribute("style", saved[0]);
+        if (plot) { if (saved[1] == null) plot.removeAttribute("style"); else plot.setAttribute("style", saved[1]); }
+      }
+      if (!chart) return;
+      chart.options.devicePixelRatio = exporting ? 4 : screenDpr;
+      chart.resize();
+      chart.draw();
+    }
+    redraw(true);
 
     if (typeof html2canvas === "undefined") {
-      /* Fallback: download just the canvas */
-      var canvas = container.querySelector("#bt-chart-" + CSS.escape(entryId));
-      if (!canvas) return;
-      var link = document.createElement("a");
-      link.download = entryId + S.chartFileSuffix;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
+      var canvas = card.querySelector("canvas");
+      if (canvas) {
+        var link = document.createElement("a");
+        link.download = name;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      }
+      redraw(false);
       return;
     }
 
-    html2canvas(card, { backgroundColor: "#ffffff", scale: 4 }).then(function (canvas) {
+    html2canvas(card, {
+      backgroundColor: "#ffffff", scale: 4,
+      ignoreElements: function (el) {
+        return el.classList && (el.classList.contains("bt-fam-dl") || el.classList.contains("bt-fam-target"));
+      }
+    }).then(function (canvas) {
+      redraw(false);
       var link = document.createElement("a");
-      link.download = entryId + S.chartFileSuffix;
+      link.download = name;
       link.href = canvas.toDataURL("image/png");
       link.click();
-    });
+    }, function () { redraw(false); });
   }
 
   /* ── Carrying the view across a language switch ── */
@@ -2012,8 +2462,8 @@
     var open = [];
     for (var id in expanded) if (expanded.hasOwnProperty(id) && expanded[id]) open.push(id);
     return {
-      devices: state.devices.slice(), quants: state.quants.slice(), mtp: state.mtp,
-      concurrency: state.concurrency, sortCol: sortCol, sortDir: sortDir, expanded: open,
+      devices: state.devices.slice(), quants: state.quants.slice(), mtp: state.mtp, measured: state.measured,
+      concurrency: state.concurrency, length: state.length, sortCol: sortCol, sortDir: sortDir, expanded: open,
       config: JSON.parse(JSON.stringify(config)), sliders: sliders, models: models,
       search: container.querySelector("#bt-model-search").value,
       targetsOpen: !container.querySelector("#bt-targets-body").hidden
@@ -2024,6 +2474,10 @@
     try {
       state.devices = s.devices || []; state.quants = s.quants || [];
       state.mtp = s.mtp || "all"; state.concurrency = s.concurrency || 1;
+      state.measured = MEASURED_WINDOWS.indexOf(s.measured) > -1 ? s.measured : 0;
+      paintMeasured(container);
+      state.length = estimates && s.length && estimates.lengths.indexOf(s.length) > -1 ? s.length : 128;
+      paintLength(container);
       if (s.sortCol) { sortCol = s.sortCol; sortDir = s.sortDir || "desc"; }
       repaint.device(); repaint.quant();
       container.querySelectorAll("[data-mtp]").forEach(function (b) {

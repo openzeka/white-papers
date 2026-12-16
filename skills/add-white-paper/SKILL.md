@@ -160,11 +160,17 @@ that no block covers, add a new key to every `company.yml` file rather than
 writing the details into the paper.
 
 **Keep the company name out of the running text as well.** Say what was done
-and with what, not by whom: "measured with the CordatusAI LLM Benchmark Tool",
+and with what, not by whom: "measured with the LLM Benchmark Tool",
 "these results show", not "our measurements" or "<company> measured". Where
 the paper genuinely needs the company — who prepared it, how to get in touch,
 a product — use a block above, or add one. The text then stays correct
 wherever the paper is shown, whichever company presents it.
+
+**The LLM benchmark tool.** Any paper with LLM measurements made with the
+benchmark tool names it as the open-source
+[LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark) and links that
+URL, at its first mention and in the references. It is never called by an older
+name or linked to an older repository; `_tools/check_papers.py` fails if it is.
 
 **Turkish headings inside a `<div markdown="1">` block** need an explicit ASCII
 id, e.g. `### Önce iki ayrım {#once-iki-ayrim}` — otherwise the Turkish letters

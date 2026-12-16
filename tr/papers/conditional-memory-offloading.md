@@ -1,7 +1,7 @@
 ---
 title: LLM Çıkarımında Engram Offloading
 parent: White Papers
-nav_order: 4
+nav_order: 5
 lang: tr
 page_id: conditional-memory-offloading
 date: 2026-09-29
@@ -181,7 +181,7 @@ Taşıma, tabloyu başka bir bellek katmanına yerleştirir; tablo modelin parç
 
 ### 5.1. Metodoloji
 
-Aşağıdaki dağıtım sonuçları, açık kaynaklı [CordatusAI LLM Benchmark Tool](https://github.com/CordatusAI/llm-benchmark) ile yapılan OpenZeka ölçümleridir. Yaklaşık 128 giriş token'ı ve 128 token'lık çıktı sınırı kullanılmış, her eşzamanlılık seviyesi on tur çalıştırılmış ve ortalama değerler raporlanmıştır. **Eşzamanlılık (C)**, aynı anda gönderilen istek sayısıdır. **TTFT (ilk token'a kadar geçen süre)**, kuyrukta bekleme ve prompt işleme süresini içerir; akış olarak gönderilen ilk akıl yürütme (reasoning) token'ı da sayılır. **TPS (saniyedeki token sayısı)**, çıktı token sayısının TTFT dahil toplam istek süresine bölünmesidir ve toplam verim olarak değil, istek başına raporlanır. Tüm sonuçlara [LLM Çıkarım Benchmark Gezgini]({{ '/llm-inference-benchmarks/' | relative_url }}) üzerinden de erişilebilir.
+Aşağıdaki dağıtım sonuçları, açık kaynaklı [LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark) ile yapılan OpenZeka ölçümleridir. Yaklaşık 128 giriş token'ı ve 128 token'lık çıktı sınırı kullanılmış, her eşzamanlılık seviyesi on tur çalıştırılmış ve ortalama değerler raporlanmıştır. **Eşzamanlılık (C)**, aynı anda gönderilen istek sayısıdır. **TTFT (ilk token'a kadar geçen süre)**, kuyrukta bekleme ve prompt işleme süresini içerir; akış olarak gönderilen ilk akıl yürütme (reasoning) token'ı da sayılır. **TPS (saniyedeki token sayısı)**, çıktı token sayısının TTFT dahil toplam istek süresine bölünmesidir ve toplam verim olarak değil, istek başına raporlanır. Tüm sonuçlara [LLM Çıkarım Benchmark Gezgini]({{ '/llm-inference-benchmarks/' | relative_url }}) üzerinden de erişilebilir.
 
 | Çalıştırma | Donanım | Motor, tensör paralelliği (TP) | Spekülatif kod çözme | Tablonun konumu |
 |---|---|---|---|---|
@@ -404,7 +404,7 @@ Kaçınılması gereken bir boyutlandırma hatası, her taşıma yöntemini ayn�
 - [DeepSeek-V4.1-Flash 4× DGX Spark Dağıtımı]({{ '/papers/deepseek-v4.1-flash-4spark-deployment/' | relative_url }})
 - [DeepSeek-V4.1-Flash 8× DGX Spark TP8 Dağıtımı]({{ '/papers/deepseek-v4.1-flash-8spark-deployment/' | relative_url }})
 - [LLM Çıkarım Benchmark Gezgini]({{ '/llm-inference-benchmarks/' | relative_url }})
-- CordatusAI LLM Benchmark Tool — <https://github.com/CordatusAI/llm-benchmark>
+- LLM Benchmark Tool — <https://github.com/openzeka/llm-benchmark>
 
 **Yetenek puanları:**
 
@@ -414,7 +414,7 @@ Kaçınılması gereken bir boyutlandırma hatası, her taşıma yöntemini ayn�
 
 ### Notlar
 
-- **Ölçümler:** Dağıtım hızları, CordatusAI LLM Benchmark Tool ile yapılan OpenZeka çalıştırmalarından gelir (yaklaşık 128 giriş token'ı, en fazla 128 çıktı token'ı, ortalama değerler). DeepSeek-V4.1-Flash çalıştırma yapılandırmaları iki DeepSeek raporunda belgelenmiştir; Qwen3.8-Flash-Next çalıştırmalarında SGLang cookbook'un doğrulanmış tek cihaz yapılandırmaları kullanılmıştır.
+- **Ölçümler:** Dağıtım hızları, LLM Benchmark Tool ile yapılan OpenZeka çalıştırmalarından gelir (yaklaşık 128 giriş token'ı, en fazla 128 çıktı token'ı, ortalama değerler). DeepSeek-V4.1-Flash çalıştırma yapılandırmaları iki DeepSeek raporunda belgelenmiştir; Qwen3.8-Flash-Next çalıştırmalarında SGLang cookbook'un doğrulanmış tek cihaz yapılandırmaları kullanılmıştır.
 - **Tahminler:** Token başına embedding bayt miktarı model yapılandırmalarından hesaplanmıştır; gerçek bellek ve depolama trafiği önbelleklemeye ve aktarım boyutlarına bağlıdır. Checkpoint dosya boyutları, çalışma zamanı bellek ölçümleri değildir.
 - **Güncellik:** Motorlardaki taşıma desteği hızla gelişmektedir; burada anlatılan parametreler ve sınırlamalar Eylül 2026 itibarıyla geçerlidir.
 

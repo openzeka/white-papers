@@ -10,6 +10,7 @@
   "mtp_k": 7,
   "tp": 4,
   "notes": "DFlash speculative decoding k=7, 256K context (max_model_len 262144), SGLang. 1.3-1.4x the TPS of the vLLM run without speculative decoding at C1-C4. Model: zai-org/GLM-5.3-Flash (served locally as glm-5.3-flash)",
+  "measured": null,
   "sources": [],
   "data_points": [
     {

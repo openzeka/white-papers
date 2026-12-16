@@ -1,7 +1,7 @@
 ---
 title: Qwen3.6-27B DGX Spark Benchmark
 parent: White Papers
-nav_order: 11
+nav_order: 12
 lang: tr
 page_id: qwen3.6-27b-dgx-spark-benchmark
 date: 2026-07-03 14:10:23 +0300
@@ -93,7 +93,7 @@ MTP, modelin her ileri geçişinde (forward pass) birden fazla token tahmin etme
 | **Latency** | s | Bir isteğin başlangıcından tamamlanmasına kadar geçen toplam süre (uçtan uca). |
 | **Throughput** | RPS | Ölçüm aracının per-request tanımı: `geçerli_istek_sayısı / Σ(latency) = 1 / ortalama_latency`. Bu, **tek bir istek akışının** saniyedeki tamamlanma oranıdır; sistemin toplam (fleet) iş kapasitesi DEĞİLDİR. |
 
-> **⚠️ Önemli — "Throughput (RPS)" metriğinin doğru yorumu:** Kullanılan ölçüm aracı (CordatusAI/llm-benchmark) bu değeri kaynak kodunda `throughput = geçerli_istek_sayısı / Σ(latency_i)` olarak hesaplar; bu cebirsel olarak `1 / ortalama_latency`'ye eşittir ve **tanımı gereği concurrency'den bağımsızdır**. Yani metriğin düz kalması GPU'nun ölçeklenmediğini göstermez — yalnızca tek akışın latency tersini ölçtüğünü yansıtır. Sistemin gerçek toplam kapasitesi `TPS × Concurrency` (toplam token/s) veya `Concurrency / ortalama_latency` (toplam RPS) ile ölçülür ve concurrency ile belirgin biçimde artar (bkz. Bölüm 5.5 ve 6.1). Bu ayrım, raporun concurrency yorumları (Bölüm 5.5, 8.2, 9.1) için kritiktir.
+> **⚠️ Önemli — "Throughput (RPS)" metriğinin doğru yorumu:** Kullanılan ölçüm aracı (LLM Benchmark Tool) bu değeri kaynak kodunda `throughput = geçerli_istek_sayısı / Σ(latency_i)` olarak hesaplar; bu cebirsel olarak `1 / ortalama_latency`'ye eşittir ve **tanımı gereği concurrency'den bağımsızdır**. Yani metriğin düz kalması GPU'nun ölçeklenmediğini göstermez — yalnızca tek akışın latency tersini ölçtüğünü yansıtır. Sistemin gerçek toplam kapasitesi `TPS × Concurrency` (toplam token/s) veya `Concurrency / ortalama_latency` (toplam RPS) ile ölçülür ve concurrency ile belirgin biçimde artar (bkz. Bölüm 5.5 ve 6.1). Bu ayrım, raporun concurrency yorumları (Bölüm 5.5, 8.2, 9.1) için kritiktir.
 
 ### 1.6 Test Koşulları
 
@@ -104,7 +104,7 @@ MTP, modelin her ileri geçişinde (forward pass) birden fazla token tahmin etme
 
 ### 1.7 Ölçüm Aracı
 
-Tüm ölçümler **[CordatusAI/llm-benchmark](https://github.com/CordatusAI/llm-benchmark)** açık kaynak aracı ile gerçekleştirilmiştir. Bu araç, OpenAI-uyumlu streaming API üzerinden LLM çıkarım sunucularının performansını ölçmek için tasarlanmış Streamlit tabanlı bir uygulamadır.
+Tüm ölçümler **[LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark)** açık kaynak aracı ile gerçekleştirilmiştir. Bu araç, OpenAI-uyumlu streaming API üzerinden LLM çıkarım sunucularının performansını ölçmek için tasarlanmış Streamlit tabanlı bir uygulamadır.
 
 **Çalışma Yöntemi:**
 
@@ -1043,7 +1043,7 @@ Her dizinde 5 PNG grafiği (TTFT, ITL, TPS, Latency, Throughput), 5 HTML interak
 
 {% include company/block.html name="about_report" %}
 
-Bu raporun tüm ölçümleri, Openzeka'nın açık kaynaklı **[CordatusAI/llm-benchmark](https://github.com/CordatusAI/llm-benchmark)** aracıyla, bir **NVIDIA DGX Spark (GB10)** sistemi üzerinde gerçekleştirilmiştir.
+Bu raporun tüm ölçümleri, Openzeka'nın açık kaynaklı **[LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark)** aracıyla, bir **NVIDIA DGX Spark (GB10)** sistemi üzerinde gerçekleştirilmiştir.
 
 {% include company/block.html name="contact_table" %}
 

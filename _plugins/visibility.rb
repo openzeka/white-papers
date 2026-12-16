@@ -159,7 +159,24 @@ module OzVisibility
     vars.reduce(t.to_s) { |acc, (k, v)| acc.gsub("%#{k}%", v.to_s) }
   end
 
-  def self.llm_text(r, cfg, t, lang)
+  # The prompt lengths the explanation quotes estimates for (the widget adds
+  # the length picked in its filter). A length the row has no estimate for
+  # (beyond the model's context window) is left out.
+  EST_LENGTHS = [4096, 16384, 65536].freeze
+
+  def self.est_parts(est, t, lang)
+    return [] unless est && est["points"] && t["est_point"]   # a withheld row has a reason, no points
+    [t[est["basis"] == "validated" ? "est_validated" : "est_transferred"]].compact + (est["points"] || []).select { |p| EST_LENGTHS.include?(p["n"]) }.map do |p|
+      fill(t["est_point"], "len" => tokens(p["n"]), "ttft" => num(p["ttft_ms"].to_f / 1000, lang, 1, half_up: true),
+                           "tps" => num(p["tps"], lang, 1, half_up: true),
+                           "ttft_lo" => num(p["ttft_lo"].to_f / 1000, lang, 1, half_up: true),
+                           "ttft_hi" => num(p["ttft_hi"].to_f / 1000, lang, 1, half_up: true),
+                           "tps_lo" => num(p["tps_lo"], lang, 1, half_up: true),
+                           "tps_hi" => num(p["tps_hi"], lang, 1, half_up: true))
+    end
+  end
+
+  def self.llm_text(r, cfg, t, lang, est = nil)
     par = { "TP" => r["tp"], "DP" => r["dp"], "PP" => r["pp"] }.select { |_, v| v && v != 1 }.map { |k, v| "#{k}=#{v}" }.join(", ")
     c1 = r["oz_c1"] || {}
     params = lang == "tr" ? r["params"].to_s.gsub(/(\d)\.(\d)/, '\1,\2') : r["params"]
@@ -180,7 +197,7 @@ module OzVisibility
       out << t["cap_min"] if ch["at_least"] || ag["at_least"]
       out << t["cap_single"] if (r["data_points"] || []).map { |p| p["c"].to_i }.uniq == [1]
     end
-    out
+    out + est_parts(est, t, lang)
   end
 
   # ── VLM: Max Cameras at the explorer's default target ──
@@ -298,9 +315,10 @@ module OzVisibility
           r["oz_agentic"] = OzVisibility.capacity(r, "agentic", cfg, llm["memory"])
         end
         llm["oz_config"] = OzVisibility::DEFAULT_CONFIG.merge(llm["config"] || {})
+        est = (OzVisibility.read_json(File.join(base, "llm-estimates.json")) || {})["rows"] || {}
         OzVisibility.each_lang(site) do |lang, t|
           llm["benchmarks"].each do |r|
-            parts = OzVisibility.llm_text(r, llm["oz_config"], t, lang)
+            parts = OzVisibility.llm_text(r, llm["oz_config"], t, lang, est[r["id"]])
             (r["oz_parts"] ||= {})[lang] = parts
             (r["oz_text"] ||= {})[lang] = parts.join(" ")
           end

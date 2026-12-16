@@ -1,0 +1,20 @@
+<link rel="stylesheet" href="/assets/css/inference-regimes.css">
+<div class="ir ir-tool" id="explore">
+  <div class="ir-ctl">
+    <label><span data-ir-lab="dev"></span><select data-ir-ctl="dev"></select></label>
+    <label><span data-ir-lab="mod"></span><select data-ir-ctl="mod"></select></label>
+    <label><span data-ir-lab="q"></span><select data-ir-ctl="q"></select></label>
+    <label><span data-ir-lab="tp"></span><select data-ir-ctl="tp"></select></label>
+    <label><span data-ir-lab="spec"></span><button type="button" data-ir-ctl="spec" aria-pressed="false"></button></label>
+  </div>
+  <div class="ir-mapgrid">
+    <div>
+      <div class="ir-map"></div>
+      <div class="ir-legend"></div>
+      <p class="ir-mapnote"></p>
+    </div>
+    <div class="ir-ledger"></div>
+  </div>
+  <p class="ir-toolnote"></p>
+</div>
+{% assign ir_lang = page.lang | default: site.default_lang %}<script src="/assets/js/inference-regimes{% if ir_lang != site.default_lang %}.{{ ir_lang }}{% endif %}.js" defer></script>

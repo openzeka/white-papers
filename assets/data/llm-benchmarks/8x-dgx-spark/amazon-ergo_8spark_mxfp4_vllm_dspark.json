@@ -10,6 +10,7 @@
   "mtp_k": 8,
   "tp": 8,
   "notes": "Model: Amazon-FMR/Ergo, 256K context, TP=8. DSpark k=8 speculative decoding.",
+  "measured": "2026-12-07",
   "sources": [],
   "data_points": [
     {

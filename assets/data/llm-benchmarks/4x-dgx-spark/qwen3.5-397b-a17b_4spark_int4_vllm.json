@@ -10,6 +10,7 @@
   "mtp_k": null,
   "tp": 4,
   "notes": "Switch topology, TP=4. 2.24x faster than PP=3 at C1.",
+  "measured": "2026-06-29",
   "sources": [],
   "data_points": [
     {

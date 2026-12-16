@@ -10,6 +10,7 @@
   "mtp_k": null,
   "tp": 1,
   "notes": "Model: RedHatAI/gemma-4-31B-it-NVFP4 (31B dense)",
+  "measured": "2026-07-06",
   "sources": [],
   "data_points": [
     {

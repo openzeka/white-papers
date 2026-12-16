@@ -10,6 +10,7 @@
   "mtp_k": 3,
   "tp": 8,
   "notes": "1T total / 52B active, DSpark k=3, 1M context. Multimodal checkpoint measured on text. Model: mistralai/Mistral-Large-4-1T-A52B",
+  "measured": "2026-11-06",
   "sources": [],
   "data_points": [
     {

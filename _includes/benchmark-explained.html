@@ -15,7 +15,7 @@
 <div class="bt-explained-src" hidden>
 <script type="application/json" data-bt-sentences>{"lang": {{ site.active_lang | jsonify }}, "t": {{ site.data[site.active_lang].strings.sentences | jsonify }}}</script>
 {%- for r in site.data.oz_llm.benchmarks %}
-<div data-bt-explained="{{ r.id }}">{% for p in r.oz_parts[site.active_lang] %}<p>{{ p }}</p>{% endfor %}{% if r.oz_permalink %}<p><a href="{{ r.oz_permalink | relative_url }}">{{ site.data[site.active_lang].strings.bench_page.permalink }}</a></p>{% endif %}</div>
+<div data-bt-explained="{{ r.id }}"><ul class="bt-explained-list">{% for p in r.oz_parts[site.active_lang] %}<li>{{ p }}</li>{% endfor %}</ul>{% if r.oz_permalink %}<p><a href="{{ r.oz_permalink | relative_url }}">{{ site.data[site.active_lang].strings.bench_page.permalink }}</a></p>{% endif %}</div>
 {%- endfor %}
 </div>
 {%- endif -%}
