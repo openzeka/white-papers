@@ -135,7 +135,7 @@ Scores come from three kinds of check. A **leave-one-out** score takes one model
 
 **Part III (Sections 12–14)** applies the findings: a procedure for reasoning about a deployment, the evidence behind each device, and the conclusion.
 
-**The appendices** hold the cache size of the main model families (A), every long-prompt measurement (B), every scored point (C), the layer-by-layer equations (D), the record of design choices (E), how the estimates appear in the Explorer (F) and a glossary (G).
+**The appendices** hold the cache size of the main model families (A), the first batch's long-prompt measurements (B), every scored point (C), the layer-by-layer equations (D), the record of design choices (E), how the estimates appear in the Explorer (F) and a glossary (G).
 
 ---
 
@@ -1880,7 +1880,7 @@ These primary configuration snapshots supply model dimensions and layer types. T
 <!-- APPENDIX_B -->
 
 
-Every cell the estimator uses, including repeats, in source order. The run records also hold cells it does not use: an acceptance ladder of 2 December with 6–27% of prompt tokens served from cache (Section 8.3), one further document cell and several 128-token repeats. One user; each value is the mean of two or three requests (their spread is in Section 8.4 and the run records). Padded, real-document and code prompts are described in Section 8.2; a 128-token bridge is a unique-prefix measurement of the row's own build (Section 8.5). A dash is a value not measured, or one excluded with its cause kept in the source record. Decode speed is 1000 ÷ the stored ITL in milliseconds.
+Every first-batch cell the estimator uses, including repeats, in source order. The run records also hold cells it does not use: an acceptance ladder of 2 December with 6–27% of prompt tokens served from cache (Section 8.3), one further document cell and several 128-token repeats. One user; each value is the mean of two or three requests (their spread is in Section 8.4 and the run records). Padded, real-document and code prompts are described in Section 8.2; a 128-token bridge is a unique-prefix measurement of the row's own build (Section 8.5). A dash is a value not measured, or one excluded with its cause kept in the source record. Decode speed is 1000 ÷ the stored ITL in milliseconds.
 
 | Configuration | Prompt tokens | Answer tokens | Speculation | Prompt | KV cache | TTFT (ms) | Decode (tok/s) |
 | --- | ---: | ---: | --- | --- | --- | ---: | ---: |

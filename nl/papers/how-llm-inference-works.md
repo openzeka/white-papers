@@ -135,7 +135,7 @@ Scores komen uit drie soorten controle. Een **leave-one-out**-score haalt één 
 
 **Deel III (secties 12–14)** past de bevindingen toe: een werkwijze om een deployment te doordenken, het bewijs achter elk apparaat, en de conclusie.
 
-**De bijlagen** bevatten de cachegrootte van de belangrijkste modelfamilies (A), elke meting met lange prompts (B), elk gescoord punt (C), de vergelijkingen per laag (D), het overzicht van ontwerpkeuzes (E), hoe de schattingen in de Explorer verschijnen (F) en een woordenlijst (G).
+**De bijlagen** bevatten de cachegrootte van de belangrijkste modelfamilies (A), de metingen met lange prompts uit de eerste meetreeks (B), elk gescoord punt (C), de vergelijkingen per laag (D), het overzicht van ontwerpkeuzes (E), hoe de schattingen in de Explorer verschijnen (F) en een woordenlijst (G).
 
 ---
 
@@ -1880,7 +1880,7 @@ Deze primaire momentopnamen van de configuraties leveren de afmetingen en laagty
 <!-- APPENDIX_B -->
 
 
-Elke cel die het schattingsmodel gebruikt, herhalingen inbegrepen, in de volgorde van de bron. De runrecords bevatten ook cellen die het niet gebruikt: een acceptatieladder van 2 december waarbij 6–27% van de prompttokens uit de cache kwam (sectie 8.3), nog één documentcel en verscheidene herhalingen bij 128 tokens. Eén gebruiker; elke waarde is het gemiddelde van twee of drie verzoeken (hun spreiding staat in sectie 8.4 en in de runrecords). Opgevulde prompts, echte documenten en code worden beschreven in sectie 8.2; een overbruggingscel van 128 tokens is een meting met unieke prefix van de eigen build van de rij (sectie 8.5). Een streepje is een waarde die niet is gemeten, of die is uitgesloten met de oorzaak vastgelegd in het bronrecord. De decodesnelheid is 1000 ÷ de opgeslagen ITL in milliseconden.
+Elke cel uit de eerste meetreeks die het schattingsmodel gebruikt, herhalingen inbegrepen, in de volgorde van de bron. De runrecords bevatten ook cellen die het niet gebruikt: een acceptatieladder van 2 december waarbij 6–27% van de prompttokens uit de cache kwam (sectie 8.3), nog één documentcel en verscheidene herhalingen bij 128 tokens. Eén gebruiker; elke waarde is het gemiddelde van twee of drie verzoeken (hun spreiding staat in sectie 8.4 en in de runrecords). Opgevulde prompts, echte documenten en code worden beschreven in sectie 8.2; een overbruggingscel van 128 tokens is een meting met unieke prefix van de eigen build van de rij (sectie 8.5). Een streepje is een waarde die niet is gemeten, of die is uitgesloten met de oorzaak vastgelegd in het bronrecord. De decodesnelheid is 1000 ÷ de opgeslagen ITL in milliseconden.
 
 | Configuratie | Prompttokens | Antwoordtokens | Speculatie | Prompt | KV-cache | TTFT (ms) | Decode (tok/s) |
 | --- | ---: | ---: | --- | --- | --- | ---: | ---: |
