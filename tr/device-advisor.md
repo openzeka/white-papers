@@ -11,6 +11,7 @@ description: >-
   zaman çizgisinde oynatsın: her kamera ne sıklıkla yanıt alıyor ve yakaladığı
   karelerin kaçını model görüyor?
 permalink: /device-advisor/
+redirect_to: https://advisor.openzeka.com/?lang=tr
 last_modified_date: 2026-10-06
 toc: false
 ---

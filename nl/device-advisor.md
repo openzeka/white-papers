@@ -11,6 +11,7 @@ description: >-
   de stroom daarna af als een live tijdlijn, zodat u ziet hoe vaak elke camera
   antwoord krijgt en hoeveel van haar frames het model ooit ziet.
 permalink: /device-advisor/
+redirect_to: https://advisor.openzeka.com/?lang=nl
 last_modified_date: 2026-10-06
 toc: false
 ---

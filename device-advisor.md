@@ -11,6 +11,7 @@ description: >-
   back as a live timeline, so you can see how often each camera is answered
   and how many of its frames the model ever sees.
 permalink: /device-advisor/
+redirect_to: https://advisor.openzeka.com/?lang=en
 last_modified_date: 2026-10-06
 toc: false
 ---
