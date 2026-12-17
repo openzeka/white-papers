@@ -64,6 +64,12 @@ OUTPUT_TOKENS = 256
 ANCHOR_PROMPT = 128
 ANCHOR_OUTPUT = 128
 CHUNK = 8192                      # prefill chunk (tokens per scheduler step)
+# D47: the lengths the Explorer's calculator interpolates between: every 2,048
+# tokens from 1K to 64K, plus the first token of each new prefill chunk, where
+# TTFT steps up by one weight sweep. Linear interpolation (TTFT, and 1/TPS)
+# stays within 1% of the equations at every length checked.
+CURVE_LENGTHS = sorted({1024} | set(range(2048, LENGTHS[-1] + 1, 2048))
+                       | {k * CHUNK + 1 for k in range(1, LENGTHS[-1] // CHUNK)})
 PREFILL_OVERLAP = False           # D29: False = a chunk's compute and weight sweep add; True = max() (perfect overlap, the pre-D29 form, kept for the paper's ablation)
 ABLATE = frozenset()              # paper ablations only (Section 9.8): "no_attn", "one_sweep", "no_comm"
 BAND = 0.20                       # reporting band: measured within a factor 1.2 of the prediction (D36)
@@ -595,7 +601,7 @@ def ttft_interval(pred, band, anchor_ttft):
     return max(pred * math.exp(band[0]), anchor_ttft), pred * math.exp(band[1])
 
 
-def estimate_row(m, row, eff, eff_kv, ratios, pooled_syn, pooled_doc, acc):
+def estimate_row(m, row, eff, eff_kv, ratios, pooled_syn, pooled_doc, acc, lengths=LENGTHS):
     """Speculative rows (D14, D20): empirical slowdown with prompt length
     (spec_slowdown). Main line, the measured padded reference case: the benchmark's
     own prompts made longer (the tool's padded mode: the same question, other
@@ -616,7 +622,7 @@ def estimate_row(m, row, eff, eff_kv, ratios, pooled_syn, pooled_doc, acc):
     cr_doc = (own_doc or pooled_doc) if spec else None
     tps_step = max((own or {}).get("tokens_per_step") or DEFAULT_TOKENS_PER_STEP, 1.0)
     pts = []
-    for n in LENGTHS:
+    for n in lengths:
         ctx_max = row.get("model_context_length")
         if ctx_max and n + OUTPUT_TOKENS > ctx_max:
             continue
@@ -1022,10 +1028,19 @@ def run(a, rows, doc):
                 tps_hi=round(tps * math.exp(bt[1] * widen), 1)))
             if "itl_docs_ms" in p:
                 points[-1]["tps_docs"] = round(1000.0 / p["itl_docs_ms"], 1)
+        # D47: the calculator's curve, same equations, at CURVE_LENGTHS; its
+        # range is the row's factors (and D30's floor at the measured TTFT)
+        cpts, _ = estimate_row(m, row, eff, eff_kv, ratios, pooled_syn, pooled_doc, acc, CURVE_LENGTHS)
+        curve = dict(ttft=[round(p["ttft_ms"]) for p in cpts],
+                     tps=[round(1000.0 / p["itl_ms"], 2) for p in cpts])
+        if any("itl_docs_ms" in p for p in cpts):
+            curve["tps_docs"] = [round(1000.0 / p["itl_docs_ms"], 2) for p in cpts]
+        rng = dict(ttft=[round(math.exp(b * widen), 4) for b in btt], ttft_min=a_ttft,
+                   tps=[round(math.exp(b * widen), 4) for b in bt])
         entry = dict(basis="validated" if dev in VALIDATED else "transferred",
                      range_basis=dict(ttft=dense_basis if not feats["moe"] else "transfer_moe",
                                       tps=("length_spec" if own else "transfer_spec_padded") if spec else "length_plain",
-                                      device_widening=widen), points=points)
+                                      device_widening=widen), points=points, curve=curve, range=rng)
         if conditions:
             entry["conditions"] = conditions
         if spec:
@@ -1047,6 +1062,7 @@ def run(a, rows, doc):
         "paper_languages": ["en", "tr", "nl"],
         "range_method": "Empirical residual quantiles; transferred-device widening is a provisional allowance, not measured device coverage.",
         "lengths": LENGTHS,
+        "curve_lengths": CURVE_LENGTHS,
         "output_tokens": OUTPUT_TOKENS,
         "concurrency": 1,
         "paper": "/papers/how-llm-inference-works/",

@@ -181,6 +181,33 @@ class PredictionTests(unittest.TestCase):
                 self.assertAlmostEqual(got['ttft'], p['ttft_ms'], places=6)
                 self.assertAlmostEqual(got.get('tps', got.get('tps_plain')), 1000 / p['itl_ms'], places=6)
 
+    def test_calculator_curve_interpolates_within_one_percent(self):
+        """D47: the Explorer interpolates TTFT and 1/TPS linearly between
+        CURVE_LENGTHS; between them it stays within 1% of the equations."""
+        L = le.CURVE_LENGTHS
+        self.assertTrue(set(le.LENGTHS) <= set(L))
+        eff = le.fit_ttft(self.configs)
+        syn = le.st.median(r['by_kind']['synthetic'] for r in self.ratios.values() if 'synthetic' in r['by_kind'])
+        probe = sorted({int(a + (b - a) * t) for a, b in zip(L, L[1:]) for t in (0.25, 0.5, 0.75)})
+        checked = 0
+        for c in self.configs:
+            if not c['row']:
+                continue
+            m = le.Model(c['row'], c['model'].f)      # as the Explorer builds a row: default chunk
+            curve, _ = le.estimate_row(m, c['row'], eff, self.kv, self.ratios, syn, None, self.acc, L)
+            exact, _ = le.estimate_row(m, c['row'], eff, self.kv, self.ratios, syn, None, self.acc, probe)
+            by_n = {p['n']: p for p in curve}
+            for p in exact:
+                i = max(k for k in range(len(L) - 1) if L[k] <= p['n'])
+                a, b = by_n[L[i]], by_n[L[i + 1]]
+                t = (p['n'] - L[i]) / (L[i + 1] - L[i])
+                ttft = a['ttft_ms'] + (b['ttft_ms'] - a['ttft_ms']) * t
+                itl = a['itl_ms'] + (b['itl_ms'] - a['itl_ms']) * t
+                self.assertLess(abs(ttft / p['ttft_ms'] - 1), 0.01, (c['key'], p['n']))
+                self.assertLess(abs(itl / p['itl_ms'] - 1), 0.01, (c['key'], p['n']))
+            checked += 1
+        self.assertGreaterEqual(checked, 10)
+
     def test_window_reads_stop_growing(self):
         c = next(c for c in self.configs if c['model'].kv_held)
         m = c['model']

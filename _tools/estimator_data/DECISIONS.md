@@ -115,5 +115,11 @@ python3 _tools/estimator_validation.py              # v1.0 on the second batch
 - **D30. The lower TTFT edge is never below the row's measured 128-token TTFT.**
 - **D45. One prediction function and one range function** serve the Explorer and the
   scores.
+- **D47. The Explorer's calculator interpolates** between estimates written every
+  2,048 tokens from 1K to 64K, plus the first token of each new prefill chunk, where
+  TTFT steps up by one weight sweep (`CURVE_LENGTHS`): linearly in TTFT and in 1/TPS,
+  within 1% of the equations at every length checked. At the five listed lengths it
+  shows the listed estimates. Its range applies the row's factors (`range`) to the
+  interpolated value, with D30's floor.
 - **D23. Tables in the paper are generated** from the data by
   `_tools/paper_figures/update_inference_tables.py`.
