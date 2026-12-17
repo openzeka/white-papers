@@ -1,7 +1,7 @@
 ---
 title: KV Cache Offloading with LMCache in LLM Inference
 parent: White Papers
-nav_order: 14
+nav_order: 15
 lang: en
 page_id: kv-cache-offloading-lmcache
 date: 2026-10-21

@@ -266,6 +266,12 @@ module OzBenchPages
     out << %(<script src="/assets/js/#{js}"></script>\n)
   end
 
+  # A corrected setting changes a run's URL. The old address stays and redirects:
+  # old path => new path, in every language.
+  MOVED = {
+    "#{BASE}/amazon-ergo/8x-dgx-spark/mxfp4-vllm-tp8-spec8/" => "#{BASE}/amazon-ergo/8x-dgx-spark/mxfp4-vllm-tp8-spec5/",
+  }.freeze
+
   class Generator < Jekyll::Generator
     priority :lowest
 
@@ -289,6 +295,12 @@ module OzBenchPages
       rows.each do |r|
         add(site, r["oz_permalink"], OzBenchPages.title(r, b), ((r["oz_parts"] || {})[lang] || []).first.to_s,
             lang, langs, OzBenchPages.page_html(r, llm["oz_config"], b, lang, (site.data[lang] || {}).dig("strings", "sentences")))
+      end
+      MOVED.each do |from, to|
+        page = site.pages.find { |p| p.data["permalink"] == to } or raise "benchmark-pages.rb: no page at #{to}"
+        stub = JekyllRedirectFrom::RedirectPage.redirect_from(page, from)
+        stub.data.merge!("lang" => lang, "nav_exclude" => true, "search_exclude" => true)
+        site.pages << stub
       end
       cv_rows.each do |row|
         desc = (row["text"] || {})[lang].to_s.split(/(?<=\.) /).first.to_s

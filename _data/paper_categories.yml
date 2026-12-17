@@ -53,6 +53,12 @@ categories:
           tr: "Tensör paralel çıkarımda 200G ve 100G bağlantı hızının TTFT ve decode hızına etkisi: teori, tahmin, emüle edilmiş 100G ile TP8 ölçümü ve gerçek 100G bağlantılarla TP4 ölçümü"
           nl: "Netwerkverkeer van tensorparallelle inferentie, 200G vs geëmuleerde 100G: schatting en meting met GLM-5.3 op TP8, en echte 100G-links gemeten met GLM-5.3-Flash op TP4"
         platform: "8× / 4× NVIDIA DGX Spark (GB10)"
+      - id: dgx-spark-8node-switchless-ring-tensor-parallel
+        topic:
+          en: "TP8 on eight Sparks cabled directly in a ring, compared with a 200G switch with a 1.1-trillion-parameter model: why no difference is expected, the measurements, and which kind of expert parallelism works without a switch"
+          tr: "Doğrudan halka bağlantılı sekiz Spark üzerinde TP8'in, 1,1 trilyon parametreli bir modelle 200G switch ile karşılaştırması: neden fark beklenmediği, ölçümler ve switch olmadan hangi tür uzman paralelliğinin çalıştığı"
+          nl: "TP8 op acht Sparks in een directe ring, vergeleken met een 200G-switch met een model van 1,1 biljoen parameters: waarom geen verschil te verwachten is, de metingen, en welke vorm van expertparallellisme zonder switch werkt"
+        platform: "8× NVIDIA DGX Spark (GB10)"
       - id: dgx-spark-switchless-ring-tensor-parallel
         topic:
           en: "How to move a working four-Spark TP4 recipe from a 200G switch to a direct ring, with NCCL settings and measured first-token latency and decode speed for vLLM and SGLang."
@@ -159,6 +165,12 @@ categories:
           tr: "Switch tabanlı cluster kurulumu, RoCEv2/RDMA, sparkrun, NAS"
           nl: "Clusterinstallatie op basis van een switch, RoCEv2/RDMA, sparkrun, NAS"
         platform: "4× NVIDIA DGX Spark (GB10)"
+      - id: dgx-spark-8node-switchless-ring-setup
+        topic:
+          en: "Eight Sparks without a switch, step by step: ring cabling, finding bad links, addressing, RDMA tests and a model running at TP8 with sparkrun"
+          tr: "Switch olmadan sekiz Spark, adım adım: halka kablolama, sorunlu bağlantıları bulma, adresleme, RDMA testleri ve sparkrun ile TP8'de çalışan bir model"
+          nl: "Acht Sparks zonder switch, stap voor stap: ringbekabeling, slechte verbindingen vinden, adressering, RDMA-tests en een model op TP8 met sparkrun"
+        platform: "8× NVIDIA DGX Spark (GB10)"
       - id: dgx-spark-hpc-developer-kit-setup
         topic:
           en: "Switchless setup of four DGX Sparks cabled in a ring: management network, ring addressing, RDMA tests, sparkrun and a TP4 model with the ring NCCL settings"

@@ -24,6 +24,22 @@
 # Running text names no company.
 # Check with: python3 _tools/check_changelog.py
 
+- date: 2026-12-18
+  type: paper
+  page: dgx-spark-8node-switchless-ring-tensor-parallel
+  text:
+    en: "Eight DGX Sparks cabled directly in a ring serve a 1.1-trillion-parameter model with tensor parallelism and no switch. Why no difference to a switch is expected, the measurements that confirm it, and what is new compared with a ring of four."
+    tr: "Doğrudan kablolarla halka şeklinde bağlanan sekiz DGX Spark, 1.1 trilyon parametreli bir modeli switch olmadan tensör paralelliğiyle sunuyor. Switch'e göre neden bir fark beklemediğimizi, bunu doğrulayan ölçümleri ve dört Spark'lık halkaya göre nelerin değiştiğini anlatıyoruz."
+    nl: "Acht DGX Sparks, rechtstreeks in een ring bekabeld, draaien een model met 1.1 biljoen parameters met tensorparallellisme en zonder switch. Waarom we geen verschil met een switch verwachten, de metingen die dat bevestigen, en wat er nieuw is ten opzichte van een ring van vier."
+
+- date: 2026-12-18
+  type: paper
+  page: dgx-spark-8node-switchless-ring-setup
+  text:
+    en: "Build an AI cluster from eight DGX Sparks without a high-speed switch: ring cabling, finding bad links, sixteen-subnet addressing, RDMA tests, sparkrun and a 1.1-trillion-parameter model running across all eight Sparks (TP8)."
+    tr: "Sekiz DGX Spark'tan yüksek hızlı switch olmadan bir AI cluster'ı kurun: halka kablolama, sorunlu bağlantıları bulma, on altı alt ağlı adresleme, RDMA testleri, sparkrun ve sekiz Spark'ın tamamında çalışan (TP8) 1.1 trilyon parametreli bir model."
+    nl: "Bouw een AI-cluster van acht DGX Sparks zonder snelle switch: ringbekabeling, slechte verbindingen vinden, adressering met zestien subnetten, RDMA-tests, sparkrun en een model met 1.1 biljoen parameters dat over alle acht Sparks draait (TP8)."
+
 - date: 2026-12-16
   type: paper
   page: how-llm-inference-works
@@ -180,9 +196,9 @@
   type: benchmarks
   run: amazon-ergo_8spark_mxfp4_vllm_dspark
   text:
-    en: "Amazon-Ergo on eight DGX Sparks: MXFP4 weights served with vLLM across 8 nodes at TP=8, with DSpark speculative decoding (k=8) and a 256K context, measured up to 8 concurrent requests."
-    tr: "Amazon-Ergo, sekiz DGX Spark üzerinde: MXFP4 ağırlıklar vLLM ile TP=8 olarak 8 düğüme dağıtıldı; DSpark spekülatif kod çözme (k=8) ve 256K bağlam ile 8 eşzamanlı isteğe kadar ölçüldü."
-    nl: "Amazon-Ergo op acht DGX Sparks: MXFP4-gewichten geserveerd met vLLM over 8 nodes met TP=8, met DSpark-speculatieve decodering (k=8) en een context van 256K, gemeten tot 8 gelijktijdige verzoeken."
+    en: "Amazon-Ergo on eight DGX Sparks: MXFP4 weights served with vLLM across 8 nodes at TP=8, with DSpark speculative decoding (k=5) and a 256K context, measured up to 8 concurrent requests."
+    tr: "Amazon-Ergo, sekiz DGX Spark üzerinde: MXFP4 ağırlıklar vLLM ile TP=8 olarak 8 düğüme dağıtıldı; DSpark spekülatif kod çözme (k=5) ve 256K bağlam ile 8 eşzamanlı isteğe kadar ölçüldü."
+    nl: "Amazon-Ergo op acht DGX Sparks: MXFP4-gewichten geserveerd met vLLM over 8 nodes met TP=8, met DSpark-speculatieve decodering (k=5) en een context van 256K, gemeten tot 8 gelijktijdige verzoeken."
 
 - date: 2026-12-08
   type: vlm
