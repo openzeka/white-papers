@@ -1,7 +1,7 @@
 ---
 title: Dört DGX Spark ile Switch Olmadan TP4 Çıkarım
 parent: White Papers
-nav_order: 16
+nav_order: 17
 lang: tr
 page_id: dgx-spark-switchless-ring-tensor-parallel
 date: 2026-11-30

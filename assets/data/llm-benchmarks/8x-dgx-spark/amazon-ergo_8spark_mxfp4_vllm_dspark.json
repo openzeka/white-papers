@@ -7,9 +7,9 @@
   "quantization": "MXFP4",
   "engine": "vLLM",
   "mtp": true,
-  "mtp_k": 8,
+  "mtp_k": 5,
   "tp": 8,
-  "notes": "Model: Amazon-FMR/Ergo, 256K context, TP=8. DSpark k=8 speculative decoding.",
+  "notes": "Model: Amazon-FMR/Ergo, 256K context, TP=8. DSpark k=5 speculative decoding. Served with the Spark kernels of Lightfoundry/dgx8-ergo (configuration r22).",
   "measured": "2026-12-07",
   "sources": [],
   "data_points": [

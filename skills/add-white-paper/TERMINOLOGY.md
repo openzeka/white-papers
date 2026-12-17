@@ -269,6 +269,11 @@ Settled with the DGX Spark link-speed paper.
 | decode speed | decode hızı | decodesnelheid |
 | projection (untested sizes) | öngörü | projectie |
 | ring; tree; double binary tree (all-reduce algorithms) | halka; ağaç; çift ikili ağaç | ring; boom; dubbele binaire boom |
+| logical ring; physical ring | mantıksal halka; fiziksel halka | logische ring; fysieke ring |
+| switchless | switch'siz; *switch olmadan* | zonder switch |
+| expert parallelism | uzman paralelliği | expertparallellisme |
+| all-to-all, batch-sharded sampling | *(English)* | *(English)* |
+| decoding step | decode adımı | decodestap |
 | row-parallel output | satır yönünde bölünmüş çıkış | rijparallelle uitvoer |
 | advertised link modes | karşı uca bildirilen bağlantı modları | geadverteerde linkmodi |
 | socket (400G QSFP-DD); cable leg | yuva; kol | aansluiting; tak |

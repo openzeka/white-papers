@@ -1,7 +1,7 @@
 ---
 title: TP4 Inference on a 4× DGX Spark Cluster Without a Switch
 parent: White Papers
-nav_order: 16
+nav_order: 17
 lang: en
 page_id: dgx-spark-switchless-ring-tensor-parallel
 date: 2026-11-30

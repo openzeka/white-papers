@@ -1,7 +1,7 @@
 ---
 title: Network Link Speed for Tensor-Parallel Inference on DGX Sparks (200G vs 100G)
 parent: White Papers
-nav_order: 15
+nav_order: 16
 lang: en
 page_id: dgx-spark-link-speed-tensor-parallel
 date: 2026-10-15
