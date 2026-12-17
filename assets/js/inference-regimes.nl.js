@@ -63,7 +63,7 @@
     whyCm: "In dit model domineert het netwerk: minder TP-ranks, een snellere interconnect of replica's (DP) in plaats van TP helpen.",
     queueNote: " Bij deze C houdt de KV-pool maar {n} sessies vast, dus de rest staat in de wachtrij: de TTFT omvat ook het wachten op een vrije plek.",
     specNote: " Met MTP is het verwachte aantal tokens per stap hier {t}.",
-    toolNote: "Een theoretisch model, geen meting. De bronnen: datasheetwaarden voor elk apparaat (B300 FP4 dense 13.5 PFLOPS; datasheet van de Thor T5000); de efficiënties gefit op de eerste meetreeks op DGX Spark (schattingsmodel v1.0, sectie 7.3): prefill-rekenefficiëntie {dense} voor dense en {moe} voor MoE, attention-efficiëntie {attn}, KV-leesefficiëntie {kv} voor dense en {kvm} voor MoE, niet-verborgen communicatieaandeel bij prefill {net}; en openbare modelconfiguraties. Aangenomen, niet gefit: de minimale staptijd, de leesefficiëntie van de gewichten, de rekenefficiëntie bij decode (0.5), de vaste overhead van prefill, de MTP-acceptatie (0.8 per gedraft token) en het aandeel van de prefill van andere gebruikers dat de decode onderbreekt (0.7). Elk archetype staat voor een klasse van modellen, niet voor een specifiek model: de totale en actieve parameters, lagen, attention-indeling en KV-bytes per token zijn afgerond uit openbare configuraties van modellen in die klasse.",
+    toolNote: "Een theoretisch model, geen meting. De bronnen: datasheetwaarden voor elk apparaat (B300 FP4 dense 13.5 PFLOPS; datasheet van de Thor T5000); de efficiënties gefit op de eerste meetreeks op DGX Spark (schattingsmodel v1.0, sectie 7.3): prefill-rekenefficiëntie {dense} voor dense met FP4-gewichten, {dense8} voor dense met andere gewichten en {moe} voor MoE, attention-efficiëntie {attn}, KV-leesefficiëntie {kv} voor dense en {kvm} voor MoE, niet-verborgen communicatieaandeel bij prefill {net}; en openbare modelconfiguraties. Aangenomen, niet gefit: de minimale staptijd, de leesefficiëntie van de gewichten, de rekenefficiëntie bij decode (0.5), de vaste overhead van prefill, de MTP-acceptatie (0.8 per gedraft token) en het aandeel van de prefill van andere gebruikers dat de decode onderbreekt (0.7). Elk archetype staat voor een klasse van modellen, niet voor een specifiek model: de totale en actieve parameters, lagen, attention-indeling en KV-bytes per token zijn afgerond uit openbare configuraties van modellen in die klasse.",
     selLine: "Instellingen: {dev}{tp} · {mod} · {q}{spec} · C {c} · context {l}",
     selLink: "wijzig ze in de explorer",
     ax_ctx: "contextlengte per gebruiker (tokens)",
@@ -143,9 +143,10 @@
     m120: { name: S.modM120, sh: S.shM120, P: 117e9, D: 1.49e9, E: 128, k: 4, e: 0.902e9, layers: 36, hid: 2880, A: 73728, kv: 18432, kvh: 8, win: 128, kvw: 18432, Aw: 73728, moe: true },
     m229: { name: S.modM229, sh: S.shM229, P: 229e9, D: 2.94e9, E: 256, k: 8, e: 0.883e9, layers: 62, hid: 3072, A: 380928, kv: 126976, kvh: 8, win: 0, kvw: 0, Aw: 0, moe: true }
   };
-  /* Fitted on DGX Spark (assets/data/llm-estimates.json, "fitted"); the file
-     is read at start-up and overrides these defaults when it loads. */
-  var FIT = { dense: 0.374, dense8: 0.484, moe: 0.057, attn: 0.281, kv: 0.886, kvm: 0.389, net: 0.029 };
+  /* Fitted on DGX Spark, v1.0 (assets/data/llm-estimates.json,
+     "fitted_development"); the file is read at start-up and overrides these
+     defaults when it loads, so they only matter if it does not. */
+  var FIT = { dense: 0.379, dense8: 0.487, moe: 0.057, attn: 0.271, kv: 0.886, kvm: 0.392, net: 0.008 };
   var BPP = { bf16: 2, fp8: 1, fp4: 0.56 };
   var CTX = [128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072];
   var CS = [1, 2, 4, 8, 16, 32, 64];
@@ -467,7 +468,7 @@
   }
   function toolNote() {
     var n = root && root.querySelector(".ir-toolnote");
-    if (n) n.textContent = T("toolNote", { dense: FIT.dense, moe: FIT.moe, attn: FIT.attn, kv: FIT.kv, kvm: FIT.kvm, net: FIT.net });
+    if (n) n.textContent = T("toolNote", { dense: FIT.dense, dense8: FIT.dense8, moe: FIT.moe, attn: FIT.attn, kv: FIT.kv, kvm: FIT.kvm, net: FIT.net });
   }
 
   function init() {

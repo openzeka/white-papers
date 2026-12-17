@@ -12,7 +12,7 @@ description: >-
   Gezgini'nin 128 token'lık ölçümlerini 64K token'a kadar prompt'lara genişletiyor. DGX Spark'ta uzun
   prompt ölçümleri ve kalibrasyonda kullanılmayan modellerle yapılan bir test de yer alıyor.
 permalink: /papers/how-llm-inference-works/
-last_modified_date: 2026-12-15
+last_modified_date: 2026-12-16
 toc: true
 ---
 
@@ -37,7 +37,7 @@ toc: true
 
 ## Yönetici Özeti
 
-[LLM Çıkarım Benchmark Gezgini]({{ '/llm-inference-benchmarks/' | relative_url }}) 150'den fazla yapılandırmayı tek bir kısa iş yüküyle ölçüyor: nominal 128 token'lık prompt'lar, 128 token'lık yanıtlar ve 1 ile 64 arasında kullanıcı. Üretimde ise 16K token'lık belgeler, 32K token'lık kod tabanları ve 64K token'lık ajan geçmişleri gönderiliyor. Bu durumda bir yapılandırmanın yanıt vermeye başlaması ne kadar sürer, yanıtı ne hızda üretir? Kısa bir benchmark bunların ne kadarını söyleyebilir?
+[LLM Çıkarım Benchmark Gezgini]({{ '/llm-inference-benchmarks/' | relative_url }}) 150'den fazla yapılandırmayı tek bir kısa iş yüküyle ölçüyor: nominal 128 token'lık prompt'lar ve 128 token'lık yanıtlar; ölçüm tek kullanıcıyla başlıyor ve kullanıcı sayısı her adımda ikiye katlanarak standart taramada 64'e kadar çıkıyor. Üretimde ise 16K token'lık belgeler, 32K token'lık kod tabanları ve 64K token'lık ajan geçmişleri gönderiliyor. Bu durumda bir yapılandırmanın yanıt vermeye başlaması ne kadar sürer, yanıtı ne hızda üretir? Kısa bir benchmark bunların ne kadarını söyleyebilir?
 
 **Kısa yanıt.** Kısa bir benchmark, uzun bağlamdaki standart (spekülasyonsuz) decode hızını tahmin etmek için güçlü bir başlangıç noktasıdır; özellikle benchmark ile dağıtım aynı motor derlemesini kullanıyorsa. İlk token süresini tahmin etmek daha zordur, çünkü uzun prompt'larda prefill, kısa bir prompt'un iyi yansıtamadığı etkin hesaplama hızlarına bağlıdır. Tahmin modeli, TTFT'nin prompt uzunluğuyla nasıl ölçeklendiğini modellerin bir kısmında yakalıyor. Tek bir ek 16K token ölçümü de daha uzun prompt'lardaki doğruluğu belirgin biçimde artırıyor.
 
@@ -54,14 +54,14 @@ v1.0'ın dokuz yeni modeldeki sonuçları aşağıda. “×1.2 bandında” deme
 | Standart decode hızı | 31 hücrenin 28'i ×1.2 bandında | 31'de 16 |
 | Spekülatif decode hızı | 13'te 11 | 13'te 3 |
 | TTFT, 1K–64K token | 44'te 5 | 44'te 4 |
-| 20K token üzerinde TTFT, ölçülmüş tek bir 16K prompt eklenince | 14'te 11 (eklenmeden 14'te 0) | — |
+| 20K token üzerinde TTFT, tek bir 16K ölçümü eklenince | 14'te 11 (eklenmeden 14'te 0) | — |
 
 - **Standart decode hızı, koşulları eşleşen kısa bir benchmark'tan uzun bağlama aktarılabiliyor.** Tahminin büyük kısmı ölçülen satırdan geliyor, bu yüzden satırın yaşı da önemli: bugünkü motor derlemeleriyle bir model yayımlanan satırından %31 daha hızlı, bir başkası 1.7 kat daha yavaş decode etti.
-- **TTFT, decode hızı kadar öngörülebilir değil.** Tahmin modeli dokuz modelin altısında TTFT'nin prompt uzunluğuyla yaklaşık olarak nasıl ölçeklendiğini yakaladı. Ancak modellerin etkin prefill performansı birbirinden farklı olduğu için mutlak değerlerin doğruluğu sınırlı kaldı: tahmin sekiz modelde çoğunlukla fazla uzun (en çok beş kat), bir modelde fazla kısa (en çok 2.4 kat) çıktı. Prompt token'ı başına sabit bir süre eklemek de benzer bir doğruluk verdi.
+- **TTFT, decode hızı kadar öngörülebilir değil.** Tahmin modeli dokuz modelin beşinde TTFT'nin prompt uzunluğuyla yaklaşık olarak nasıl ölçeklendiğini yakaladı. Ancak modellerin etkin prefill performansı birbirinden farklı olduğu için mutlak değerlerin doğruluğu sınırlı kaldı: tahmin sekiz modelde çoğunlukla fazla uzun (en çok beş kat), bir modelde fazla kısa (en çok 2.4 kat) çıktı. Prompt token'ı başına sabit bir süre eklemek de benzer bir doğruluk verdi.
 - **Denediğimiz en iyi iyileştirme tek bir 16K token ölçümü.** Daha uzun prompt'lardaki medyan tahmin hatasını ×2.27'den ×1.10'a indirdi.
-- **Spekülatif Kod Çözme (speculative decoding) metne bağlı.** Dolgulu prompt'larda ölçülen düzeltme, dolgulu prompt'larda işe yaradı. Kalibrasyon dışında bırakılan bir modelin belge ve kod prompt'larına uygulandığında ise hiç düzeltme yapmamaktan daha kötü sonuç verdi.
+- **Spekülatif Kod Çözme (speculative decoding) metne bağlı.** Diğer modellerden elde edilen ortak bir düzeltme, dolgulu prompt'larda işe yaradı. Kalibrasyon dışında bırakılan bir modelin belge ve kod prompt'larında ise aynı türden, diğer modellerin belge ve kodlarından elde edilen ortak bir düzeltme, hiç düzeltme yapmamaktan daha kötü sonuç verdi.
 
-**v1.1'de ne değişti?** v1.0, uzmanlar karması (mixture-of-experts, MoE) modellerinin prefill hızını ağırlık formatının donanımdaki tepe değeriyle ölçekliyordu. Böylece FP4 bir modele, BF16 bir modelin dört katı hesaplama gücü tanınmış oluyordu. Test ettiğimiz yapılandırmalarda bu yaklaşım güvenilir çıkmadı. v1.1 bunun yerine bütün formatlar için tek bir etkin hız kullanıyor. Her model sırayla kalibrasyon dışında bırakıldığında, MoE TTFT tahminlerinden ×1.2 bandına girenlerin payı bu değişiklikle %23'ten %50'ye çıkıyor. Yoğun modellerde pay %16.
+**v1.1'de ne değişti?** v1.0, uzmanlar karması (mixture-of-experts, MoE) modellerinin prefill hızını ağırlık formatının donanımdaki tepe değeriyle ölçekliyordu. Böylece DGX Spark'ta FP4 bir modele, BF16 bir modelin dört katı hesaplama gücü tanınmış oluyordu. Test ettiğimiz yapılandırmalarda bu yaklaşım güvenilir çıkmadı. v1.1 bunun yerine bütün formatlar için tek bir etkin hız kullanıyor. Her model sırayla kalibrasyon dışında bırakıldığında, MoE TTFT tahminlerinden ×1.2 bandına girenlerin payı bu değişiklikle %23'ten %50'ye çıkıyor. Yoğun modellerde pay %16.
 
 **Ölçümler DGX Spark hakkında ne gösteriyor?** (ilk ölçüm grubu, 1–7 Aralık 2026)
 
@@ -78,7 +78,7 @@ v1.0'ın dokuz yeni modeldeki sonuçları aşağıda. “×1.2 bandında” deme
 
 ## 1. Soru ve kapsam {#introduction}
 
-Gezgin'deki her satır aynı protokolle ölçüldü: nominal 128 token'lık prompt'lar, 128 token'lık yanıtlar, 1 ile 64 arasında eşzamanlı kullanıcı. Bu protokolü kısa ve tekrarlanabilir olduğu için seçtik; model, cihaz, ağırlık formatı, motor, paralellik ve Spekülatif Kod Çözme bileşimlerinin hepsinde çalıştırılabiliyor. Uzun prompt'ları tahmin etmek için seçilmedi.
+Gezgin'deki her satır aynı protokolle ölçüldü: nominal 128 token'lık prompt'lar, 128 token'lık yanıtlar; tek kullanıcıdan başlayıp her adımda ikiye katlanan, standart taramada 64'e kadar çıkan eşzamanlı kullanıcı sayıları. Bu protokolü kısa ve tekrarlanabilir olduğu için seçtik; model, cihaz, ağırlık formatı, motor, paralellik ve Spekülatif Kod Çözme bileşimlerinin hepsinde çalıştırılabiliyor. Uzun prompt'ları tahmin etmek için seçilmedi.
 
 Her yapılandırmayı bütün prompt uzunluklarında ölçmek pratikte mümkün değil. Yine de her satırda yapılandırmanın gerçek başlangıç süresi ve token başına gerçek süresi zaten var; motorun, kernel'lerin, kuantizasyonun ve paralel yerleşimin etkileri de bunların içinde. Bu çalışmada bu iki sayının nereye kadar yettiğini araştırıyoruz: 128 token'lık bir benchmark 16K token'lık bir sözleşme veya 64K token'lık bir ajan geçmişi hakkında ne söyler, ne söyleyemez ve en ucuz ek ölçüm hangisi olurdu?
 
@@ -86,7 +86,7 @@ Her yapılandırmayı bütün prompt uzunluklarında ölçmek pratikte mümkün 
 
 | Ürün | Ne işe yarar? | Neye dayanır? |
 | --- | --- | --- |
-| Gezgin'deki ölçümler | Bir yapılandırmanın 1 ile 64 arasında kullanıcıda kısa prompt'lara ne hızda yanıt verdiğini görmek | Ölçüm |
+| Gezgin'deki ölçümler | Bir yapılandırmanın tek kullanıcıdan başlayarak artan kullanıcı sayılarında kısa prompt'lara ne hızda yanıt verdiğini görmek | Ölçüm |
 | Uzun prompt tahmin modeli (Bölüm 7) | Ölçülmüş bir satırın 1K–64K token'lık prompt'larda tek kullanıcı TTFT'sini ve decode hızını tahmin etmek | Satırın kendi ölçümü, model geometrisi, teknik belgeler ve DGX Spark'ta kalibre edilen verimlilikler; yeni modellerde test edildi (Bölüm 10) |
 | Çalışma rejimleri gezgini (Bölüm 12.3) | Cihaz, model, kullanıcı sayısı ve bağlam değiştikçe hangi maliyetin baskın olduğunu görmek | Teknik belgeler, yuvarlanmış örnek model mimarileri ve belirtilen varsayımlar; kuramsal |
 
@@ -161,10 +161,10 @@ Başka kaynaklarda iki farklı hız yayımlanır ve yalnızca ilki Gezgin'le kar
 
 ### 2.2. 128/128 satırı neyi ölçer?
 
-LLM Benchmark Tool **kapalı çevrimle (closed loop)** çalışır: C kullanıcının her biri, önceki isteği biter bitmez yenisini gönderir. Araç 1 ile 64 kullanıcı arasındaki her düzeyde farklı konularda kısa prompt'larla on tur çalıştırır; Gezgin ortalamaları gösterir. Sonraki bölümler için üç özellik önemli:
+LLM Benchmark Tool **kapalı çevrimle (closed loop)** çalışır: C kullanıcının her biri, önceki isteği biter bitmez yenisini gönderir. Araç kullanıcı sayısını birden başlayarak ikiye katlar; standart tarama 64'e kadar çıkar (bazı satırlar daha erken durur, birkaçı 256'ya kadar devam eder). Her düzeyde farklı konularda kısa prompt'larla on tur çalıştırır; Gezgin ortalamaları gösterir. Sonraki bölümler için üç özellik önemli:
 
-- **128 token nominal bir değerdir.** Protokolü DGX Spark'ta tekrarladığımızda motor 61–74 prompt token'ı saydı (Bölüm 8.5).
-- **İstekler birlikte gelir.** Aynı anda gönderilen eşit uzunluktaki istekler prefill ve decode aşamalarını genellikle birlikte yürütür. Gerçek trafikte böyle olmaz.
+- **128 token nominal bir değerdir.** Protokolü DGX Spark'ta tekrarladığımızda motor ilk grupta 61–74, araç sürümü her prompt'a benzersiz bir etiket ekleyen ikinci grupta 86–140 prompt token'ı saydı (Bölüm 8.5 ve 8.6).
+- **İstekler birlikte başlar.** Her düzey kullanıcılarını aynı anda başlatır; her kullanıcı da bir önceki isteği biter bitmez sonrakini gönderir. Birlikte gönderilen eşit uzunluktaki istekler prefill ve decode aşamalarını genellikle birlikte yürütür. Gerçek trafikte böyle olmaz.
 - **Bazı prompt'lar ön-ek önbelleğine (prefix cache) denk gelir.** Aracın ısınma prompt'ları ölçülen kümenin bir parçası olduğu için tek kullanıcılı prompt'ların bir kısmı kısmen önbellekten karşılanır. Bunun ne kadar olduğu motora ve ayarlarına bağlıdır.
 
 Demek ki bir satır, yapılandırmanın tek bir kısa uzunluktaki gerçek çalışma noktasını verir. Sürenin hangi maliyetlere gittiğini veya her maliyetin uzunluk, içerik ya da yükle nasıl değiştiğini söyleyemez. `time(N) = a + b × N + c × N²` gibi basit bir modelde bile N = 128'deki tek değer a, b ve c'yi ayırmaya yetmez: birçok bileşim bu değeri tutturur, 64K'da ise birbirinden uzaklaşır.
@@ -244,11 +244,11 @@ Kısım I'in geri kalanı, köşeli parantezlerin içindeki bu iki farkı ayrın
 
 Decode, her kullanıcının tek bir yeni token'ını kullandığı bütün ağırlıklarla çarpar. FP8 ağırlıklarda her bayt kullanıcı başına 2 FLOP'a karşılık gelir; yoğun bir katmanın yoğunluğu bu yüzden bayt başına yaklaşık **2 × kullanıcı sayısı** FLOP'tur. B300'ün FP8 sırt noktasına ulaşmak için tek adımda yaklaşık 280, Spark'ınkine ulaşmak için yaklaşık 460 kullanıcı gerekir. Yani küçük batch'lerde decode belleği bekler.
 
-Sırt noktasının altında olmak her zaman bant genişliğiyle sınırlı olmak demek değildir. İki B300 GPU'sunda tek kullanıcıyla çalışan MiniMax-M2.5, 13.7 ms'lik adımın yaklaşık 0.6 ms'sinde etkin ağırlıklarını okur. Geri kalanı ek yük, kernel'ler ve iki GPU arasındaki 124 veri alışverişidir (Bölüm 4.7 ve 5.4).
+Sırt noktasının altında olmak her zaman bant genişliğiyle sınırlı olmak demek değildir. İki B300 GPU'sunda tek kullanıcıyla çalışan MiniMax-M2.5, teknik belgedeki bant genişliğinde etkin ağırlıklarını yaklaşık 0.7 ms'de okurdu; adımın kendisi ise 13.7 ms sürer. Geri kalanı ek yük, kernel'ler ve iki GPU arasındaki 124 veri alışverişidir (Bölüm 4.7 ve 5.4).
 
 ### 3.3. Prefill sırt noktasını aşar
 
-Prefill her ağırlıktan koca bir token parçasını geçirir; yoğunluğu yaklaşık 2 × parçadaki token sayısı ÷ ağırlık başına bayttır. Yoğun katmanlarda bin token veya daha uzun bir parça sırt noktasını aşmıştır ve aritmetiği bekler. Bir uzman katmanında ise her uzman yalnızca kendisine yönlendirilen token'ları görür, bu yüzden geçiş çok daha geç olur (Bölüm 4.4).
+Prefill her ağırlıktan koca bir token parçasını geçirir; yoğunluğu yaklaşık 2 × parçadaki token sayısı ÷ ağırlık başına bayttır. Yoğun katmanlarda yaklaşık iki bin token'lık bir parça, Bölüm 3.1'deki her cihazda sırt noktasını aşmıştır ve aritmetiği bekler. Bir uzman katmanında ise her uzman yalnızca kendisine yönlendirilen token'ları görür, bu yüzden geçiş çok daha geç olur (Bölüm 4.4).
 
 İki metriğin bu kadar farklı davranmasının yapısal nedeni bu. DGX Spark'taki bir yapılandırmanın 128 token satırı çoğunlukla bellek okumalarını ve sabit maliyetleri ölçer. Decode her uzunlukta zaten bu maliyetlerden oluşur; uzun bir prefill ise başka maliyetlerden.
 
@@ -286,7 +286,7 @@ Prefill, ilk token çıkmadan önce prompt'un tamamını modelden geçirir. Bu b
 >
 > Kayan pencereli, doğrusal ve seyrek attention üçüncü bölgenin büyük kısmını ortadan kaldırır.
 
-<p><img src="{{ '/papers/how-llm-inference-works/images/ttft-three-regions.svg' | relative_url }}" alt="Logaritmik eksenlerde prompt uzunluğuna göre TTFT: 128 token TTFT'sinin bulunduğu kısa prompt'larda yatay; hesaplama süresi ağırlık okuma süresine eşitlendikten sonra eğimi 1; tam attention'da, attention matris çarpımlarına eşitlendikten sonra eğimi 2'ye kıvrılıyor; kayan pencereli ve doğrusal attention eğim 1 civarında kalıyor; seyrek indeksleyicilerde daha küçük bir karesel terim kalıyor" width="820"/></p>
+<p><img src="{{ '/papers/how-llm-inference-works/images/ttft-three-regions.svg' | relative_url }}" alt="Logaritmik eksenlerde prompt uzunluğuna göre TTFT: 128 token TTFT'sinin bulunduğu kısa prompt'larda yatay; projeksiyon süresi yaklaşık 600 token'da bir ağırlık okumasını geçince eğimi 1; tam attention, yaklaşık 24,000 token'da attention süresi projeksiyon süresine eşitlendikten sonra eğim 2'ye doğru kıvrılıyor; pencereli ve seyrek tasarımlar ise pencereleri veya seçimleri dolduktan sonra projeksiyon çizgisine yakın kalıyor" width="820"/></p>
 <sub><i>Şekil 4: Prompt uzunluğuna göre TTFT. Temsili gösterim.</i></sub>
 
 **Sayım kuralı.** [Kaplan ve arkadaşları, 2020](https://arxiv.org/abs/2001.08361) ile [Hoffmann ve arkadaşları, 2022](https://arxiv.org/abs/2203.15556) gibi bir çarpma-toplamayı iki FLOP sayıyoruz. **active_params**, bir token'ın çarpıldığı projeksiyon parametreleridir: yoğun modelde hepsi, uzmanlar karması (MoE) modelinde seçilen uzmanlar ile paylaşılan projeksiyonlar. Embedding tablosundan bir satır okumak çarpma değildir, sayılmaz. Attention sayımı sorgu–anahtar ve olasılık–değer çarpımlarını kapsar, softmax'ı ve normalizasyonları dışarıda bırakır. [FlashAttention](https://proceedings.neurips.cc/paper_files/paper/2022/hash/67d57c32e20fd0a7a302cb81d36e40d5-Abstract-Conference.html) attention'ın bellek trafiğini azaltır ama karesel aritmetiğini değiştirmez.
@@ -299,7 +299,7 @@ Prefill, ilk token çıkmadan önce prompt'un tamamını modelden geçirir. Bu b
 | --- | --- | --- | --- | --- |
 | Hesaplama süresi = ağırlıkları bir kez okuma süresi (FP8'den FP4'e) | 280–475 token | 280–315 | 460–515 | 950–1,070 |
 
-Bir FP8 ağırlık bir bayt tutar. NVFP4 ağırlık 0.5625 bayttır (dört bit, artı 16 değer başına bir 8 bitlik ölçek), MXFP4 ise 0.53125 bayt (32 değer başına bir ölçek). Yaklaşık bin token'dan uzun yoğun bir prompt her cihazda bu noktayı geçmiştir. Uzmanlar karması (MoE) modellerinin uzman katmanlarında geçiş yaklaşık n_experts ÷ experts_per_token kat daha geç gelir, çünkü her uzman prompt'un yalnızca experts_per_token ÷ n_experts kadarını görür (Bölüm 4.4). 256 uzman, token başına 8 seçim ve FP8 ağırlıklarla bu 32 kat demektir: yalnızca uzman katmanları için B300'de yaklaşık 9K, Spark'ta 15K token.
+Bir FP8 ağırlık bir bayt tutar. NVFP4 ağırlık 0.5625 bayttır (dört bit, artı 16 değer başına bir 8 bitlik ölçek), MXFP4 ise 0.53125 bayt (32 değer başına bir ölçek). Yaklaşık bin token'dan uzun yoğun bir prompt her cihazda bu noktayı geçmiştir. Uzmanlar karması (MoE) modellerinin uzman katmanlarında geçiş yaklaşık n_experts ÷ experts_per_token kat daha geç gelir, çünkü her uzman prompt'un yalnızca experts_per_token ÷ n_experts kadarını görür (Bölüm 4.4). 256 uzman, token başına 8 seçim ve FP8 ağırlıklarla bu 32 kat demektir: yalnızca uzman katmanları için, tek bir parçada B300'de yaklaşık 9K, Spark'ta 15K token. Tahminlerdeki 8,192 token'lık parçalarla bir Spark'ın uzman katmanları bu noktaya ulaşmaz.
 
 **Doğrusaldan karesele.** FLOP sayısına bakılırsa attention, matris çarpımlarını yaklaşık `active_params ÷ attn_width` token'da geçer: yoğun bir 70B modelde 100K civarında, 10B etkin parametreli ve geniş tam attention kullanan bir MoE modelinde ise yaklaşık 26K'da. Sürede ise ikinci geçişin yerini, her iş türünün ulaştığı hız belirler. Tahmin modelinin Gezgin'deki sürümünde Spark üzerinde attention yaklaşık 120 TFLOP/s, MoE matris çarpımları ise 30 TFLOP/s hızla çalışıyor. Bu nedenle bir MoE modelinde ikinci geçiş, süre olarak, FLOP sayısının gösterdiğinden yaklaşık dört kat uzun bir prompt'ta gerçekleşir.
 
@@ -334,7 +334,7 @@ Kalibre edilen modele göre Spark yapılandırmalarımızda aritmetik, 128 token
 >
 > 256 uzman ve token başına 8 seçimle 1 token katmanın %3'üne, 8 token %22'sine, 64 token %87'sine erişir. Binlerce token'lık bir prefill parçası ise neredeyse tamamına erişir.
 
-<p><img src="{{ '/papers/how-llm-inference-works/images/expert-union.svg' | relative_url }}" alt="Üç uzman yerleşiminde, bir adımda işlenen token sayısına göre adımın okuduğu uzmanların payı: tek token'da yüzde birkaçtan birkaç yüz token'da %100'e, logaritmik token ekseninde S biçiminde yükseliyor; token başına 8 seçimli 256 uzmanda 1 token %3, 8 token %22, 32 token %64, 64 token %87 okuyor; yoğun model her noktada %100 okuyor" width="820"/></p>
+<p><img src="{{ '/papers/how-llm-inference-works/images/expert-union.svg' | relative_url }}" alt="Üç uzman yerleşiminde, birlikte işlenen konum sayısına göre erişilen uzmanların beklenen payı: tek konumda yüzde birkaçtan birkaç yüz konumda %100'e, logaritmik eksende S biçiminde yükseliyor; token başına 8 seçimli 256 uzmanda 1 konum %3'üne, 8 konum %22'sine, 32 konum %64'üne, 64 konum %87'sine erişiyor; yoğun projeksiyon ağırlıkları her zaman %100" width="820"/></p>
 <sub><i>Şekil 5: Eşit olasılıklı yönlendirmede bir adımın eriştiği uzmanların payı. Yukarıdaki formülle hesaplandı.</i></sub>
 
 Sözle anlatırsak: experts_per_token ÷ n_experts, bir token'ın belirli bir uzmanı seçme olasılığıdır. Bunu birden çıkarıp n'inci kuvvetini aldığınızda, n token'dan hiçbirinin o uzmanı seçmeme olasılığını bulursunuz. Formül, bu yönlendirme varsayımları altında birbirinden farklı uzmanları sayar; fiziksel okumaların ölçümü değildir. Dengesiz yönlendirme beklenen birleşimi küçültür, token'lar arasındaki korelasyon da onu ayrıca değiştirir. [MoESD](https://arxiv.org/abs/2505.19645) ve [XShare](https://arxiv.org/abs/2602.07265) iki etkiyi de inceliyor.
@@ -392,11 +392,11 @@ Bu okumanın parçanın aritmetiğiyle örtüşüp örtüşmediğini ancak ölç
 
 ### 4.7. Cihazlar arası iletişim {#prefill-communication}
 
-> **Mekanizma.** Tensör paralelliği (tensor parallelism, TP) her ağırlık matrisini cihazlara böler; her cihaz aritmetiğin 1/TP'sini yapar, ağırlıkların 1/TP'sini okur. Standart yerleşimde ([Megatron-LM](https://arxiv.org/abs/1909.08053)) cihazlar ardından kısmi sonuçlarını **katman başına iki all-reduce** ile birleştirir. Her ağ adımının belirli bir gecikmesi olan bir halkada, bir iletinin all-reduce işlemi yaklaşık şu kadar sürer:
+> **Mekanizma.** Tensör paralelliği (tensor parallelism, TP) büyük ağırlık matrislerini cihazlara böler; her cihaz aritmetiğin 1/TP'sini yapar, ağırlıkların 1/TP'sini okur. Standart yerleşimde ([Megatron-LM](https://arxiv.org/abs/1909.08053)) cihazlar ardından kısmi sonuçlarını **katman başına iki all-reduce** ile birleştirir. Her ağ adımının belirli bir gecikmesi olan bir halkada, bir iletinin all-reduce işlemi yaklaşık şu kadar sürer:
 >
 > `2 × (TP − 1) × hop_latency + 2 × (TP − 1) ÷ TP × message_bytes ÷ link_bandwidth`
 >
-> Bu ifade [Rabenseifner ve Adamidis](https://www.cug.org/5-publications/proceedings_attendee_lists/2004CD/S04_Proceedings/pages/Authors/Rabenseifner/Rabenseifner.pdf) analizini izler. Prefill'de iletiler büyüktür, prompt token sayısı × gizli boyut × 2 bayt: 32K token'lık bir prompt ve 3,072 gizli boyutta all-reduce başına 200 MB. Bu durumda ikinci terim baskındır. Decode'da iletiler birkaç kilobayttır ve birinci terim baskın olur (Bölüm 5.4).
+> Bu ifade [Rabenseifner ve Adamidis](https://www.cug.org/5-publications/proceedings_attendee_lists/2004CD/S04_Proceedings/pages/Authors/Rabenseifner/Rabenseifner.pdf) analizini izler. Prefill'de iletiler büyüktür, token sayısı × gizli boyut × 2 bayt: 32K token'lık bir prompt ve 3,072 gizli boyutta her katmanda all-reduce başına yaklaşık 200 MB; bu, 8,192 token'lık her parça için yaklaşık 50 MB'lık tek bir ileti olarak gönderilir. Bu durumda ikinci terim baskındır. Decode'da iletiler birkaç kilobayttır ve birinci terim baskın olur (Bölüm 5.4).
 
 Token başına aktarım süresi de token başına aritmetiğin çoğu da sabittir. Bu yüzden aktarım küçükse veya aritmetikle örtüşüyorsa uzun prompt TTFT'si tek cihazdaki değerinin yaklaşık 1/TP'sine iner; değilse düşüş bir yerde durur ve eğri yataylaşır.
 
@@ -466,20 +466,22 @@ Aynı hesapla bir benchmark satırının tutarlılığını da kontrol edebilirs
 
 ### 5.3. Daha çok kullanıcı: uzman birleşimi büyüyor {#expert-union}
 
-Yoğun bir modelde aynı ağırlıklar tek kullanıcıya da çok kullanıcıya da hizmet eder; batch küçükken ITL neredeyse sabit kalır. MoE modelinde ise bir adım, bütün token'larının uzmanlarının birleşimini okur (Bölüm 4.4) ve bu birleşim batch'le büyür.
+Her kullanıcı bir sonraki token için bir decode adımı bekler. Yoğun bir model, kaç kullanıcı birlikte decode yaparsa yapsın aynı ağırlıkları adım başına bir kez okur; bu yüzden bu okuma baskın olduğu sürece ITL neredeyse sabit kalır. MoE modeli ise paylaşılan ağırlıklarını ve token'larının seçtiği uzmanların birleşimini okur (Bölüm 4.4). Şekil 5'in gösterdiği gibi, her ek token ortalamada daha az yeni uzman getirir ve okuma, paylaşılan ve yönlendirilen ağırlıkların tamamını okumanın maliyetine yaklaşır.
 
-<p><img src="{{ '/papers/how-llm-inference-works/images/batching-dense-vs-moe.svg' | relative_url }}" alt="Logaritmik eksenlerde, birlikte decode yapan kullanıcı sayısına göre kullanıcı başına token'lar arası süre: yoğun model, ağırlıkları her adımda bütün kullanıcılar için bir kez okunduğundan, sırt noktası aşılıp hesaplama baskın olana kadar yatay; MoE modeli tek kullanıcıda çok daha aşağıdan başlıyor, birleşim büyüdükçe bütün uzmanlarını okuyana kadar yükselip tam ağırlık okuma düzeyine yaklaşıyor; yoğun model ise sonunda hesaplama gücüyle sınırlanıyor" width="820"/></p>
-<sub><i>Şekil 6: Yoğun bir model ile toplam ağırlığı daha çok, etkin ağırlığı daha az olan bir MoE modelinde batch'in etkisi. Temsili gösterim.</i></sub>
+<p><img src="{{ '/papers/how-llm-inference-works/images/batching-dense-vs-moe.svg' | relative_url }}" alt="Birlikte decode yapan kullanıcı sayısına göre kullanıcı başına token'lar arası süre, iki eksen de logaritmik. 34B MoE 2.5 ms'den başlıyor ve 256 kullanıcıda 34B yoğun modelin 18 ms'sine yaklaşıyor; 34B yoğun model ardından daha hızlı yükseliyor. MoE, yaklaşık 9 ile 1,024 kullanıcı arasında 10B yoğun modelden daha uzun, bu aralığın dışında daha kısa sürüyor. Yönlendirilen uzmanlar hesaplama sırt noktasına 8,192 kullanıcı civarında ulaşıyor." width="820"/></p>
+<sub><i>Şekil 6: Bir MoE modelinde ve iki yoğun modelde batch'in etkisi. MoE modelinde 2B paylaşılan ağırlık ve uzmanlarda 32B ağırlık var; her token katman başına 256 uzmandan 8'ini eşit olasılıkla ve bağımsız olarak seçiyor. Süreler yalnızca projeksiyonları ve adım başına 1 ms ek yükü sayıyor; cihaz tektir, 2 TB/s ve 1,024 TFLOP/s sunar ve kullandığı her ağırlığı adım başına bir kez, ağırlık başına bir baytla okur. Paylaşılan ve yönlendirilen projeksiyonların her biri, okuma ve hesaplama sürelerinden uzun olanı kadar sürüyor. Temsili gösterim.</i></sub>
 
-Gezgin'de ikisi de görülüyor. B300 üzerinde Qwen3.8-27B, 1'den 16 kullanıcıya çıkıldığında kullanıcı başına yalnızca 88.3'ten 79.2 tok/s'ye yavaşlıyor. Aynı cihazda MiniMax-M2.5 ise 72.8'den 40.4'e iniyor:
+Toplam ağırlıklar eşitken iki okuma birbirine yaklaşır: 256 kullanıcıda MoE neredeyse her uzmana erişir ve iki 34B model de yaklaşık 18 ms sürer. Bu noktadan sonra yoğun modeli aritmetik sınırlar: yoğun model her ek token için 34B ağırlığın tamamını kullanır, MoE ise yalnızca 3B'sini. Yönlendirilen her uzman ortalamada 32 token'dan birini görür; bu yüzden uzmanlar aynı hesaplama sırt noktasına ancak yaklaşık 32 × 256 = 8,192 kullanıcıda ulaşır. Toplamda daha az, ama etkin olarak daha çok ağırlığı olan 10B yoğun modele karşı sıra iki kez tersine döner: 9 kullanıcı civarında MoE adım başına 10 GB'tan fazla okumaya başlar, 1,024 kullanıcının ötesinde ise 10B model aritmetiğe, MoE'nin bütün projeksiyonlarına harcadığından daha fazla zaman harcar.
+
+Gezgin, her modelin hızının kullanıcı sayısıyla nasıl değiştiğini gösteriyor. DGX B300'de 1'den 16 kullanıcıya çıkıldığında Qwen3.8-27B (BF16, TP1) kullanıcı başına yalnızca 88.3'ten 79.2 tok/s'ye yavaşlıyor, MiniMax-M2.5 (FP8, TP2) ise 72.8'den 40.4'e iniyor. Tablo, MiniMax'ın ölçülen ITL'sini beklenen uzman birleşimi ve ağırlık okumasıyla karşılaştırıyor:
 
 | MiniMax-M2.5, DGX B300, FP8, TP2, kullanıcı sayısına göre | 1 | 2 | 4 | 8 | 16 | 32 |
 | --- | --- | --- | --- | --- | --- | --- |
 | Ölçülen ITL (ms) | 13.7 | 17.3 | 17.7 | 20.5 | 24.7 | 31.3 |
 | Hesaplanan uzman birleşimi, eşit olasılıklı yönlendirme | 3% | 6% | 12% | 22% | 40% | 64% |
-| GPU başına hesaplanan ağırlık baytı | 5 GB | 8 GB | 15 GB | 26 GB | 47 GB | 74 GB |
+| GPU başına hesaplanan ağırlık baytı, FP8 projeksiyonlar ve BF16 çıktı başlığı | 5.5 GB | 8.9 GB | 15.3 GB | 27.1 GB | 46.5 GB | 73.3 GB |
 
-1'den 32 kullanıcıya birleşim, teknik belgedeki bant genişliğinde yaklaşık 8–9 ms'lik okuma ekliyor; ölçülen artış ise 17.6 ms. Farkı istek başına yapılan iş, kernel'ler ve iletişim açıklayabilir, ama eşzamanlılık taraması bunları birbirinden ayıramaz. Aynı etki Spekülatif Kod Çözme'de yeniden karşımıza çıkıyor; orada adımdaki ek token'lar yeni kullanıcılardan değil, taslaktan geliyor.
+1'den 32 kullanıcıya birleşim, teknik belgedeki bant genişliğinde GPU başına yaklaşık 8.5 ms'lik okuma ekliyor; ölçülen artış ise 17.6 ms. Farkı istek başına yapılan iş, kernel'ler ve iletişim açıklayabilir, ama eşzamanlılık taraması bunları birbirinden ayıramaz. Aynı etki Spekülatif Kod Çözme'de yeniden karşımıza çıkıyor; orada adımdaki ek token'lar yeni kullanıcılardan değil, taslaktan geliyor.
 
 > **Tahmin modelinde.** Birleşimin tek kullanıcılı bir tahminde rolü yoktur. Tek kullanıcıdaki maliyeti referansın içindedir ve tahmin, bunun prompt uzunluğuyla değişmediğini varsayar.
 {: .oz-est }
@@ -488,7 +490,7 @@ Gezgin'de ikisi de görülüyor. B300 üzerinde Qwen3.8-27B, 1'den 16 kullanıc�
 
 Tensör paralelliğinde her cihaz ağırlıkların 1/TP'sini okur ve her token katman başına iki all-reduce öder. İletiler küçük olduğu için boyutları değil, gecikmeleri önemlidir. Bir Ethernet halkasında bu gecikme cihaz sayısıyla büyür: ağ adımı başına onlarca mikrosaniye varsayarsak bir all-reduce, TP2'den TP8'e kabaca 0.03–0.2 ms sürer ve her token bunu katman başına iki kez öder.
 
-<p><img src="{{ '/papers/how-llm-inference-works/images/tensor-parallel.svg' | relative_url }}" alt="TP boyutu 1, 2, 4, 8 için iki panel. Solda decode'da token'lar arası süre: yalnızca ağırlık okuması 1/TP ile düşüyor; tek adımlı NVLink buna yakın kalıyor; Ethernet halkası daha az düşüyor ve her adım gecikme eklediği için TP8'de yeniden yükseliyor. Sağda uzun prompt TTFT'si: trafik hesaplamayla örtüşüyorsa 1/TP ile düşüyor, örtüşmüyorsa yataylaşıp yükseliyor" width="900"/></p>
+<p><img src="{{ '/papers/how-llm-inference-works/images/tensor-parallel.svg' | relative_url }}" alt="TP boyutu 1, 2, 4, 8 için iki panel. Solda decode'da token'lar arası süre: alt sınır artı bölünmüş ağırlık okuması TP ile düşüyor; tek adımlı NVLink buna yakın kalıyor; ağ adımı başına gecikmesi olan bir Ethernet halkası daha az düşüyor ve TP8'de yeniden yükseliyor. Sağda uzun prompt prefill süresi: iletişim maliyeti sıfırken 1/TP ile düşüyor; aktarım örtüşmediğinde daha az düşüyor ve yataylaşıyor" width="900"/></p>
 <sub><i>Şekil 7: Decode'da ve prefill'de tensör paralelliği. Temsili gösterim.</i></sub>
 
 | Tek kullanıcı, 128/128 | 1× Spark | 2× Spark | 4× Spark | Yorum |
@@ -544,7 +546,7 @@ Token başına önbellek boyutu 2026 modelleri arasında iki büyüklük mertebe
 > **Neyi dışarıda bırakır?** Decode'daki attention aritmetiğini, arama tablolarının okunmasını ve bağlam derinleştikçe olabilecek kernel değişikliklerini. Seyrek seçimi kernel'in gerçekte ne okuduğunu gösteren bir izden değil, yapılandırmadan modelliyoruz.
 {: .oz-est }
 
-FP8 varsayımı Gezgin'in her yerinde geçerli, çünkü FP8 önbellek ağırlık formatından bağımsız bir motor ayarıdır. Aksi söylenmedikçe motorlar önbelleği BF16'da tutar. Böyle bir dağıtım iki kat bayt okur ve bağlam büyüdükçe tahmindekinin yaklaşık iki katı hızla yavaşlar.
+FP8 varsayımı Gezgin'in her yerinde geçerli, çünkü FP8 önbellek ağırlık formatından bağımsız bir motor ayarıdır. Çalıştırdığımız motorlar, varsayılan ayarlarıyla önbelleği BF16'da tuttu (Bölüm 8.3). Böyle bir dağıtım iki kat bayt okur ve bağlam büyüdükçe tahmindekinin yaklaşık iki katı hızla yavaşlar.
 
 Tek Spark'ta Gemma-4-31B'de bağlamın 192'den 16,512 token'a çıkması, on global katmanda adım başına 0.67 GB, diğer ellisinde pencereler dolana kadar 0.34 GB ekliyor. İkisi birlikte 87 ms'lik bir adımın üzerine 4.3 ms eder. Standart decode'un öngörülebilir olmasının nedeni, düzeltmenin bu kadar küçük olması: yanıtın büyük kısmı zaten ölçülmüş.
 
@@ -556,7 +558,7 @@ Tek Spark'ta Gemma-4-31B'de bağlamın 192'den 16,512 token'a çıkması, on glo
 >
 > Çevrim süresine taslak üretme, doğrulama ve ek yük girer; üretilen token'lara modelin kendi eklediği token da dahildir. Önerilen token'lardan kaçının kabul edileceği metne bağlıdır. Dağılımı tam olarak koruyan spekülatif örneklemenin analizini [Leviathan ve arkadaşları, ICML 2023](https://proceedings.mlr.press/v202/leviathan23a.html) veriyor.
 
-<p><img src="{{ '/papers/how-llm-inference-works/images/spec-speedup-theory.svg' | relative_url }}" alt="Birlikte decode yapan kullanıcı sayısına göre spekülasyonun decode hızlanması: yoğun modelde hızlanma, taslaklar adımı sırt noktasının ötesine itene kadar adım başına üretilen token sayısına yakın, sonra 1'in altına düşüyor; MoE modelinde taslak token'ları uzman birleşimini genişlettiği için 1 civarında veya altında başlıyor, bütün uzmanlar zaten okunur hâle gelince yükseliyor" width="820"/></p>
+<p><img src="{{ '/papers/how-llm-inference-works/images/spec-speedup-theory.svg' | relative_url }}" alt="Birlikte decode yapan kullanıcı sayısına göre spekülatif TPS'nin standart TPS'ye oranı: yoğun model, doğrulama yaklaşık 19 kullanıcıda sırt noktasına ulaşana kadar yaklaşık 3 katta kalıyor, sonra 62 kullanıcı civarında 1'in altına düşüyor; MoE modeli 1'in biraz altında başlıyor, doğrulanan sekiz konum uzman birleşimini genişlettiği için birkaç kullanıcıda bir miktar düşüyor, 14 kullanıcı civarında 1'i geçiyor ve standart adımın kendisi de birleşimle büyürken yükseliyor" width="820"/></p>
 <sub><i>Şekil 9: Sabit üretilen token sayıları (yoğun için 3.2, MoE için 2.4), taslak maliyetleri ve örnek mimarilerin geometrisiyle hesaplanan hızlanma. Bunlar temsili girdilerdir, sayaçlardan okunmamıştır.</i></sub>
 
 **Metin neden önemli?** Tam örneklemede, h ön ekinden sonra bir token'ın kabul edilme olasılığı şudur:
@@ -567,7 +569,7 @@ acceptance(h) = Σ_x min( p(x | h), q(x | h) ) = 1 − ½ Σ_x | p(x | h) − q(
 
 Burada p modelin, q taslağın dağılımıdır. İkisi de her ön ekle değişir; bu yüzden mimari ve prompt uzunluğu kabulü tek başına belirleyemez. Uygulamadaki açgözlü (greedy), ağaç tabanlı veya uyarlamalı yöntemler bu özdeşliğe uymak zorunda değildir.
 
-D taslak token'lık bir zincirde a_i, öncekilerin hepsi kabul edilmişken i'inci token'ın kabul edilme olasılığı olsun. O zaman bir çevrim ortalama 1 + a_1 + a_1 × a_2 + … + a_1 × … × a_D token üretir. Olasılık sabit bir α ise bu (1 − α^(D+1)) ÷ (1 − α) olur. Yararlı bir örnektir ama bir kabul yasası değildir, çünkü [bağımsızlık varsayımına](https://arxiv.org/html/2211.17192#S3) dayanır. Çalışma rejimleri gezgini bunu α = 0.8 ile kullanıyor.
+D taslak token'lık bir zincirde a_i, öncekilerin hepsi kabul edilmişken i'inci token'ın kabul edilme olasılığı olsun. O zaman bir çevrim ortalama 1 + a_1 + a_1 × a_2 + … + a_1 × … × a_D token üretir. Olasılık sabit bir α ise bu (1 − α^(D+1)) ÷ (1 − α) olur. Yararlı bir örnektir ama bir kabul yasası değildir, çünkü her konumda aynı [koşullu kabul olasılığını](https://arxiv.org/html/2211.17192#S3) varsayar. Çalışma rejimleri gezgini bunu α = 0.8 ile kullanıyor.
 
 **Model neden önemli?** Yoğun bir model bütün ağırlıklarını zaten okur; sekiz konumu doğrulamak, tek token üretmenin maliyetini pek aşmaz. MoE modeli ise bu konumların uzmanlarının birleşimini okumak zorundadır, bu da birkaç kat fazla olabilir.
 
@@ -577,21 +579,21 @@ D taslak token'lık bir zincirde a_i, öncekilerin hepsi kabul edilmişken i'inc
 
 ### 5.8. Spekülatif decode modeli {#speculative-model}
 
-Gezgin satırlarının %46'sı Spekülatif Kod Çözme kullanıyor. Böyle bir satır tek bir taslak, model, motor ve kısa iş yükü bileşiminin net hızını ölçer. Aynı ITL, çok token üreten pahalı bir çevrimden de az token üreten ucuz bir çevrimden de gelebilir. Tahmin modeli bunları ayırmaya çalışmıyor. Bunun yerine iş yükünün değişmesi için, yani benchmark'ın kısa prompt'larından ve 128 token'lık yanıtlarından dolgulu prompt'lara ve 256 token'lık yanıtlara geçiş için, ölçüme dayalı bir düzeltme kullanıyor.
+Gezgin satırlarının %47'si Spekülatif Kod Çözme kullanıyor. Böyle bir satır tek bir taslak, model, motor ve kısa iş yükü bileşiminin net hızını ölçer. Aynı ITL, çok token üreten pahalı bir çevrimden de az token üreten ucuz bir çevrimden de gelebilir. Tahmin modeli bunları ayırmaya çalışmıyor. Bunun yerine iş yükünün değişmesi için, yani benchmark'ın kısa prompt'larından ve 128 token'lık yanıtlarından dolgulu prompt'lara ve 256 token'lık yanıtlara geçiş için, ölçüme dayalı bir düzeltme kullanıyor.
 
 > **Tahmin modelinde.** Yaklaşık 1K ve üzerindeki N için:
 >
-> `ITL_spec(N) = ITL_128 × r ÷ ρ(N) + [ cache_read_time(N + 128) − cache_read_time(c_r) ] ÷ τ     for N from about 1K`
+> `ITL_spec(N) = ITL_128 × r ÷ ρ(N) + [ cache_read_time(max(N + 128, c_r)) − cache_read_time(c_r) ] ÷ τ     for N from about 1K`
 >
 > - **r**, yaklaşık 1K dolgulu token'da ölçülen ITL'nin 128 token ITL'sine oranıdır. Bu iki iş yükü arasındaki bütün değişimi, önbellek okumasındaki küçük artış dahil, içinde tutar. Yapılandırmanın kendi oranı ölçülmüşse onu, ölçülmemişse ölçülenlerin medyanını kullanıyoruz: Gezgin'deki sürümde 1.18, v1.0'da 1.20. 128 ile 1K token arasında uzunluğun logaritması üzerinde ara değerleme yapıyoruz.
 > - **c_r**, r'nin ölçüldüğü bağlamdır; medyan için 1,152 token. Yalnızca bunun ötesindeki önbellek büyümesi eklenir, böylece hiçbir şey iki kez sayılmaz.
 > - **τ**, çevrim başına üretilen token sayısıdır; kaydedilmişse motor sayaçlarından alınır, yoksa 2.5 kabul edilir. Önbellek bir kez okunur ve çevrimin bütün token'larına yeter.
-> - **ρ(N)**, önbellek büyümesi çıkarıldıktan sonra daha uzun prompt'larda geriye kalan etkidir; yapılandırmalar üzerinden medyan alınır. Gezgin'deki sürümde 0.91 ile 1 arasındadır. v1.0'ın değerleri Bölüm 9.3'te.
+> - **ρ(N)**, önbellek büyümesi çıkarıldıktan sonra daha uzun prompt'larda geriye kalan etkidir. 3,000 token veya daha uzun her hücre bir değer verir: yapılandırmanın 1K civarındaki ITL'si bölü hücrenin önbellek büyümesi çıkarılmış ITL'si. Listelenen her uzunlukta bu değerlerin 1 ile sınırlanmış medyanı alınır ve uzunluğun logaritması üzerinde ara değerleme yapılır. Gezgin'deki sürümde 0.91 ile 1 arasındadır. v1.0'ın değerleri Bölüm 9.3'te.
 >
-> **Neyi dışarıda bırakır?** Kabulü. Oran, benchmark'ın kısa prompt'larından dolgulu prompt'larına geçişteki değişimi tanımlar; içerik, taslak üretme, doğrulama ve yönlendirme bunun içinde birbirine karışır. Bir yapılandırma teknik belgelerle de ölçülmüşse Gezgin, o iş yükünün kendi oranıyla ikinci bir değer verir.
+> **Neyi dışarıda bırakır?** Kabulü. Oran, benchmark'ın kısa prompt'larından dolgulu prompt'larına geçişteki değişimi tanımlar; içerik, taslak üretme, doğrulama ve yönlendirme bunun içinde birbirine karışır. Bir yapılandırmanın kendi oranı 1K token civarında teknik belgelerle de ölçülmüşse Gezgin, o iş yükünün oranıyla ikinci bir değer verir.
 {: .oz-est }
 
-<p><img src="{{ '/papers/how-llm-inference-works/images/spec-vs-length.svg' | relative_url }}" alt="Prompt uzunluğuna göre, 128 token ölçümüne oranla decode hızı: standart decode 1'e yakın kalıyor ve KV okumaları büyüdükçe biraz düşüyor; spekülatif decode 128 token'da 1'den başlayıp yaklaşık 1K token'da yapılandırmanın ölçülen oranına iniyor, sonra ölçümlere dayanan uzunluk düzeltmesini izliyor" width="820"/></p>
+<p><img src="{{ '/papers/how-llm-inference-works/images/spec-vs-length.svg' | relative_url }}" alt="Prompt uzunluğuna göre, satırın kendi 128/128 TPS'sine oranla TPS: standart decode 1K'dan itibaren 1'e yakın kalıyor ve KV okumaları büyüdükçe biraz düşüyor; spekülatif decode 128 token'da 1'den başlayıp yaklaşık 1K token'da yapılandırmanın ölçülen oranına iniyor, sonra ölçümlere dayanan artık düzeltmeyi ve eklenen KV maliyetini izliyor" width="820"/></p>
 <sub><i>Şekil 10: Tahmin modeline göre, prompt uzunluğuyla decode hızı. Temsili gösterim.</i></sub>
 
 ---
@@ -604,7 +606,7 @@ Tahmin modeli tek kullanıcıyı kapsıyor. Bu bölümde bir cihazın kaç kulla
 
 > **Mekanizma.** Neyin sığacağını bellek boyutu belirler: ağırlıklar ve her kullanıcının önbelleği. Sığanın ne hızda kullanılabileceğini bant genişliği belirler. Kullanıcı sayısı iki sınırın küçüğüdür:
 >
-> - **bellek:** ağırlıkların yanına önbelleği sığan oturum sayısı. Bağlamla ters orantılı olarak düşer;
+> - **bellek:** ağırlıkların yanına önbelleği sığan oturum sayısı. Büyüyen önbellek baskın hâle geldiğinde bağlamla kabaca ters orantılı olarak düşer;
 > - **hız:** decode'un hız hedefini hâlâ tutturduğu kullanıcı sayısı.
 
 <p><img src="{{ '/papers/how-llm-inference-works/images/capacity-two-limits.svg' | relative_url }}" alt="Logaritmik eksenlerde kullanıcı başına bağlama göre kullanıcı sayısı: bellek sınırı bağlamla ters orantılı düşüyor, hız sınırı neredeyse yatay ve yavaşça azalıyor; hizmet verilen kullanıcı sayısı ikisinin küçüğü, kısa bağlamda hız, kesişimden sonra bellek belirliyor" width="820"/></p>
@@ -634,7 +636,7 @@ Benchmark kapalı çevrimdir: kullanıcı, isteği tamamlanınca bir sonrakini g
 >
 > unhidden_share, başkasının prefill'inin sizi gerçekten kesintiye uğratan payıdır. Kullanıcının ne göreceği parçalamaya, istek kabulüne ve zamanlamaya bağlıdır.
 
-<p><img src="{{ '/papers/how-llm-inference-works/images/load-ttft.svg' | relative_url }}" alt="Birlikte gelen kullanıcı sayısına göre ortalama TTFT: kısa prompt'larda düşük kalıyor, uzun prompt'larda her prefill öndekileri beklediği için düzenli artıyor; bütün yerler dolduktan sonra yeni kullanıcılar koca bir isteğin bitmesini beklediğinden ikisi de sıçrıyor" width="820"/></p>
+<p><img src="{{ '/papers/how-llm-inference-works/images/load-ttft.svg' | relative_url }}" alt="On yerli bir motorda, birlikte gelen kullanıcı sayısına göre bir istek dalgası boyunca ortalama TTFT: uzun prompt'larda her prefill öndekileri beklediği için düzenli artıyor; kısa prompt'larda, ilk yerin yeniden boşalmasını bekleyen on birinci kullanıcıya kadar düşük kalıyor, sonrasında ortalama TTFT dik biçimde yükseliyor" width="820"/></p>
 <sub><i>Şekil 12: Yük altında TTFT, kısa ve uzun prompt'lar. Temsili gösterim.</i></sub>
 
 Bu karşılıklı yavaşlamayı iki tasarım azaltıyor. Parçalı prefill ([Sarathi-Serve](https://arxiv.org/abs/2403.02310)), prefill'in bir kısmını decode'un bellek süresiyle örtüştürür. İki aşamayı ayrı cihazlarda çalıştırmak ([DistServe](https://arxiv.org/abs/2401.09670), [Splitwise](https://arxiv.org/abs/2311.18677)) yavaşlamayı ortadan kaldırır, karşılığında önbelleğin taşınması gerekir. ITL sabitken TTFT sıçrıyorsa sık görülen nedenlerden biri çalışan istek sayısına konan üst sınır, bir diğeri prefill'lerin çekişmesidir. Hangisi olduğunu motorun çalışan ve bekleyen istek sayıları gösterir.
@@ -666,13 +668,13 @@ Bölüm 2–5 terimleri tek tek verdi. Burada hepsini bir araya getiriyoruz: bir
 Bu soruyu dört seçim tanımlıyor:
 
 - **Teknik belgedeki tepe değerler,** her cihaz için (Bölüm 3.4).
-- **Referans derlemeler.** Bir modelin iki derlemesi aynı cihazda ölçülmüşse yoğun prefill payını hızlı olan belirler. Yavaş olanın hatalarını, o derlemeyi kullanan birinin karşılaşacağı hatalar olarak puanların yanında ayrıca veriyoruz.
+- **Referans derlemeler.** Bir modelin iki derlemesi aynı cihazda, aynı paralellik ve ağırlık formatıyla ölçülmüşse yoğun prefill payını, ikisinin de ölçüldüğü uzunluklar arasında TTFT'si en az artan derleme belirler. Yavaş olanın hatalarını, o derlemeyi kullanan birinin karşılaşacağı hatalar olarak puanların yanında ayrıca veriyoruz.
 - **Aynı oturumda ölçülen referanslar.** Uzun prompt ölçümü olan bir yapılandırmanın referansı, aynı oturumdaki 128/128 koşusudur; bu koşuların her biri Gezgin'de ayrı bir satır olarak yayımlandı. Böyle bir koşu yoksa aynı çalıştırma ayarlarıyla ölçülmüş satırı kullanıyoruz.
 - **Gezgin varsayılanları:** FP8 önbellek, 8,192 token'lık parçalar, 256 token'lık yanıtlar.
 
 ### 7.2. Adım adım hesap {#calculation}
 
-Gezgin'in tahmin tablosundaki her sayı bu adımlarla yeniden hesaplanabilir.
+Gezgin'in gösterdiği her tahmin bu adımlarla yeniden hesaplanabilir.
 
 1. **Satırı okuyun.** Tek kullanıcıda TTFT_128 ve ITL_128 = 1 ÷ TPS; TP, PP, ağırlık formatı, spekülatif yöntem.
 2. **Modelin bu dağıtım için geçerli olup olmadığını kontrol edin** (Bölüm 7.7). Değilse durun ve nedenini belirtin.
@@ -726,14 +728,14 @@ Gezgin'in tahmin tablosundaki her sayı bu adımlarla yeniden hesaplanabilir.
 
 Ortak bir optimizasyon yok, dört ayrı kural var:
 
-- **Prefill payları.** Beş prefill payını, tahmin edilen ÷ ölçülen TTFT artışlarının logaritmasının karesini ortalamada en aza indirecek şekilde seçiyoruz. Artışlar aynı yapılandırma içinde, dolgulu prompt'larda ve tek bir spekülasyon ayarında alınır; böylece her yapılandırma kendisiyle karşılaştırılır. Kullandığımız yöntem sınırlandırılmış bir koordinat araması (yoğun ve attention için 0.02–1, MoE için 0.01–1, iletişim için 0–1). Bu arama, optimumun tek olduğunu kanıtlamaz.
+- **Prefill payları.** Beş prefill payını, tahmin edilen ÷ ölçülen TTFT'nin logaritmasının karesini ortalamada en aza indirecek şekilde seçiyoruz. Aynı yapılandırma içinde, dolgulu prompt'larda ve tek bir spekülasyon ayarında her hücre, 192 token'ın üzerindeki bu türden en kısa hücreden ve prefill süresindeki modellenen farktan tahmin edilir; böylece her yapılandırma kendisiyle karşılaştırılır. Kullandığımız yöntem sınırlandırılmış bir koordinat araması (yoğun ve attention için 0.02–1, MoE için 0.01–1, iletişim için 0–1). Bu arama, optimumun tek olduğunu kanıtlamaz.
 - **Önbellek okuma payları.** Spekülasyon kapalıyken birbirine komşu her prompt uzunluğu çiftinde, tam bant genişliğinde modellenen artış ÷ ölçülen artış payın bir tahminini verir. Yoğun ve MoE modelleri için ayrı ayrı, bu çiftlerin medyanını alıyoruz. Modellenen artışın 0.5 ms'nin altında kaldığı veya ölçümün düşüş gösterdiği çiftler hesaba katılmaz. Medyan, tek bir aykırı çiftin değeri belirlemesini önler.
 - **Spekülatif oranlar.** Yapılandırma ve prompt türü başına, 1K civarındaki ortalama ÷ referans. Ölçüm yoksa yapılandırmaların medyanı kullanılır.
 - **Artık ρ(N).** Önbellek büyümesi çıkarıldıktan sonra geriye kalanın, uzunluk gruplarındaki medyanı. Üst sınırı 1'dir; uzunluğun logaritması üzerinde ara değerleme yapılır.
 
 **Neden bu kadar az parametre?** On beş modelin yirmi yapılandırması daha fazlasını kaldırmaz. Mimari başına katsayıları denedik; kalibrasyon dışında tutulan verilerde doğruluğu artırmadılar (Bölüm 9.9). Bunun bedeli, koca bir model sınıfının tek bir değeri paylaşması.
 
-**Elle bir kontrol.** Qwen3.8-27B'nin matris çarpımları prompt token'ı başına yaklaşık 48 GFLOP tutuyor. Hızlı derlemede 1K ile 4K arasındaki her token 0.32 ms sürdü; bu 150 TFLOP/s, yani Spark'ın yoğun FP4 tepe değerinin %30'u demek. Bu artışın içinde attention ve ağırlık okumaları da var. Onlar çıkarılınca v1.0'ın kalibrasyonu %38 veriyor.
+**Elle bir kontrol.** Qwen3.8-27B'nin matris çarpımları prompt token'ı başına yaklaşık 48 GFLOP tutuyor. Hızlı derlemede 1K ile 4K arasındaki her token 0.32 ms sürdü; bu 150 TFLOP/s, yani Spark'ın yoğun FP4 tepe değerinin %30'u demek. İki prompt da tek bir parçaya sığdığı için aralarına ağırlık okuması girmiyor; modellenen attention çıkarılınca bu aralıkta projeksiyonlara yaklaşık %33 kalıyor. v1.0'ın bütün uzunluklar üzerindeki kalibrasyonu %38 veriyor.
 
 ### 7.5. Hata aralıkları {#error-envelopes}
 
@@ -759,7 +761,7 @@ TPS range  = [ TPS(N) × lo , TPS(N) × hi ]
 
 <!-- /RANGE_TABLE -->
 
-- **Hangi hatalar karşılaştırılabilir?** Uzun prompt verisi olmayan bir satır, kalibrasyon dışında bırakılmış bir modelle aynı durumdadır; aralığı o testten gelir. Kendi ölçülmüş oranı olan spekülatif bir satırda ise geriye yalnızca uzunluk modelinin hatası kalır. v1.0'da tek bir yoğun model vardı, yani yoğun TTFT için böyle bir test yapılamıyordu. Onun yerine uzunluk testini kullandı ve bu aralık başka yoğun modeller için fazlasıyla dar çıktı (Bölüm 10.3).
+- **Hangi hatalar karşılaştırılabilir?** Standart TPS aralığını her satırda uzunluk testinden alır. TTFT'de ve ortak oran kullanan spekülatif TPS'de ise uzun prompt verisi olmayan bir satır, kalibrasyon dışında bırakılmış bir modelle aynı durumdadır; aralığı o testten gelir. Kendi ölçülmüş oranı olan spekülatif bir satırda ise geriye yalnızca uzunluk modelinin hatası kalır. v1.0'da tek bir yoğun model vardı, yani yoğun TTFT için böyle bir test yapılamıyordu. Onun yerine uzunluk testini kullandı ve bu aralık başka yoğun modeller için fazlasıyla dar çıktı (Bölüm 10.3).
 - **Aralıklar asimetrik,** çünkü hatalar asimetrik.
 - **TTFT aralığının alt ucu hiçbir zaman referansın altına inmez.** Bu, koşulları eşleşen iş yükleri için koyduğumuz bir kural: daha uzun bir prompt'un yanıta daha kısa bir prompt'tan erken başlamasını beklemiyoruz.
 - **TPS aralıklarını 128 token değerinde kesmiyoruz.** İlk grupta spekülasyonsuz hiçbir uzun prompt hücresi kendi referansından hızlı decode etmedi. Ama aynı derleme başka bir günde yaklaşık %4'e kadar daha hızlı ölçülebiliyor ve spekülatif decode bazı metinlerde gerçekten daha hızlı olabiliyor.
@@ -780,7 +782,7 @@ Tek DGX Spark üzerinde NVFP4 Gemma-4-31B, uzun prompt'larıyla aynı oturumda �
 | Attention, 1,024 token'lık pencereli 50 katman | 0.1 ms | 221 ms |
 | Ağırlık okumaları: parça başına 22.4 GB ÷ (273 GB/s × 0.8) | 103 ms | 206 ms |
 | **Modellenen prefill** | **187 ms** | **11,854 ms** |
-| **TTFT** = ölçülen 113 ms + (11,854 − 187) ms | 113 ms (ölçülen) | **11,781 ms** (aralık 6.4–20.6 s) |
+| **TTFT** = ölçülen 113.2 ms + (11,854.2 − 186.5) ms | 113 ms (ölçülen) | **11,781 ms** (aralık 6.4–20.6 s) |
 | Token başına eklenen önbellek okuması: (tam katmanlarda 0.67 GB + pencereler dolana kadar 0.34 GB) ÷ (273 GB/s × 0.862) | — | 4.29 ms |
 | **TPS** = 1 ÷ (ölçülen 87.03 ms + 4.29 ms) | 11.5 tok/s (ölçülen) | **11.0 tok/s** (aralık 10.1–11.8) |
 
@@ -798,14 +800,14 @@ Denklemler, bir isteğin ağırlıklarını ve önbelleğini TP'ye eşit böler,
 | Uzmanlar bütün olarak farklı cihazlara yerleştiriliyor (uzman paralelliği) | Sekiz Spark'ta 256K bağlamla GLM-5.2; B300'de EP4 ile Step-5-Preview; DP4 ile Step-5-Preview (650 GB'lık checkpoint'in, her biri tek bir GPU'da duran dört tam kopyası olamaz) |
 | Kayıtlı ağırlık formatı ölçülen hızla çelişiyor | Muse-Glimmer-30B, yayımlanan SGLang satırı (Bölüm 5.2); tahmin yeni BF16 satırında veriliyor |
 
-Bazı satırlar ise bir koşulla birlikte gösteriliyor; koşul, tahmin tablosunun yanındaki bilgi işaretinde yazıyor: koşu ağırlık formatını kaydetmediği için BF16 varsayıldı; veri paralel bir dağıtımda isteği tek bir kopyanın karşıladığı varsayılıyor; arama tablolarının süresi hesaba katılmıyor; seyrek attention bir kernel izini değil, yapılandırmayı izliyor.
+Bazı satırlar ise bir koşulla birlikte gösteriliyor; koşul, Gezgin'deki tahmin hesaplayıcısının yanındaki bilgi işaretinde yazıyor: koşu ağırlık formatını kaydetmediği için BF16 varsayıldı; veri paralel bir dağıtımda isteği tek bir kopyanın karşıladığı varsayılıyor; arama tablolarının süresi hesaba katılmıyor; seyrek attention bir kernel izini değil, yapılandırmayı izliyor.
 
 ### 7.8. Neden bu tür bir model? {#why-grey-box}
 
 Sistem tanılama (system identification) terimleriyle bu bir **gri kutu (grey-box) modeldir** ([Bohlin, 2006](https://link.springer.com/10.1007/1-84628-403-1)): yapısı temel ilkelerden gelir, birkaç parametresi ölçümlerle kalibre edilir.
 
-- **Tamamen analitik bir model** yalnızca teknik belgelere ve model boyutlarına ihtiyaç duyar ve donanımın ne yapabileceğini anlatır. Bütün payları 1 aldığımızda bizim modelimiz ilk grupta yaklaşık beş kat, ikincisinde 2.4 kat saptı (Bölüm 9.8 ve 10.5).
-- **İşlem düzeyinde bir simülatör** daha isabetlidir ama hedef cihazda profil çıkarmayı gerektirir. [Vidur](https://arxiv.org/abs/2405.05465) her işlemin profilini çıkarıp tüm zamanlayıcıyı yeniden yürütür; kendi değerlendirmesinde gecikme hatası %9'un altındadır. [AIConfigurator](https://arxiv.org/abs/2601.06288) analitik yapıyı, ölçülmüş işlemlerden oluşan bir veri tabanıyla birleştirir. İkisi de her hedef cihazın profilini ister.
+- **Tamamen analitik bir model** yalnızca teknik belgelere ve model boyutlarına ihtiyaç duyar ve donanımın ne yapabileceğini anlatır. Bütün payları 1 aldığımızda, ölçülen referansı koruyarak, bizim modelimiz ilk grupta yaklaşık beş kat, ikincisinde 2.4 kat saptı (Bölüm 9.8 ve 10.5).
+- **İşlem düzeyinde bir simülatör,** hedef cihazın profili çıkarılarak elde edilen daha ayrıntılı süre verilerini kullanır. [Vidur](https://arxiv.org/abs/2405.05465) her işlemin profilini çıkarıp tüm zamanlayıcıyı yeniden yürütür; kendi değerlendirmesinde gecikme hatası %9'un altındadır. [AIConfigurator](https://arxiv.org/abs/2601.06288) analitik yapıyı, ölçülmüş işlemlerden oluşan bir veri tabanıyla birleştirir. İkisi de her hedef cihazın profilini ister.
 - **Yalnızca ölçümlere dayanan bir regresyonun** eğiminin başka bir modelde tutmasını beklemek için bir neden yoktur. En basiti, prompt token'ı başına sabit bir süre, karşılaştırma yöntemlerimizden biri ve TTFT'de tahmin modeli kadar iyi sonuç verdi.
 
 Bunların arasında başka analitik çerçeveler var. [GenZ](https://arxiv.org/abs/2406.01698) çıkarım platformlarını modeller ve donanım üzerinde doğrulanmıştır; [LIFE](https://arxiv.org/abs/2508.00904) donanım özelliklerinden tahmin üretir. Analitik yapıyı ölçülmüş makine parametreleriyle birleştirmek performans mühendisliğinde eskiden beri uygulanan bir yöntemdir ([Hoefler ve arkadaşları, 2011](https://doi.org/10.1145/2063348.2063356); [Treibig ve Hager](https://arxiv.org/abs/0905.0792)). Kalibrasyondan geriye kalan hatayı model uyuşmazlığı (model discrepancy) olarak ele almak da bilgisayar modellerinin kalibrasyonunda standarttır ([Kennedy ve O'Hagan, 2001](https://doi.org/10.1111/1467-9868.00294)). Bizde bu rolü hata aralıkları üstleniyor.
@@ -842,19 +844,19 @@ Bir tahmine sayı olarak yalnızca teknik belgeler, model dosyaları ve kendi ö
 | --- | --- | --- |
 | Ölçüm tarihi | 1–7 Aralık 2026 | 9–15 Aralık 2026; bir yapılandırma 30 Kasım'da |
 | Yapılandırmalar | biri yoğun altı modelin on yapılandırması | üçü yoğun, başka dokuz modelin on yapılandırması |
-| Prompt'lar | dolgulu, teknik belge, kod | dolgulu |
+| Prompt'lar | dolgulu, teknik belge, kod | dolgulu; T9 dışında her yapılandırmada yaklaşık 16K–18K token'lık bir teknik belge |
 | Amacı | tahmin modelini kurmak ve v1.0'ı kalibre etmek | v1.0'ı kalibrasyonunda kullanılmayan modellerde test etmek, ardından ilk grupla birlikte v1.1'i kalibre etmek |
 
 ### 8.2. Her ölçüm nasıl yapıldı? {#measurement-method}
 
 Bütün ölçümleri açık kaynaklı [LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark) ile, motorun OpenAI uyumlu uç noktası üzerinden aldık. Token sayıları motorun kendi sayımıdır.
 
-**Gezgin satırları, yani referanslar.** 1, 2, 4, 8, 16, 32 ve 64 kullanıcıyla kapalı çevrim; düzey başına on tur, aracın 100 konusundan kısa prompt'lar, 128 token'lık yanıtlar.
+**Gezgin satırları, yani referanslar.** Standart taramada 1, 2, 4, 8, 16, 32 ve 64 kullanıcıyla kapalı çevrim; düzey başına on tur, aracın 100 konusundan kısa prompt'lar, 128 token'lık yanıtlar.
 
 **Uzun prompt hücreleri.** Tek kullanıcı, hücre başına iki veya üç istek; ortalamaları veriyoruz. Yalnızca TTFT'yi ölçen hücreler 16 token, decode'u ölçen hücreler 256 token yanıt ister. Üç tür prompt var:
 
 - **Dolgulu prompt'lar.** Aracın 100 sorusundan biri, ardından "Background notes (for reference only):" satırı, sonra hedef uzunluğa ulaşana kadar rastgele sırayla aracın soruları. Soruların toplamı yaklaşık 7K token; daha uzun prompt'lar bunları yeni bir sırayla tekrarlıyor. Model ilk soruyu yanıtlıyor. Bütün tahminlerin referans iş yükü budur: doğal bir metin değil, benchmark'ın kendi içeriğinin uzatılmış hâli.
-- **Teknik belgeler** (yalnızca ilk grup). [SPEED-Bench](https://huggingface.co/datasets/nvidia/SPEED-Bench)'in uzun girdi kümelerinden ve kamu malı kitaplardan alınmış uzun metinler; bölüm bölüm özetlenmesi ve verilen bütün sayıların korunması isteniyor.
+- **Teknik belgeler.** İlk grupta birkaç uzunlukta; ikinci grupta T9 dışında her yapılandırmada yaklaşık 16K–18K token'lık bir belge. [SPEED-Bench](https://huggingface.co/datasets/nvidia/SPEED-Bench)'in uzun girdi kümelerinden ve kamu malı kitaplardan alınmış uzun metinler; bölüm bölüm özetlenmesi ve verilen bütün sayıların korunması isteniyor.
 - **Kod** (yalnızca ilk grup). Yaklaşık 1K token'da, bir kaynak dosyanın ortasını tamamlama.
 
 **Ön-ek önbelleğinin etkisini dışarıda tutmak.** Ön-ek önbelleği, gerçek kullanımda olduğu gibi açık kalıyor. Her uzun prompt isteği kendine özgü bir etiketle başlıyor ve dolgusu yeniden çekiliyor; böylece hiçbir istek, önceki bir istekle sohbet şablonunun açılış token'larından fazlasını paylaşmıyor. Motorların önbellek ve spekülasyon sayaçlarını her hücreden önce ve sonra okuyoruz.
@@ -875,7 +877,7 @@ Buradaki yapılandırmalar, Gezgin'in yakın tarihli satırlarının yayımlanan
 | MiniMax-M3.1-Flash NVFP4, 4× Spark TP4, vLLM, DSpark | MoE | indeksli seyrek | Gezgin satırı |
 | DeepSeek-V4.1-Flash-1017 FP8, 4× Spark TP4, vLLM, DSpark | MoE | sıkıştırılmış ve seyrek | yok; yalnızca kendi hücreleri arasındaki farklarla hesaba giriyor |
 
-Referans olarak kullandığımız Gezgin satırları, uzun hücrelerden bir ila dört ay önce aynı çalıştırma ayarlarıyla ölçülmüştü. İki MiMo yapılandırmasının referansı ise ilk grubun kendi 128/128 koşuları; bunlar da Gezgin'de ayrı satırlar.
+Referans olarak kullandığımız Gezgin satırları, uzun hücrelerden yaklaşık bir hafta ile dört ay önce aynı çalıştırma ayarlarıyla ölçülmüştü. İki MiMo yapılandırmasının referansı ise ilk grubun kendi 128/128 koşuları; bunlar da Gezgin'de ayrı satırlar.
 
 Taslak yöntemlerini (DFlash, DSpark, MTP) Bölüm 9.3'te anlatıyoruz. Her koşunun başlatma kaydından alınan ayarları:
 
@@ -904,7 +906,7 @@ Taslak yöntemlerini (DFlash, DSpark, MTP) Bölüm 9.3'te anlatıyoruz. Her koş
 | --- | --- | --- |
 | Farklı uzunluklarda prefill | tek kullanıcı; 1K–64K token; 16 token'lık yanıtlar | prefill payları |
 | Uzun bağlamda decode | 1K ve 32K'da tek kullanıcı; 256 token'lık yanıtlar; spekülasyon kapalı | önbellek okuma payları |
-| Spekülasyon açık ve kapalı | aynı başlatma, taslak çıkarılmış | taslağın net kazancı |
+| Spekülasyon açık ve kapalı | taslak çıkarılarak yeniden başlatma | taslağın net kazancı |
 | Farklı uzunluklarda kabul | spekülasyon açık; 1K–64K; sayaçlar okunuyor | çevrim başına üretilen token |
 | ~1K'da prompt türleri | dolgulu, belge, kod | oranın içeriğe ne kadar bağlı olduğu |
 | TP2 ve TP4 | iki ve dört Spark'ta aynı model ve çalıştırma ayarları | net ölçekleme |
@@ -914,7 +916,7 @@ Taslak yöntemlerini (DFlash, DSpark, MTP) Bölüm 9.3'te anlatıyoruz. Her koş
 <p><img src="{{ '/papers/how-llm-inference-works/images/measured-coverage.svg' | relative_url }}" alt="On yapılandırma ile on iki prompt uzunluğu sütunundan oluşan bir ızgara; her hücre spekülasyon açık, kapalı veya iki durumda da ölçüldüğünü, kayıtlı bir nedenle dışarıda bırakıldığını ya da sonucu olmadığını gösteriyor" width="820"/></p>
 <sub><i>Şekil 14: İlk ölçüm grubunda yapılandırma, prompt türü ve uzunluğa göre ölçülenler.</i></sub>
 
-**Önbellek isabetleri.** Sayaçlara göre prompt token'larının bütün hücreler toplamında %3'ü, tek tek hücrelerde %0–27'si önbellekten karşılandı. Sayaçlar ölçülmeyen yoklama isteklerini de içeriyor, bu yüzden isabetleri ölçülen isteklere tek tek dağıtamıyoruz. 2 Aralık'ta farklı uzunluklarda kabulü ölçtüğümüz serinin sekiz hücresinde bu oran %7–27'ydi; sayaçlarını kullanıyor, sürelerini kullanmıyoruz. Bu hücrelerden MiMo'nun 16K'daki ikisi, %27 ve %7 isabete rağmen neredeyse aynı sürdü: 5.39 s ve 5.36 s.
+**Önbellek isabetleri.** Sayaçlara göre prompt token'larının bütün hücreler toplamında %3'ü, tek tek hücrelerde %0–27'si önbellekten karşılandı. Sayaçlar ölçülmeyen yoklama isteklerini de içeriyor, bu yüzden isabetleri ölçülen isteklere tek tek dağıtamıyoruz. 2 Aralık'ta farklı uzunluklarda kabulü ölçtüğümüz serinin dokuz hücresinde bu oran %6–27'ydi; sayaçlarını kullanıyor, sürelerini kullanmıyoruz. TP4'teki MiMo'da 16K'da, %27 isabetli kabul hücresinde ilk token 5.39 s sürdü; aynı gün ölçülen ve kullandığımız prefill hücresinde ise %7 isabetle 5.36 s.
 
 **Bellek koruması.** 32K token'da sekiz kullanıcılı ilk hücreler, 1.2 milyon token'lık önbellek havuzunun yalnızca yaklaşık 2 GB'ına ihtiyaç duyuyordu. Yine de ana sistemin belleğini tükettiler ve Spark yanıt vermez oldu. Test düzeneği artık motorun havuzunu ve ana sistemin boş belleğini okuyor, boş bellek 14 GiB'ın altındaysa çok kullanıcılı uzun hücreleri atlıyor, 6 GiB'ın altına inerse hücreyi durduruyor. Qwen3.8-27B'nin spekülasyonsuz vLLM derlemeleri de 32K–64K token'da bir Spark'ı üç kez, günlüklerde hiçbir hata bırakmadan yanıt vermez hâle getirdi. Bu derlemelerin dolgulu 64K hücresi bu yüzden yok.
 
@@ -978,7 +980,7 @@ Bir satırın 128 token TTFT'sinde kısmen ön-ek önbelleğinden karşılanmı�
 
 Benzersiz ön ekli hücreler referanslardan %11–54 daha uzun sürdü. MiMo'da Gezgin'in kendi protokolünü yeniden çalıştırdığımızda ise sonuçlar yayımlanan satırlardan en fazla %13 farklıydı. Tek Spark'ta farkın çoğunu prompt uzunluğu açıklıyor: protokolün prompt'ları 61–74, benzersiz ön ekliler 133–140 token sayıldı. MiMo'da açıklanamayan kısım daha büyük; bunun nedeni önbellekten yararlanma olabilir.
 
-Tahmin modeli her referansı ölçüldüğü gibi alıyor ve 128 token sayıyor. Kalibre edilen prefill hızlarında eksik 60 token yaklaşık 10–25 ms eder. Bölüm 9.9'da TTFT puanlarını, benzersiz ön ekli hücreleri referans alarak tekrarlıyoruz.
+Tahmin modeli her referansı ölçüldüğü gibi alıyor ve 128 token sayıyor. Kalibre edilen prefill hızlarında eksik 60 token yaklaşık 15–30 ms eder. Bölüm 9.9'da TTFT puanlarını, benzersiz ön ekli hücreleri referans alarak tekrarlıyoruz.
 
 ### 8.6. İkinci ölçüm grubu {#test-set}
 
@@ -989,7 +991,7 @@ Modelleri üç kurala göre seçtik: hiçbiri ilk grupta yok; her birinin yayım
 | T1 | Gemma-4-31B NVFP4, 1× Spark, vLLM | yoğun, 1,024'lük kayan pencere |
 | T2 | Qwen3-4B NVFP4, 1× Spark, vLLM | yoğun, yalnızca tam attention |
 | T3 | Muse-Glimmer-30B, 1× Spark, SGLang | yoğun, 2,048'lik kayan pencere, BF16 |
-| T4 | Gemma-4-26B, 1× Spark, vLLM, MTP | MoE, 1,024'lük kayan pencere, BF16, spekülatif |
+| T4 | Gemma-4-26B, 1× Spark, vLLM, MTP | MoE, 1,024'lük kayan pencere, FP16, spekülatif |
 | T5 | Qwen3.6-35B-A3B FP8, 1× Spark, vLLM, MTP | MoE, doğrusal hibrit, spekülatif |
 | T6 | gpt-oss-120b MXFP4, 1× Spark, vLLM | MoE, 128'lik kayan pencere |
 | T7 | Gemma-4-31B NVFP4, 2× Spark TP2, vLLM | T1'in modeli, iki Spark'ta |
@@ -1003,7 +1005,8 @@ T1 ile T7 aynı modeldir ve model başına verilen her değerde tek model sayıl
 
 - **Referans:** Gezgin protokolü, tek kullanıcı ortalaması. Bu koşuların her biri artık birer Gezgin satırı.
 - **Köprü ölçümü:** benzersiz ön ekli, 128 token'lık bir prompt.
-- **Dolgulu hücreler:** nominal 1K, 4K, 16K ve 32K token, MoE modellerinde ayrıca 64K; hücre başına üç istek ve tam 256 çıktı token'ı. Yoğun modeller 32K'da duruyor, çünkü ilk grupta 64K'lık yoğun prefill Spark'ları dondurmuştu. Bu nedenle yoğun modellerde 32K'nın ötesindeki tahminler ekstrapolasyondur.
+- **Dolgulu hücreler:** nominal 1K, 4K, 16K ve 32K token, MoE modellerinde ayrıca 64K; hücre başına üç istek ve tam 256 çıktı token'ı. Yoğun modeller 32K'da duruyor, çünkü ilk grupta 64K'lık yoğun prefill Spark'ları dondurmuştu. Bu nedenle bu gruptaki yoğun modellerin 32K'nın ötesinde ölçümü yok.
+- **Tek bir teknik belge:** T9 dışındaki her yapılandırma için yaklaşık 16K–18K token.
 - **T4 ve T5 için** ayrıca spekülasyon olmadan yeniden başlatma ve 1K, 16K, 32K, 64K hücrelerinin tekrarı.
 
 T9'u 30 Kasım'da 1K, 8K ve 32K token'da, 1,024 token'lık yanıtlarla ölçtük; tahminlerinde bu yanıt uzunluğunu kullanıyoruz.
@@ -1054,10 +1057,10 @@ Prompt uzunluğuna göre TTFT, satırın spekülasyon ayarıyla yapılan tekrarl
 
 - **TTFT, 4K token'dan itibaren genel olarak uzunlukla orantılı büyüyor.**
 - **Yoğun 27B modelin eğrisi yukarı kıvrılıyor,** çünkü tam attention katmanları karesel terimlerini ekliyor. SGLang derlemesinde her ek prompt token'ı 128 ile 1K arasında 0.30 ms, 1K ile 4K arasında 0.45 ms, 4K ile 16K arasında 0.63 ms, 16K ile 32K arasında 0.81 ms, 32K ile 64K arasında 0.87 ms tuttu.
-- **Seyrek veya pencereli attention kullanan MoE modellerinde eğri neredeyse düz.**
+- **MiniMax-M3.1-Flash ve Qwen3.8-Flash-Next'te eğri neredeyse düz,** 4K'dan 64K'ya prompt token'ı başına yaklaşık 0.40–0.46 ms. Pencereli katmanlarının yanında bazı tam attention katmanlarını da tutan MiMo derlemeleri ve Inkling-2-Mini'nin eğrisi de yukarı kıvrılıyor.
 - **128 token'dan yapılan iki kestirme hesap da tutmuyor.** Yoğun 27B modelde 4K için, 128 token TTFT'sini uzunlukla ölçeklemek 7.4 s verir, yani ölçümün dört katını. Aynı değeri korumak ise 0.23 s, yani ölçümün sekizde birini verir.
 
-<p><img src="{{ '/papers/how-llm-inference-works/images/measured-ttft-vs-length.svg' | relative_url }}" alt="128'den yaklaşık 74K token'a kadar prompt uzunluğuna göre TTFT'yi gösteren, log-log eksenli on panel; her yapılandırmada 1K'da bir saniyenin altından 64K'da yaklaşık 25 ile 60 saniye arasına çıkıyor" width="820"/></p>
+<p><img src="{{ '/papers/how-llm-inference-works/images/measured-ttft-vs-length.svg' | relative_url }}" alt="128'den yaklaşık 74K token'a kadar prompt uzunluğuna göre TTFT'yi gösteren, log-log eksenli on panel; TTFT her yapılandırmanın ölçülen uzunlukları boyunca artıyor, 64K'da ölçülen yapılandırmalar orada yaklaşık 25 ile 60 saniye sürüyor" width="820"/></p>
 <sub><i>Şekil 15: DGX Spark'ta prompt uzunluğuna göre ölçülen tek kullanıcı TTFT'si, yapılandırma başına bir panel. Dolu işaretler dolgulu prompt'ları, içi boş işaretler belge ve kodu gösterir; mavi spekülasyon kapalı, turuncu açık; gri işaretler diğer yapılandırmalar.</i></sub>
 
 **Yoğun prefill için referans derleme.** Qwen3.8-27B'nin spekülasyonsuz vLLM v0.34 derlemesi, spekülatif SGLang derlemesinden 1.46–1.70 kat hızlı prefill yapıyor: 32K'da 22.8 s'ye karşı 13.4 s. İkisi farklı NVFP4 checkpoint'leri sunuyor (26.4 ve 21.9 GB); yani farkın içinde motor, spekülasyon ve checkpoint etkileri birlikte var. vLLM derlemesi belgelerde de en uzun prompt'a kadar önde:
@@ -1085,11 +1088,11 @@ Prompt uzunluğuna göre TTFT, satırın spekülasyon ayarıyla yapılan tekrarl
 
 <!-- /SPEC_PREFILL_TABLE -->
 
-TP2'de MiMo'da TTFT 16K token'dan itibaren %32–40, Qwen3.8-27B'de ise %16'ya kadar daha yüksek; bu, taslağın kendi prefill'iyle uyumlu. 1'in altındaki oranlar, iki veya üç isteğinden biri yavaş olan spekülasyonsuz hücrelerden geliyor. Etki tutarlı olmadığı için onu modellemiyoruz: her tahmin satırının spekülasyon ayarını koruyor, TTFT de yalnızca o ayarla ölçülmüş hücrelerde puanlanıyor.
+TP2'de MiMo'da TTFT 16K token'dan itibaren %32–40, Qwen3.8-27B'de ise %16'ya kadar daha yüksek; bu, taslağın kendi prefill'iyle uyumlu. 1'in altındaki oranlar, çoğu spekülasyonsuz hücrelerde olmak üzere istekler arasındaki farkları yansıtıyor. Etki tutarlı olmadığı için onu modellemiyoruz: her tahmin satırının spekülasyon ayarını koruyor, TTFT de yalnızca o ayarla ölçülmüş hücrelerde puanlanıyor.
 
 ### 9.2. Uzun bağlamda decode {#decode-at-depth}
 
-Tek kullanıcı, spekülasyon kapalıyken, 1K token'lık ve 32K token'lık bir prompt'un ardından 256 token üretti:
+Tek kullanıcı, spekülasyon kapalıyken, yaklaşık 1K token'lık ve yaklaşık 32K token'lık birer prompt'un ardından 256 token üretti. İki vLLM derlemesinde uzun prompt 36,889 token'lık bir belge, v0.32'de kısa prompt 958 token'lık bir koddur:
 
 <!-- DECODE_DEPTH_TABLE -->
 
@@ -1109,7 +1112,7 @@ Tek kullanıcı, spekülasyon kapalıyken, 1K token'lık ve 32K token'lık bir p
 
 - **Küçük bir indeks okuyan modeller neredeyse hiç yavaşlamıyor** (Qwen3.8-Flash-Next, DeepSeek-V4.1-Flash); geometrileri de bunu öngörüyor.
 - **Yoğun modeldeki yavaşlamayı önbelleğin hassasiyeti belirliyor.** BF16 önbellekli üç vLLM derlemesi 5.8–10.9 ms, FP8 önbellekli SGLang derlemesi 4.5 ms yavaşladı. Her koşunun gerçekten okuduğu baytlarla hesaplayınca, tutarlı çiftleri olan üç derleme bant genişliğinin birbirine yakın paylarını veriyor: 0.79–0.85.
-- **Bir çift iki oturuma yayılıyor.** v0.32 hücreleri 3 ve 7 Aralık'ta ölçüldü; arada aynı derlemenin 128 token'daki adımı 3.9 ms kısalmıştı. Çift, ölçüldüğü hâliyle teknik belgedeki tam bant genişliğinin izin verdiğinden bile az yavaşladı; bu kayma düzeltilince 0.93 veriyor. Kalibrasyonda medyan kullanmamızın nedenlerinden biri bu: 15 yoğun çiftin medyanı, teknik belgedeki bant genişliğinin %89'u.
+- **Bir çift iki oturuma yayılıyor.** v0.32 hücreleri 3 ve 7 Aralık'ta ölçüldü; arada aynı derlemenin 128 token'daki adımı 3.9 ms kısalmıştı. Çift, ölçüldüğü hâliyle teknik belgedeki tam bant genişliğinin izin verdiğinden bile az yavaşladı; bu kayma düzeltilince 0.89 veriyor. Kalibrasyonda medyan kullanmamızın nedenlerinden biri bu: 15 yoğun çiftin medyanı, teknik belgedeki bant genişliğinin %89'u.
 - **MoE decode'u, önbellek baytlarının açıkladığından daha fazla yavaşladı.** Kalibrasyonda kullanılan çiftlerde bu MoE modelleri, baytlarını tam bant genişliğinde okumanın gerektireceğinin 2.2–2.7 katı yavaşladı; medyan pay %39. İkinci grubun modelleri eklenince pay %82'ye çıkıyor. Demek ki düşük değer genel olarak MoE'ye değil, bu modellere aitti.
 
 **Başka bir motorla kontrol.** llama.cpp'nin [yayımlanan tablosunda](https://github.com/ggml-org/llama.cpp/blob/master/benches/dgx-spark/dgx-spark.md) gpt-oss-120b aynı çipte boş bağlamla 58.7 tok/s, 32K'da 42.8 tok/s veriyor; token başına 6.3 ms fark var. Varsayılan 16 bitlik önbelleğiyle bu, yaklaşık 0.70'lik bir paya karşılık geliyor ve burada MoE modelleri için kalibre ettiğimiz iki değerin arasına düşüyor: v1.0'da 0.39, v1.1'de 0.82. Başka bir motorun attention kernel'leri de başkadır. Bu kontrol, payın nereye kadar aktarılabileceğine bir sınır koyuyor, onu doğrulamıyor.
@@ -1119,7 +1122,7 @@ Tek kullanıcı, spekülasyon kapalıyken, 1K token'lık ve 32K token'lık bir p
 
 ### 9.3. Spekülatif Kod Çözme {#measured-speculation}
 
-**1K token'da açık ve kapalı,** aynı başlatmadan. Çevrim başına token sayıları motor sayaçlarının ortalamasıdır (Qwen3.8-Flash-Next'te motorun günlüğünden alındı); hızlanma iki ITL'nin oranıdır:
+**1K token'da açık ve kapalı,** taslak açık ve kapalı eşleştirilmiş koşulardan. Çevrim başına token sayıları motor sayaçlarının ortalamasıdır (Qwen3.8-Flash-Next'te motorun günlüğünden alındı); hızlanma iki ITL'nin oranıdır:
 
 <!-- SPEC_ONOFF_TABLE -->
 
@@ -1134,7 +1137,7 @@ Tek kullanıcı, spekülasyon kapalıyken, 1K token'lık ve 32K token'lık bir p
 <!-- /SPEC_ONOFF_TABLE -->
 
 - **Yoğun model üç kat kazanıyor.** Çevrim başına 4.22 token üretiyor ve bir çevrim, standart bir adımın 1.37 katı sürüyor.
-- **MoE modelleri az kazanıyor veya hiç kazanmıyor.** Bir çevrim sekiz konumu doğrular ve bunların uzman birleşimini okur. Eşit olasılıklı yönlendirmede bu, katman başına MiniMax'te 4 yerine yaklaşık 28, MiMo'da 8 yerine 57 uzman demek. [Cascade](https://arxiv.org/abs/2506.20675), MoE doğrulamasını normal bir adımın 2–3 katı olarak ölçtü.
+- **MoE modelleri daha az kazanıyor, ikisi hiç kazanmıyor.** Qwen3.8-Flash-Next üç taslak token'la %53, Inkling-2-Mini %12 kazanıyor; TP2'de MiniMax ve MiMo 0.99× ve 0.85×'te kalıyor. Bir çevrim taslak konumlarını birlikte doğrular ve bunların uzman birleşimini okur: yedi taslak artı bir konum için, eşit olasılıklı yönlendirmede bu, katman başına MiniMax'te 4 yerine 128 uzmandan yaklaşık 28'i, MiMo'da 8 yerine 256 uzmandan 57'si demek. [Cascade](https://arxiv.org/abs/2506.20675), MoE doğrulamasını normal bir adımın 2–3 katı olarak ölçtü.
 
 Kullanılan taslak üreticiler şunlar: küçük bir difüzyon modeliyle bir blok token öneren DFlash ve DFlash2 ([DFlash](https://arxiv.org/abs/2602.06036)); onu güvene dayalı zamanlamayla genişleten [DSpark](https://arxiv.org/abs/2607.05147); ve [DeepSeek-V3](https://arxiv.org/abs/2412.19437) ile tanıtılan çoklu token tahmin (MTP) başlıkları.
 
@@ -1189,7 +1192,7 @@ Modellenen önbellek büyümesi çıkarılınca daha uzun prompt'larda geriye az
 
 Uzun belgeler için iki gözlem daha var. Spekülasyon açıkken yoğun 27B model, 1K'dan 74K token'a kadar 26 ile 31 tok/s arasında kaldı; TTFT'si de aynı nominal uzunluktaki dolgulu prompt'lardan en fazla yaklaşık %11 saptı. Qwen3.8-Flash-Next'te ise belgelerin prefill'i, 4K'dan 64K'ya, aynı nominal uzunluktaki dolgulu prompt'lardan %43–55 daha uzun sürdü (Bölüm 8.4'teki yavaş 4K hücresi hariç); 16K'daki bir tekrarda iki katını buldu. Oysa belgeler yalnızca %6–14 daha uzundu. Gerçek metin, modelin diskteki embedding tablosunun muhtemelen çok daha fazla satırına erişiyor.
 
-<p><img src="{{ '/papers/how-llm-inference-works/images/measured-spec-ratio.svg' | relative_url }}" alt="Prompt uzunluğuna göre spekülatif token başına süre oranını gösteren altı panel; dolgulu prompt'lar referansın 1.1 ila 1.8 katında, belgeler MiMo'da 1'e yakın veya altında, SGLang'li Qwen3.8-27B'de ise epey üstünde" width="820"/></p>
+<p><img src="{{ '/papers/how-llm-inference-works/images/measured-spec-ratio.svg' | relative_url }}" alt="Prompt uzunluğuna göre spekülatif token başına süre oranını gösteren altı panel; dolgulu prompt'lar referansın 1.1 ila 1.8 katında, MiMo'nun belgeleri yaklaşık 1K token'da 1'e yakın veya altında, daha uzun prompt'larda yaklaşık 1.55'e kadar, SGLang'li Qwen3.8-27B'de ise 1'in epey üstünde" width="820"/></p>
 <sub><i>Şekil 17: Spekülasyon açıkken ölçülen token başına decode süresi ÷ satırın 128 token'daki değeri, prompt uzunluğuna göre. Dolgulu prompt'lar dolu, belge ve kod içi boş işaretlerle gösterilir; bant 1.2 katlık aralığı gösterir.</i></sub>
 
 ### 9.4. İki Spark, dört Spark {#measured-tp}
@@ -1200,7 +1203,7 @@ Uzun belgeler için iki gözlem daha var. Spekülasyon açıkken yoğun 27B mode
 | 16K'da TTFT | 10.39 s | 5.48 s | 1.90× |
 | 64K'da TTFT | 54.00 s | 26.40 s | 2.05× |
 | 1K'da decode | 22.6 tok/s | 37.5 tok/s | 1.66× |
-| 128 token'da decode (Gezgin) | | | 1.55× |
+| 128 token'da decode (yayımlanan Gezgin satırları) | 30.8 tok/s | 47.9 tok/s | 1.55× |
 
 Uzun prompt TTFT'si yarıya yaklaşıyor; Şekil 7, aritmetikle örtüşen trafik için bunu gösteriyor. Decode daha az kazanıyor, çünkü her token her katmanda ağın gecikmesini yine ödüyor. Bu çift net ölçeklemeyi ölçüyor: aritmetik, kernel'ler ve iletişim birlikte değişiyor.
 
@@ -1220,9 +1223,9 @@ Birlikte gelen dört 16K prompt, ilk token için tek bir prompt'un 2.5–3.0 kat
 İki testte de bazı hücreleri kalibrasyonun dışında tutup sonra tahmin ediyoruz:
 
 - **Uzunluk testi.** Kalibre edilen bütün değerler en fazla 18K token'lık prompt'lardan gelir; nominal 32K ve üzerindeki (30,000 token ve üzeri) prompt'lar tahmin edilir. Soru şu: bir yapılandırmanın kendi kısa prompt'ları uzunlarını öngörmeye yetiyor mu?
-- **Tüm modeli dışarıda bırakan aktarım, yani dışarıda bırakma testi.** Her seferinde bir model bütün derlemeleri, boyutları, oranları ve sayaçlarıyla dışarıda bırakılır, kalanlar yeniden kalibre edilir ve modelin 1K token'dan itibaren bütün hücreleri yalnızca 128 token referansından tahmin edilir. Gezgin satırlarının neredeyse hepsi bu durumdadır.
+- **Tüm modeli dışarıda bırakan aktarım, yani dışarıda bırakma testi.** Her seferinde bir model bütün derlemeleri, boyutları, oranları ve sayaçlarıyla dışarıda bırakılır, kalanlar yeniden kalibre edilir ve modelin yaklaşık 1K token ve üzerindeki (900 ve üzeri) bütün hücreleri yalnızca 128 token referansından tahmin edilir. Gezgin satırlarının neredeyse hepsi bu durumdadır.
 
-Referans, yapılandırmanın Gezgin satırıdır. Satır başka bir derlemeyle ölçülmüşse derlemenin kendi 128 token hücresini kullanıyoruz.
+Referans, yapılandırmanın Gezgin satırıdır. Satır başka bir derlemeyle ölçülmüşse derlemenin kendi 128 token hücresini kullanıyoruz. Satırı spekülasyonla ölçülmüş bir yapılandırmada standart decode, hem tahmin hem karşılaştırma yöntemleri için, 1K civarındaki kendi spekülasyonsuz hücresinden başlar.
 
 Bir noktanın hatası, ölçülen ile tahmin edilen arasındaki kattır ve iki yönde de aynı sayılır. **×1.2 bandında** olmak, ölçümün tahminin 1/1.2 ile 1.2 katı arasında kalması demektir. Bu bir raporlama kuralıdır, hedef değildir. Aktarım hücrelerinin yaklaşık yarısı tek bir modelden (iki boyutuyla MiMo) geldiği için, noktalar üzerinden hesaplanan payın yanında modeller üzerinden ortalamayı da veriyoruz.
 
@@ -1254,7 +1257,7 @@ Puanlamaya alınmayan, Ek C'de ayrıca verilen sonuçlar: Qwen3.8-27B'nin daha y
 <sub><i>Şekil 18: İki testin her noktasında ölçülen ÷ tahmin edilen, v1.0. Daireler uzunluk testini, üçgenler aktarım testini, renkler prompt türünü, içi boş gri işaretler daha yavaş bir derlemeyi gösterir; bant 1.2 katlık aralıktır.</i></sub>
 
 - **Standart decode ölçüme yakın:** uzunluk testinin 14 noktasının tamamı, aktarım testinin 18 noktasının 17'si ×1.2 bandında. Aktarım puanı tek bir modelin üç derlemesine dayanıyor. Banda girmeyen tek noktanın (74,520 token'da ×1.25) nedeni şu: tek yoğun model dışarıda kalınca kalibrasyonda yoğun önbellek payı bulunmuyor ve MoE payı ödünç alınıyor.
-- **Spekülatif decode büyük ölçüde tutuyor:** uzunluk testinde %88, dolgulu prompt'larda aktarımda %75. Bunu iş yükü oranı sağlıyor; 128 token hızını olduğu gibi korumak ikisinde de %25 veriyor.
+- **Spekülatif decode büyük ölçüde tutuyor:** uzunluk testinde, her yapılandırmanın kendi oranıyla dolgulu prompt'larda ve belgelerde %88, dolgulu prompt'larda aktarımda %75. Bunu iş yükü oranı sağlıyor; 128 token hızını olduğu gibi korumak ikisinde de %25 veriyor.
 - **TTFT daha zor:** %65 ve %58; bandın dışında kalanlar çoğunlukla tahminden yavaş.
 - **Belge ve kod için ortak oran başka modele aktarılamıyor:** %8'i ×1.2 bandında, 128 token hızını değiştirmeden bırakınca %27'si. Nedeni, oranların yönünün modelden modele değişmesi. İlk gruptaki en büyük tahmin hatası bu.
 
@@ -1265,7 +1268,7 @@ Puanlamaya alınmayan, Ek C'de ayrıca verilen sonuçlar: Qwen3.8-27B'nin daha y
 **Daha basit tahmin yöntemleri,** aynı noktalarda:
 
 - **Sabit referans:** her uzunlukta 128 token değeri.
-- **Uzunlukla doğrusal:** referans artı prompt token'ı başına sabit bir süre. Bu süre uzunluk testinde yapılandırmanın kendi kısa hücrelerinden, aktarımda sınıfındaki diğer modellerin medyanından gelir.
+- **Uzunlukla doğrusal:** referans artı prompt token'ı başına sabit bir süre. Bu süre uzunluk testinde yapılandırmanın kendi kısa hücrelerinden, aktarımda sınıfındaki diğer yapılandırmaların eğimlerinin medyanından gelir.
 - **Tepe hesaplama hızıyla, kalibre edilmemiş model:** tahmin modelinin kendi denklemleri; kalibre edilen bütün paylar 1 alınıyor, iletişim terimi çıkarılıyor. Ağırlık okumalarını aritmetiğe yine eklediği için tam anlamıyla roofline sınırı değildir.
 
 <!-- BASELINE_TABLE -->
@@ -1346,7 +1349,7 @@ TTFT'de daha basit birkaç seçenek de aynı puanı alıyor. Bu seçimleri, örn
 
 <!-- /TTFT_OVERLAP_TABLE -->
 
-Gezgin'deki referanslarla toplam açıkça daha iyi. Benzersiz ön ekli referanslarla ise 1K'da toplam artık fazla uzun, örtüşen biçim hâlâ fazla kısa tahmin veriyor. Gerçek değer ikisinin arasında ve 1K hatasının bir kısmı referansın önbellek durumundan geliyor. Bütün uzunluklara bakınca toplam yine daha iyi biçim.
+Gezgin'deki referanslarla toplam açıkça daha iyi. Benzersiz ön ekli referanslarla ise 1K'da toplam ölçümlerin iki yanına da düşüyor, örtüşen biçim hâlâ fazla kısa tahmin veriyor; yani 1K hatasının bir kısmı referansın önbellek durumundan geliyor. Bütün uzunluklara bakınca toplam yine daha iyi biçim.
 
 **Modeller arasında: model başına bir çarpan.** Dışarıda bırakılan her yapılandırma, neredeyse her uzunlukta tahminin hep aynı tarafında kalıyor:
 
@@ -1398,7 +1401,7 @@ MiniMax-M3.1-Flash, diğer modellerin payının öngördüğünden yaklaşık d�
 
 <!-- /ONE_POINT_TABLE -->
 
-16K'da bir hücre, dolgulu prompt'larda ×1.2 bandındaki TTFT payını %62'den %83'e çıkarıyor. 4K'da bir hücre işe yaramıyor, hatta sonucu biraz kötüleştiriyor: uzun prompt'larda baskın olan maliyetler 4K'da henüz küçük. Bu, ilk grup üzerinde bir simülasyondu; Bölüm 10.6 aynısını ikinci grupta tekrarlıyor.
+16K'da bir hücre, dolgulu prompt'larda ×1.2 bandındaki TTFT payını %62'den %83'e çıkarıyor. 4K'da bir hücre işe yaramıyor: dolgulu prompt'larda payı %71'den %54'e düşürüyor, çünkü uzun prompt'larda baskın olan maliyetler 4K'da henüz küçük. Bu, ilk grup üzerinde bir simülasyondu; Bölüm 10.6 aynısını ikinci grupta tekrarlıyor.
 
 **Uzun prompt'larda: attention payı.** Yalnızca 18K token'a kadar olan hücrelerle kalibrasyon attention payını belirleyemiyor; pay üst sınırı olan 1'e dayanıyor, oysa bütün hücrelerle 0.27 çıkıyor. Uzunluk testinde TTFT puanının tam kalibrasyonun vereceğinden düşük olmasının bir nedeni bu. Hatalar, tam attention katmanları karesel bir terim taşıyan modellerde uzunlukla büyüyor, seyrek indeksli modellerde sabit kalıyor.
 
@@ -1415,7 +1418,7 @@ Her hücre için yalnızca referansı farklı iki tahmin yapıyoruz:
 - **Aynı oturumdan.** Aynı oturumda, aynı motorla ölçülen 128/128 değeri. Bu, modellenen artışı test eder.
 - **Yayımlanan satırdan.** Gezgin'in daha önce gösterdiği değer. Gezgin okurunun elinde olan budur.
 
-Puanlanan hücreler, satırın spekülasyon ayarıyla ölçülmüş en az 900 token'lık dolgulu prompt'lar: TTFT için 44, decode için 44; decode hücrelerinin 31'i standart, 13'ü spekülatif. Bütün tahminler motorun saydığı prompt ve yanıt uzunluklarını kullanıyor.
+Puanlanan hücreler, satırın spekülasyon ayarıyla ölçülmüş en az 900 token'lık dolgulu prompt'lar (bu grubun belgeleri burada puanlanmıyor; v1.1'in kalibrasyonuna giriyorlar): TTFT için 44, decode için 44; decode hücrelerinin 31'i standart, 13'ü spekülatif. Bütün tahminler motorun saydığı prompt ve yanıt uzunluklarını kullanıyor.
 
 ### 10.2. İki referans, iki yanıt {#second-batch-results}
 
@@ -1485,7 +1488,7 @@ Buradaki medyan hata, model başına medyanların medyanıdır; böylece her mod
 | gpt-oss-120b MXFP4 (T6), MoE | ×0.51 · 0 / 5 · 3.4 s | standart ×1.03 · 5 / 5 · 1.1 tok/s |
 | Qwen3-Coder-30B-A3B NVFP4 (T10), MoE | ×0.41 · 0 / 5 · 3.9 s | standart ×1.24 · 2 / 5 · 11.7 tok/s |
 | Qwen3.5-397B-A17B INT4, TP4 (T8), MoE | ×0.31 · 0 / 5 · 12.5 s | standart ×1.03 · 5 / 5 · 1.3 tok/s |
-| Gemma-4-26B-A4B BF16 (T4), MoE | ×0.24 · 0 / 5 · 12.1 s | spekülatif ×1.11 · 5 / 5 · 3.1 tok/s |
+| Gemma-4-26B-A4B FP16 (T4), MoE | ×0.24 · 0 / 5 · 12.1 s | spekülatif ×1.11 · 5 / 5 · 3.1 tok/s |
 
 <!-- /SECOND_BATCH_BY_MODEL -->
 
@@ -1499,16 +1502,16 @@ Bütün hücreler Ek C'de.
 ### 10.4. TTFT tahmin hatalarını anlamak {#ttft-errors}
 
 <p><img src="{{ '/papers/how-llm-inference-works/images/second-batch-ttft.svg' | relative_url }}" alt="Logaritmik ölçekte, ölçülen TTFT bölü v1.0'ın tahminini gösteren üç panel. Yoğun modeller: Gemma-4-31B bir ve iki Spark'ta 1K token'da yaklaşık 0.9'dan 32K'da 2'nin üzerine çıkıyor, Muse-Glimmer-30B 0.8 civarında kalıyor, Qwen3-4B 1'den yaklaşık 0.5'e iniyor. MoE modelleri: çizgilerin çoğu 4K token'dan itibaren neredeyse yatay, 0.2 ile 0.6 arasında; GLM-5.3-Flash 0.8'den 1.4'e çıkıyor. 20K token'ın üzerindeki hücreler: yapılandırmanın kendi 16K ölçümlerinden biri eklendiğinde çoğu 1.2 katlık banda giriyor" width="880"/></p>
-<sub><i>Şekil 19: İkinci ölçüm grubu. Aynı oturumda ölçülen referanstan, prompt uzunluğuna göre ölçülen TTFT ÷ v1.0'ın tahmini (a, b) ve 20K token'ın üzerindeki hücreler, ölçülmüş tek bir 16K prompt olmadan ve onunla (c).</i></sub>
+<sub><i>Şekil 19: İkinci ölçüm grubu. Aynı oturumda ölçülen referanstan, prompt uzunluğuna göre ölçülen TTFT ÷ v1.0'ın tahmini (a, b) ve 20K token'ın üzerindeki hücreler, tek bir 16K ölçümü olmadan ve onunla (c).</i></sub>
 
 İki örüntü görülüyor:
 
-- **Altı modelde hata tek bir çarpana yakın.** 4K token'dan itibaren uzunlukla neredeyse hiç değişmiyor: Muse-Glimmer-30B'de ×0.77–0.80, gpt-oss-120b'de ×0.49–0.58, Qwen3.6-35B'de ×0.52–0.58, Qwen3-Coder-30B'de ×0.39–0.42, Qwen3.5-397B'de ×0.30–0.34, Gemma-4-26B'de ×0.21–0.29. Tahmin modeli bu modellerde TTFT'nin prompt'la nasıl ölçeklendiğini yakaladı, mutlak düzeyini tutturamadı.
+- **Beş modelde hata tek bir çarpana yakın.** 4K token'dan itibaren uzunlukla neredeyse hiç değişmiyor: Muse-Glimmer-30B'de ×0.77–0.80, gpt-oss-120b'de ×0.49–0.58, Qwen3.6-35B'de ×0.52–0.58, Qwen3-Coder-30B'de ×0.39–0.42, Qwen3.5-397B'de ×0.30–0.34. Tahmin modeli bu modellerde TTFT'nin prompt'la nasıl ölçeklendiğini yakaladı, mutlak düzeyini tutturamadı. Gemma-4-26B ×0.21 ile ×0.29 arasında kalıyor.
 - **Üç modelde hata uzunlukla değişiyor.** Qwen3-4B 1K'da ×0.97'den 32K'da ×0.53'e iniyor. Gemma-4-31B tek Spark'ta ×0.89'dan ×2.16'ya çıkıyor: prompt 16K'dan 32K'ya iki katına çıkınca TTFT 3.3 katına çıktı, tahmin ise 2.6 katı diyordu. GLM-5.3-Flash 8K'da ×0.63'ten 32K'da ×1.42'ye gidiyor.
 
 Bunların arkasında şunlar var:
 
-- **Ağırlık formatının tepe değeri, MoE hızı için güvenilir bir gösterge çıkmadı.** En büyük hatalar BF16 ve INT4 modellerde. v1.0 bunlara en düşük tepe değeri vermişti, oysa beklediğinden üç–dört kat hızlı prefill yaptılar. Bölüm 11.2 bunun izini sürüyor; v1.1'in değiştirdiği tek denklem bu.
+- **Ağırlık formatının tepe değeri, MoE hızı için güvenilir bir gösterge çıkmadı.** En büyük hatalar 16 bit ve INT4 modellerde. v1.0 bunlara en düşük tepe değeri vermişti, oysa beklediğinden üç–dört kat hızlı prefill yaptılar. Bölüm 11.2 bunun izini sürüyor; v1.1'in değiştirdiği tek denklem bu.
 - **Yoğun modeller iki yönde de ayrışıyor.** Üçünden biri tahminden yavaş, ikisi hızlıydı. Tek bir modelde kalibre edilen yoğun pay bu üçünü tanımlamadı.
 - **Gemma-4-31B'nin eğrisi, aritmetiğinin açıkladığından daha fazla kıvrılıyor.** Attention'ını kendi katman boyutlarından sayıyoruz; geri kalanı kernel'de olabilir, ama profilini çıkarmadık. Başka bir Spark'taki tekrar, %2 içinde aynı süreleri verdi.
 
@@ -1535,16 +1538,16 @@ Aynı hücrelerde, bütün sabitler ilk gruptan alınarak (×1.2 bandındaki pay
 
 Decode'da sonucu büyük ölçüde ölçülmüş referans belirliyor. TTFT'de ise başka modellerde kalibre edilen hiçbir yöntem daha uzun bir ölçümün yerini tutmadı.
 
-### 10.6. Ölçülmüş tek bir 16K prompt {#one-cell}
+### 10.6. Tek bir 16K ölçümü {#one-cell}
 
-Bölüm 9.9, her satıra uzun bir TTFT ölçümü eklemeyi önermişti. Burada her yapılandırmanın kendi 16K hücresi, modellenen prefill artışını ölçekliyor; 20K token'ın üzerindeki hücreleri buna göre tahmin ediyoruz. 14 hücrenin 11'i ×1.2 bandına giriyor, medyan hata ×1.10. Bu ölçüm olmadan aynı on dört hücrenin hiçbiri banda girmiyor (0/14), medyan hata da ×2.27 (Şekil 19, panel c). T9'un 16K hücresi olmadığı için onu dışarıda bıraktık. Banda girmeyen üç hücre, hatası uzunlukla değişen Gemma modellerinin. Denediğimiz tekil eklemeler arasında en iyisi buydu ve maliyeti yapılandırma başına tek bir prompt.
+Bölüm 9.9, her satıra uzun bir TTFT ölçümü eklemeyi önermişti. Burada her yapılandırmanın kendi 16K hücresi, modellenen prefill artışını ölçekliyor; 20K token'ın üzerindeki hücreleri buna göre tahmin ediyoruz. 14 hücrenin 11'i ×1.2 bandına giriyor, medyan hata ×1.10. Bu ölçüm olmadan aynı on dört hücrenin hiçbiri banda girmiyor (0/14), medyan hata da ×2.27 (Şekil 19, panel c). T9'un 16K hücresi olmadığı için onu dışarıda bıraktık. Banda girmeyen üç hücre, hatası uzunlukla değişen Gemma modellerinin. Denediğimiz tekil eklemeler arasında en iyisi buydu; maliyeti de yapılandırma başına bir ölçüm daha: üç istekten oluşan bir 16K hücresi.
 
 ### 10.7. Diğer kontroller
 
 - **Spekülasyonsuz** T4 ve T5'i de kendi 1K hücrelerinden yola çıkarak yakın tahmin ettik: 16K'dan 64K token'a %15 içinde, T4 için %5 içinde. Aynı dolgulu prompt'larda spekülasyon decode'u 1.24–1.55 kat hızlandırdı.
 - **Bir ve iki Spark aynı davranıyor.** Gemma-4-31B'de bir ve iki Spark'taki standart decode oranları her uzunlukta birbirine %1'den yakın; TTFT de aynı yukarı kıvrılan eğriyi gösteriyor.
-- **Tekrarlanabilirlik.** T1'i başka bir günde, başka bir Spark'ta yeniden ölçtük; TTFT ve token başına süre her uzun prompt uzunluğunda %2 içinde aynı çıktı.
-- **Köprü ölçümleri,** aynı oturumda ölçülen referansların 0.96 ila 1.11 katı sürdü.
+- **Tekrarlanabilirlik.** T1'i başka bir günde, başka bir Spark'ta yeniden ölçtük; her uzun prompt uzunluğunda TTFT %2, token başına süre %2.2 içinde aynı çıktı.
+- **Köprü ölçümleri,** aynı oturumda ölçülen referansların 0.96 ila 1.14 katı sürdü.
 
 ---
 
@@ -1575,14 +1578,14 @@ v1.0, bir MoE modelinin matris çarpımlarını ağırlık formatının kendi te
 | Qwen3.8-Flash-Next NVFP4 | NVFP4 | 26 TFLOP/s | 5% |
 | MiMo-V2.6-Flash-RL FP4, TP2 | FP4 | 28 TFLOP/s | 6% |
 | Qwen3.5-397B-A17B INT4, TP4 | INT4 | 31 TFLOP/s | 25% |
-| Gemma-4-26B-A4B BF16 | BF16 | 36 TFLOP/s | 29% |
+| Gemma-4-26B-A4B FP16 | FP16 | 36 TFLOP/s | 29% |
 | MiniMax-M3.1-Flash NVFP4, TP4 | NVFP4 | 41 TFLOP/s | 8% |
 | gpt-oss-120b MXFP4 | MXFP4 | 53 TFLOP/s | 11% |
 | Qwen3-Coder-30B-A3B NVFP4 | NVFP4 | 58 TFLOP/s | 12% |
 
 <!-- /MOE_RATE_TABLE -->
 
-On ikisinin sekizi 25 ile 41 TFLOP/s arasında ve bunların içinde FP4, FP8, INT4 ve BF16 ağırlıkların hepsi var. Oysa formatın tepe değerine göre payları %5'ten %29'a kadar değişiyor. Bu yapılandırmalarda ağırlık formatı etkin hız hakkında az şey söylüyor. Mimari, motor ve Spark sayısı da farklı olduğu için tablo formatın etkisini tek başına ayırmıyor. Akla yatkın bir neden, açılmış ağırlıklar üzerinde yapılan çok sayıda küçük çarpımda sürenin aritmetik birimlerinden başka yerlerde geçmesi; ama bunun profilini çıkarmadık.
+On ikisinin sekizi 25 ile 41 TFLOP/s arasında ve bunların içinde FP4, FP8, INT4 ve 16 bit ağırlıkların hepsi var. Oysa formatın tepe değerine göre payları %5'ten %29'a kadar değişiyor. Bu yapılandırmalarda ağırlık formatı etkin hız hakkında az şey söylüyor. Mimari, motor ve Spark sayısı da farklı olduğu için tablo formatın etkisini tek başına ayırmıyor. Akla yatkın bir neden, açılmış ağırlıklar üzerinde yapılan çok sayıda küçük çarpımda sürenin aritmetik birimlerinden başka yerlerde geçmesi; ama bunun profilini çıkarmadık.
 
 v1.1 bu nedenle her format için tek bir etkin hız kullanıyor: BF16 tepe değerinin 0.240'ı, yani Spark başına 30 TFLOP/s. İki biçimi de iki grup birlikte kalibre edip her MoE modelini sırayla dışarıda bıraktık:
 
@@ -1620,7 +1623,7 @@ v1.1 bütün ölçümleri kullandığı için onu test edecek ayrı bir ölçüm
 - **Spekülatif decode'da** yaklaşık her beş hücrenin dördü ×1.2 bandında.
 - **Dışarıda bırakılan bir modelin MoE TTFT'sinde** hücrelerin yarısı ×1.2 bandında, medyan hata ×1.19.
 - **Yoğun TTFT'de** hücrelerin %16'sı ×1.2 bandında, medyan hata ×1.50. Dört yoğun modelin ulaştığı etkin hızlar, tek bir ortak değere sığmayacak kadar farklı.
-- **Ölçülmüş tek bir 16K prompt v1.1'de de işe yarıyor.** Dışarıda bırakılan her modelin tahminini Bölüm 10.6'daki gibi kendi 16K hücresiyle ölçeklediğimizde, 20K token'ın üzerindeki hücrelerde ×1.2 bandının payı %45'ten %69'a çıkıyor (29 hücre, 13 model), en büyük hata da 2.7 kattan 1.5 kata iniyor.
+- **Tek bir 16K ölçümü v1.1'de de işe yarıyor.** Dışarıda bırakılan her modelin tahminini Bölüm 10.6'daki gibi kendi 16K hücresiyle ölçeklediğimizde, 20K token'ın üzerindeki hücrelerde ×1.2 bandının payı %45'ten %69'a çıkıyor (29 hücre, 13 model), en büyük hata da 2.7 kattan 1.5 kata iniyor.
 
 Gezgin'deki aralıklar bu hatalardan geliyor (Bölüm 7.5).
 
@@ -1662,14 +1665,14 @@ Her girdi için ölçülmüş mü, bir dosyadan mı okunmuş, kalibre mi edilmi�
 | İhtiyacınız | Kullanın | Ne zaman kendiniz ölçmelisiniz? |
 | --- | --- | --- |
 | Kısa prompt TTFT'si ve TPS'si | Gezgin'deki ölçüm | Motor derlemeniz veya çalıştırma ayarlarınız satırdakinden farklıysa |
-| Uzun bağlamda standart decode hızı | Hata aralığıyla birlikte tahmin | Satır aylar öncesine aitse veya önbellek BF16'da çalışacaksa. Kendi derlemenizde tek bir 128/128 koşusu yeni bir referans için yeterli |
+| Uzun bağlamda standart decode hızı | Hata aralığıyla birlikte tahmin | Satır aylar öncesine aitse: kendi derlemenizde tek bir 128/128 koşusu referansı yeniler. Önbellek BF16'da çalışacaksa modellenen önbellek büyümesini iki katına çıkarın |
 | Spekülatif decode hızı | Benchmark'takilere benzeyen prompt'lar için kaba bir yol gösterici olarak tahmin | Belge, kod veya sohbet için her zaman, kendi prompt'larınızla |
 | Uzun prompt'larda TTFT | Gecikme ve prompt uzunluğuyla ölçeklenmesi için yaklaşık bir yol gösterici olarak tahmin; hata aralığıyla birlikte okunur, bu aralık geçmiş hataları kaydeder, hiçbir şeyi garanti etmez | Bir gecikme hedefi taahhüt etmeden önce her zaman: yapılandırmanızda dolgulu tek bir 16K prompt |
-| 16K ölçüldükten sonra 32K veya 64K'da TTFT | `TTFT_128 + (TTFT_16K − TTFT_128) × [prefill_time(N) − prefill_time(128)] ÷ [prefill_time(16K) − prefill_time(128)]` | Modelin eğrisi Gemma-4'teki gibi güçlü biçimde yukarı kıvrılıyorsa: en uzun prompt'u da ölçün |
+| Yaklaşık 16K ölçüldükten sonra 32K veya 64K'da TTFT | `TTFT_128 + (TTFT_M − TTFT_128) × [prefill_time(N) − prefill_time(128)] ÷ [prefill_time(M) − prefill_time(128)]`; M ölçülen uzunluktur | Modelin eğrisi Gemma-4'teki gibi güçlü biçimde yukarı kıvrılıyorsa: en uzun prompt'u da ölçün |
 | B300, RTX PRO 6000 veya Thor'da bunlardan herhangi biri | Senaryo olarak tahmin | Her karardan önce |
 | Çok sayıda kullanıcıdan uzun prompt'lar | Ne tahminler ne de kapasite sütunları bunu öngörür | Kendi istek geliş düzeninizle bir yük testi yapın |
 
-**Testimizden bir örnek.** Dört DGX Spark üzerindeki Qwen3.5-397B'nin 32K token'lık sorulara 15 saniye içinde yanıt vermeye başlaması gerektiğini varsayalım. v1.0, yalnızca 128 token satırından 37 s tahmin etti; buna bakılsa yapılandırma elenirdi. Tek bir 16K prompt 5.4 s sürdü ve tahmini bununla ölçekleyince 10.9 s çıktı. 32K'da ölçülen değer 11.3 s oldu. Sonuç sınıra yakın düşüyorsa tam uzunluğu da ölçün.
+**Testimizden bir örnek.** Dört DGX Spark üzerindeki Qwen3.5-397B'nin 32K token'lık sorulara 15 saniye içinde yanıt vermeye başlaması gerektiğini varsayalım. v1.0, yalnızca 128 token satırından 37 s tahmin etti; buna bakılsa yapılandırma elenirdi. Tek bir 16K ölçümü 5.4 s sürdü ve tahmini bununla ölçekleyince 10.9 s çıktı. 32K'da ölçülen değer 11.3 s oldu. Sonuç sınıra yakın düşüyorsa tam uzunluğu da ölçün.
 
 ### 12.3. Çalışma rejimleri gezgini {#regime-explorer}
 
@@ -1690,7 +1693,7 @@ Her seferinde tek bir ayarı değiştirin ve neyin değiştiğini izleyin:
 | Şunu deneyin | Neye bakmalı? | Neden önemli? |
 | --- | --- | --- |
 | Tek kullanıcı, sağa doğru daha uzun bağlamlar | Sabit alt sınır yerinde dururken önbellek okumaları büyür, bazı satırlar renk değiştirir | Kısa bağlamda daha hızlı olan bir yapılandırma önde kalmayabilir |
-| Kısa bağlam, aşağı doğru daha çok kullanıcı, yoğun model | Ağırlık okuması paylaşılır; toplam verim, kimsenin hızı pek düşmeden artar | Kaynakları daha iyi kullanmak ile daha hızlı yanıt vermek ayrı hedeflerdir |
+| Kısa bağlam, yukarı doğru daha çok kullanıcı, yoğun model | Ağırlık okuması paylaşılır; toplam verim, kimsenin hızı pek düşmeden artar | Kaynakları daha iyi kullanmak ile daha hızlı yanıt vermek ayrı hedeflerdir |
 | Aynısı bir MoE modeliyle | Uzman birleşimi genişler, ağırlık trafiği batch'le artar | Token başına etkin parametreler, batch'in trafiğini belirlemez |
 | B300'de büyük MoE | Alt sınır, ağırlık okumaları ve önbellek okumaları arasındaki geçişler | Hızlı bellek, yavaş belleğin gizlediği maliyetleri ortaya çıkarır |
 | Spark ve Thor | Bant genişliği eşit olduğu için okumalar benzer kalır, aritmetik farklılaşır | Hesaplama gücü oranı, hız oranını öngörmez |
@@ -1763,7 +1766,7 @@ Her birini önce güncel sürümle tahmin edecek, sonra ölçecek, ancak ondan s
 
 **Bir ölçüm daha, denediğimiz her şeyden daha çok yardımcı oluyor.** Yapılandırma başına tek bir 16K token TTFT'si, daha uzun 14 tahminin 11'ini 1.2 kat içine getirdi; bu ölçüm olmadan hiçbiri değildi. Medyan hata da ×2.27'den ×1.10'a indi. Eğrisi yukarı kıvrılan iki Gemma modelinde ise sonucu düzeltmedi. Bu kanıtlara dayanarak, yalnızca kısa prompt'ların ölçüldüğü her yerde bu ölçümü öneriyoruz; Gezgin'in protokolüne de eklemeyi planlıyoruz.
 
-**Spekülatif Kod Çözme, yazacağı metinle ölçülmeli.** Bir prompt türünde kalibre edilen düzeltmeler başka bir türde tutmadı.
+**Spekülatif Kod Çözme, yazacağı metinle ölçülmeli.** Belge ve kodda, diğer modellerden elde edilen ortak düzeltmeler aynı prompt türünden olsalar bile aktarılamadı; bir yapılandırmanın kendi belge oranıyla ise 8 uzun belge tahmininin 7'si 1.2 kat içinde kaldı.
 
 Tahmin modeli, yapabildiği gösterilmiş işlerde yararlı: güncel bir decode ölçümüne bağlamı eklemek, TTFT'nin nasıl büyüdüğünü ve hangi maliyetin belirlediğini göstermek, sırada hangi yapılandırmanın ölçüleceğini seçmek. Ölçümün yerini tutmaz.
 
@@ -1780,8 +1783,10 @@ Her modelin bağlamdaki token başına ne sakladığını, yayımlanan yapıland
 | MiniMax-M2 / M2.5 / M2.7 | GQA, tam | 126,976 | 4.16 GB | 16.64 GB |
 | Qwen3-235B-A22B | GQA, tam | 96,256 | 3.15 GB | 12.62 GB |
 | GLM-4.5-Air | GQA, tam | 94,208 | 3.09 GB | 12.35 GB |
-| MiniMax-M3 / M3.1-Flash | hibrit | 61,440 | 2.01 GB | 8.05 GB |
-| GLM-5.x | MLA + seyrek attention | 47,616 | 1.56 GB | 6.24 GB |
+| MiniMax-M3.1-Flash | hibrit, indeks anahtarlarıyla | 69,120 | 2.26 GB | 9.06 GB |
+| MiniMax-M3 | hibrit, indeks anahtarlarıyla | 68,736 | 2.25 GB | 9.01 GB |
+| GLM-5 / 5.1 | MLA + seyrek attention | 54,912 | 1.80 GB | 7.20 GB |
+| GLM-5.2 / 5.3 | MLA + seyrek attention | 47,616 | 1.56 GB | 6.24 GB |
 | Gemma-4-31B | GQA + kayan pencere | 40,960 | 1.34 GB | 5.37 GB |
 | DeepSeek-V3.1, Kimi-K2.x | MLA (her TP rank'ına kopyalanır) | 35,136 | 1.15 GB | 4.61 GB |
 | Qwen3.6 / 3.8-27B | hibrit doğrusal (4 katmandan 1'i tam) | 32,768 | 1.07 GB | 4.29 GB |
@@ -1789,6 +1794,7 @@ Her modelin bağlamdaki token başına ne sakladığını, yayımlanan yapıland
 | Qwen3.5-397B-A17B | hibrit doğrusal | 15,360 | 503 MB | 2.01 GB |
 | Kimi-K3 | MLA türevi | 13,824 | 453 MB | 1.81 GB |
 | Qwen3.6-35B-A3B | hibrit doğrusal | 10,240 | 336 MB | 1.34 GB |
+| GLM-5.3-Flash | MLA + seyrek attention | 5,984 | 196 MB | 784 MB |
 | Nemotron-3.5 (Mamba hybrid) | hibrit durum uzayı | 4,096 | 134 MB | 537 MB |
 | DeepSeek-V4-Flash | sıkıştırılmış | 3,440 | 113 MB | 451 MB |
 | DeepSeek-V4.1-Flash | sıkıştırılmış | 1,600 | 52 MB | 210 MB |
@@ -2273,16 +2279,16 @@ Tahminler v1.0'a ait; aynı oturumda ölçülen referanstan ve ölçülen prompt
 | T3, Muse-Glimmer-30B BF16 | TPS, standart | 4,034 | 4.3 | 4.3 | ×1.00 | ×0.17 |
 | T3, Muse-Glimmer-30B BF16 | TPS, standart | 16,367 | 4.3 | 4.3 | ×1.00 | ×0.17 |
 | T3, Muse-Glimmer-30B BF16 | TPS, standart | 32,803 | 4.3 | 4.2 | ×1.00 | ×0.17 |
-| T4, Gemma-4-26B-A4B BF16 | TTFT (ms) | 1,030 | 994 | 352 | ×0.35 | ×0.34 |
-| T4, Gemma-4-26B-A4B BF16 | TTFT (ms) | 4,056 | 3,673 | 767 | ×0.21 | ×0.21 |
-| T4, Gemma-4-26B-A4B BF16 | TTFT (ms) | 16,384 | 15,280 | 3,222 | ×0.21 | ×0.21 |
-| T4, Gemma-4-26B-A4B BF16 | TTFT (ms) | 32,796 | 32,263 | 7,863 | ×0.24 | ×0.24 |
-| T4, Gemma-4-26B-A4B BF16 | TTFT (ms) | 65,505 | 69,306 | 20,185 | ×0.29 | ×0.29 |
-| T4, Gemma-4-26B-A4B BF16 | TPS, spekülatif | 1,030 | 30.8 | 36.6 | ×1.19 | ×1.37 |
-| T4, Gemma-4-26B-A4B BF16 | TPS, spekülatif | 4,056 | 30.7 | 32.2 | ×1.05 | ×1.21 |
-| T4, Gemma-4-26B-A4B BF16 | TPS, spekülatif | 16,384 | 29.2 | 32.3 | ×1.11 | ×1.28 |
-| T4, Gemma-4-26B-A4B BF16 | TPS, spekülatif | 32,796 | 28.4 | 32.0 | ×1.12 | ×1.29 |
-| T4, Gemma-4-26B-A4B BF16 | TPS, spekülatif | 65,505 | 28.0 | 30.1 | ×1.08 | ×1.23 |
+| T4, Gemma-4-26B-A4B FP16 | TTFT (ms) | 1,030 | 994 | 352 | ×0.35 | ×0.34 |
+| T4, Gemma-4-26B-A4B FP16 | TTFT (ms) | 4,056 | 3,673 | 767 | ×0.21 | ×0.21 |
+| T4, Gemma-4-26B-A4B FP16 | TTFT (ms) | 16,384 | 15,280 | 3,222 | ×0.21 | ×0.21 |
+| T4, Gemma-4-26B-A4B FP16 | TTFT (ms) | 32,796 | 32,263 | 7,863 | ×0.24 | ×0.24 |
+| T4, Gemma-4-26B-A4B FP16 | TTFT (ms) | 65,505 | 69,306 | 20,185 | ×0.29 | ×0.29 |
+| T4, Gemma-4-26B-A4B FP16 | TPS, spekülatif | 1,030 | 30.8 | 36.6 | ×1.19 | ×1.37 |
+| T4, Gemma-4-26B-A4B FP16 | TPS, spekülatif | 4,056 | 30.7 | 32.2 | ×1.05 | ×1.21 |
+| T4, Gemma-4-26B-A4B FP16 | TPS, spekülatif | 16,384 | 29.2 | 32.3 | ×1.11 | ×1.28 |
+| T4, Gemma-4-26B-A4B FP16 | TPS, spekülatif | 32,796 | 28.4 | 32.0 | ×1.12 | ×1.29 |
+| T4, Gemma-4-26B-A4B FP16 | TPS, spekülatif | 65,505 | 28.0 | 30.1 | ×1.08 | ×1.23 |
 | T5, Qwen3.6-35B-A3B FP8 | TTFT (ms) | 1,037 | 474 | 333 | ×0.70 | ×0.75 |
 | T5, Qwen3.6-35B-A3B FP8 | TTFT (ms) | 4,041 | 1,496 | 851 | ×0.57 | ×0.58 |
 | T5, Qwen3.6-35B-A3B FP8 | TTFT (ms) | 16,381 | 6,315 | 3,351 | ×0.53 | ×0.53 |
@@ -2414,7 +2420,7 @@ Bir tahmini değiştiren her seçim, nedeniyle birlikte tahmin modelinin kodunun
 | D2 | Teknik belgedeki tepe değerler; hiçbir cihazın değeri yazılımı yüzünden düşürülmez | Tahmin, referans derlemelerin verimliliğindeki donanımı tanımlar (Bölüm 3.4) |
 | D3, D36 | Doğruluk, iki yönde aynı sayılan 1.2 katlık aralıkla raporlanır | Raporlama kuralı |
 | D5 | Prefill iletişimi, all-reduce süresinin örtüşmeyen payı olarak alınır | Örtüşme ölçülmedi; pay kalibre ediliyor |
-| D8, D9, D17 | TTFT, dolgulu prompt'larda, aynı yapılandırma, prompt türü ve spekülasyon ayarı içindeki artışlarla kalibre edilir | Benzer benzerle karşılaştırılır |
+| D8, D9, D17 | TTFT dolgulu prompt'larda kalibre edilir; her hücre, yapılandırmasının, prompt türünün ve spekülasyon ayarının en kısa hücresinden tahmin edilir | Benzer benzerle karşılaştırılır |
 | D11 | Beklenenden %10'dan fazla yavaş bir sonuç için neden kaydedilir; geçerli yavaş sonuçlar kalır | Yalnızca yavaş noktaları silmek tahminleri yanlı kılar |
 | D12 | Yoğun prefill, modelin o cihazdaki en hızlı derlemesiyle kalibre edilir | Referans derlemeye göre kalibrasyon |
 | D13 | Tek kullanıcı | Çok kullanıcılı hücreler, ileride kurulacak bir modelin verisi |
@@ -2436,22 +2442,21 @@ Bir tahmini değiştiren her seçim, nedeniyle birlikte tahmin modelinin kodunun
 | D43 | Varsa yapılandırmanın kendi oturumundaki 128/128 koşusu referans alınır | Eski bir referans, motor değişikliklerini kalibrasyona karıştırır |
 | D45 | Gezgin ve puanlar için tek bir tahmin ve tek bir aralık fonksiyonu | Puanlanan ne ise gösterilen de odur |
 | D46 | 1K'da ölçülen spekülatif oran, 1K'ya kadarki önbellek büyümesini içerir | Yalnızca ötesindeki büyüme eklenir |
+| D47 | Gezgin'in hesaplayıcısı, her 2,048 token'da bir ve her yeni prefill parçasının ilk token'ında hesaplanan tahminler arasında ara değer bulur | Herhangi bir uzunluk sorulabilir; sonuç denklemlerden en fazla %1 sapar |
 
 ---
 
 ## Ek F. Gezgin'de tahminler {#explorer}
 
-- **Prompt uzunluğu.** **128 · ölçüm, 1K, 4K, 16K, 32K, 64K** düğmeleri TPS ve TTFT sütunlarını 128 token ölçümleri ile tahminler arasında değiştirir. Daha uzun bir uzunlukta tablonun üstündeki not, değerlerin FP8 önbellekle tek kullanıcı tahmini (≈) olduğunu, B300, RTX PRO 6000 ve Thor satırlarının ise senaryo olduğunu belirtir. Max C ve kapasite sütunları değişmez (Bölüm 6.5).
+- **Prompt uzunluğu.** **128 · ölçüm, 1K, 4K, 16K, 32K, 64K** düğmeleri TPS ve TTFT sütunlarını 128 token ölçümleri ile tahminler arasında değiştirir. Daha uzun bir uzunlukta iki sütun renklendirilir ve başlıkları tahmin olarak işaretlenir; tablonun üstündeki not da değerlerin FP8 önbellekle tek kullanıcı tahmini (≈) olduğunu, B300, RTX PRO 6000 ve Thor satırlarının ise senaryo olduğunu belirtir. Max C ve kapasite sütunları değişmez (Bölüm 6.5).
 - **Tahmin hücreleri** değeri ≈ işaretiyle, altında hata aralığıyla gösterir.
-- **Açılan satırda** aynı biçimde iki tablo yan yana durur. Her birinde okurun hedefleri ve metni seçili satırın TPS'siyle akıtan bir hız önizlemesi bulunur:
-  - **Ölçüm — eşzamanlılığa göre TPS ve TTFT,** 128 token taraması;
-  - **Tahmin — istem uzunluğuna göre TPS ve TTFT,** önce ölçülen 128 token değeri, sonra uzunluk başına bir satır. İmleci üzerine getirince çıkan metin hata aralığını ve belgelerle ölçüm yapılmışsa o iş yükünün hızını verir.
+- **Açılan satır** tek bir kutudur. Solda okurun hedefleriyle birlikte 128 token taraması, **Eşzamanlılığa göre TPS ve TTFT ölçümleri,** yer alır. Altındaki **Daha uzun istemler için performans tahmini** hesaplayıcısı 1K tahminiyle açılır; 1K ile 64K token arasındaki herhangi bir istem uzunluğunu (20000 ya da 20K) alır ve tek kullanıcının TTFT ve TPS tahminini hata aralıklarıyla verir; yapılandırmanın kendi belge oranı 1K civarında ölçülmüşse o iş yükünün hızını da gösterir. Düğmelerdeki beş uzunluğun arasında, her 2,048 token'da bir ve her yeni prefill parçasının ilk token'ında hesaplanan tahminler arasında ara değer bulur (D47). Sağdaki hız önizlemesi metni seçili tarama satırının ya da tahminin TPS'siyle akıtır.
 
-  Tahminlerin yanındaki bilgi işareti cihazın durumunu, tahminin dayandığı koşulları ve varsayımları gösterir. Altında kullanıcı başına ve toplam TPS'nin ölçüm grafiği, kapasite özeti ve yazılı bir açıklama yer alır.
+  Hesaplayıcının yanındaki bilgi işareti cihazın durumunu, tahminin dayandığı koşulları ve varsayımları gösterir. Altında kullanıcı başına ve toplam TPS'nin ölçüm grafiği, kapasite özeti ve yazılı bir açıklama yer alır.
 - **Tahmini olmayan satırlar** bunun nedenini tahminin yerinde söyler (Bölüm 7.7).
 - **Koşu sayfaları.** Her koşunun, aynı açılmış satırı gösteren kalıcı bir sayfası vardır.
 
-Bir TTFT ve TPS tahmini birlikte yanıtın tamamının süresini verir: TTFT + (yanıt uzunluğu − 1) ÷ TPS.
+Tahminlerin varsaydığı 256 token'lık yanıtın tamamı yaklaşık TTFT + 255 ÷ TPS sürer.
 
 ---
 

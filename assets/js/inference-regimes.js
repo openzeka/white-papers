@@ -63,7 +63,7 @@
     whyCm: "In this model, the network leads: fewer TP ranks, a faster interconnect or replicas (DP) instead of TP help.",
     queueNote: " At this C the KV pool holds only {n} sessions, so the rest queue: TTFT includes waiting for a slot.",
     specNote: " With MTP, expected tokens per step here: {t}.",
-    toolNote: "A theoretical model, not a measurement. Its sources: datasheet values for every device (B300 FP4 dense 13.5 PFLOPS; Thor T5000 datasheet); the efficiencies fitted on the first batch of DGX Spark measurements (estimator v1.0, Section 7.3): prefill compute efficiency {dense} dense and {moe} MoE, attention efficiency {attn}, KV read efficiency {kv} dense and {kvm} MoE, exposed prefill communication {net}; and public model configurations. Assumed, not fitted: the step floor, weight-read efficiency, decode compute efficiency (0.5), prefill fixed overhead, MTP acceptance (0.8 per drafted token), and the share of other users' prefill that interrupts decoding (0.7). Each archetype is a model class, not a specific model: its total and active parameters, layers, attention layout and KV bytes per token are rounded from public configurations of models in that class.",
+    toolNote: "A theoretical model, not a measurement. Its sources: datasheet values for every device (B300 FP4 dense 13.5 PFLOPS; Thor T5000 datasheet); the efficiencies fitted on the first batch of DGX Spark measurements (estimator v1.0, Section 7.3): prefill compute efficiency {dense} dense with FP4 weights, {dense8} dense with other weights and {moe} MoE, attention efficiency {attn}, KV read efficiency {kv} dense and {kvm} MoE, exposed prefill communication {net}; and public model configurations. Assumed, not fitted: the step floor, weight-read efficiency, decode compute efficiency (0.5), prefill fixed overhead, MTP acceptance (0.8 per drafted token), and the share of other users' prefill that interrupts decoding (0.7). Each archetype is a model class, not a specific model: its total and active parameters, layers, attention layout and KV bytes per token are rounded from public configurations of models in that class.",
     selLine: "Settings: {dev}{tp} · {mod} · {q}{spec} · C {c} · context {l}",
     selLink: "change them in the explorer",
     ax_ctx: "context length per user (tokens)",
@@ -143,9 +143,10 @@
     m120: { name: S.modM120, sh: S.shM120, P: 117e9, D: 1.49e9, E: 128, k: 4, e: 0.902e9, layers: 36, hid: 2880, A: 73728, kv: 18432, kvh: 8, win: 128, kvw: 18432, Aw: 73728, moe: true },
     m229: { name: S.modM229, sh: S.shM229, P: 229e9, D: 2.94e9, E: 256, k: 8, e: 0.883e9, layers: 62, hid: 3072, A: 380928, kv: 126976, kvh: 8, win: 0, kvw: 0, Aw: 0, moe: true }
   };
-  /* Fitted on DGX Spark (assets/data/llm-estimates.json, "fitted"); the file
-     is read at start-up and overrides these defaults when it loads. */
-  var FIT = { dense: 0.374, dense8: 0.484, moe: 0.057, attn: 0.281, kv: 0.886, kvm: 0.389, net: 0.029 };
+  /* Fitted on DGX Spark, v1.0 (assets/data/llm-estimates.json,
+     "fitted_development"); the file is read at start-up and overrides these
+     defaults when it loads, so they only matter if it does not. */
+  var FIT = { dense: 0.379, dense8: 0.487, moe: 0.057, attn: 0.271, kv: 0.886, kvm: 0.392, net: 0.008 };
   var BPP = { bf16: 2, fp8: 1, fp4: 0.56 };
   var CTX = [128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072];
   var CS = [1, 2, 4, 8, 16, 32, 64];
@@ -467,7 +468,7 @@
   }
   function toolNote() {
     var n = root && root.querySelector(".ir-toolnote");
-    if (n) n.textContent = T("toolNote", { dense: FIT.dense, moe: FIT.moe, attn: FIT.attn, kv: FIT.kv, kvm: FIT.kvm, net: FIT.net });
+    if (n) n.textContent = T("toolNote", { dense: FIT.dense, dense8: FIT.dense8, moe: FIT.moe, attn: FIT.attn, kv: FIT.kv, kvm: FIT.kvm, net: FIT.net });
   }
 
   function init() {

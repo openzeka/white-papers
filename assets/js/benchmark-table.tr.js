@@ -143,16 +143,17 @@
     previewSubtitle: function (n) { return "örnek metin yaklaşık " + n + " token/s hızında"; },
     previewStopped: "durduruldu — TPS hedefi 0",
     previewRowHeading: "Bu hız nasıl görünür",
-    previewRowSub: function (c, n) { return "▶ C=" + c + " · " + n + " tok/s"; },
-    previewPick: "Metin, çerçeveli satırın TPS değerinde akar. Hızını karşılaştırmak için başka bir satıra tıklayın.",
+    previewRowSub: function (c, n) { return "▶ C=" + c + " · 128 token · " + n + " tok/s"; },
+    previewPick: "Metin, çerçeveli satırın ya da tahminin TPS değerinde akar. Hızı karşılaştırmak için başka bir satıra tıklayın ya da daha uzun bir istem için tahmin alın.",
     previewRowLabel: function (c) { return "C=" + c + " için ölçülen hızı izle"; },
     previewDisclaimer: "Bu gösterim, seçilen TPS değerini görselleştirmek için hazırlanmış yaklaşık bir simülasyondur. Gerçek yanıt deneyimi TTFT, çıktı uzunluğu ve uygulama davranışına göre değişebilir.",
-    sampleText: "Bir büyük dil modelini kendi donanımınızda çalıştırmak, yanıt hızının hızlandırıcıya, kuantizasyon biçimine ve sistemi aynı anda kaç kişinin kullandığına bağlı olması demektir. Düşük token hızlarında metin kelime kelime belirir ve bekleme fark edilir hâle gelir; arayüz sesli düşünüyormuş gibi hissettirir. Hız arttıkça yanıt, çoğu kişinin okuyabileceğinden daha çabuk gelir ve deneyim tümüyle karakter değiştirir: cevabın kurulmasını izlemek yerine yalnızca okursunuz. Bu iki uç arasında bir yerde, sohbet asistanının beklenen bir makine olmaktan çıkıp size ayak uyduran bir araca dönüştüğü nokta vardır. O noktanın tam olarak nerede olduğu göreve bağlıdır. Kısa bir cevaba göz atmak, uzun bir teknik açıklamayı okumaya kıyasla çok daha az hıza tahammül eder; kimsenin izlemediği arka plan işi ise daha da azına.",
+    sampleText: "Bir büyük dil modelini kendi donanımınızda çalıştırmak, yanıt hızının hızlandırıcıya, kuantizasyon biçimine ve sistemi aynı anda kaç kişinin kullandığına bağlı olması demektir. Düşük token hızlarında metin kelime kelime belirir ve bekleme fark edilir hâle gelir; arayüz sesli düşünüyormuş gibi hissettirir. Hız arttıkça yanıt, çoğu kişinin okuyabileceğinden daha çabuk gelir ve deneyim tümüyle karakter değiştirir: cevabın kurulmasını izlemek yerine yalnızca okursunuz. Bu iki uç arasında bir yerde, sohbet asistanının beklenen bir makine olmaktan çıkıp size ayak uyduran bir araca dönüştüğü nokta vardır. O noktanın tam olarak nerede olduğu göreve bağlıdır. Kısa bir cevaba göz atmak, uzun bir teknik açıklamayı okumaya kıyasla çok daha az hıza tahammül eder; kimsenin izlemediği arka plan işi ise daha da azına.\n\nİlk token'a kadar geçen süre, ardından gelen hız kadar önemlidir. Hemen başlayıp sonra düzenli akan bir yanıt orta bir hızda bile çabuk tepki veriyormuş gibi hissettirir; ilk kelimeden önceki uzun bir duraklama ise hızlı bir akışı bile yavaş gösterir. Uzun istemler bu duraklamayı uzatır, çünkü yanıt başlamadan önce istemin tamamı işlenmelidir: binlerce token'lık bir belgenin yanıtı, kısa bir soruya göre belirgin biçimde daha geç başlar. Eşzamanlılık durumu yeniden değiştirir. Aynı sistemi birkaç kişi aynı anda kullandığında her biri kapasitenin bir payını alır; bu yüzden sistemin ürettiği toplam metin artsa bile, bir kişinin gördüğü hız birlikte çalışan istek sayısı arttıkça düşer. Bu nedenle bir yapılandırma seçmek, her yanıtın ne kadar hızlı olması gerektiğine, insanların başlamasını ne kadar bekleyeceğine ve aynı anda kaç kişinin kullanacağına karar vermek demektir.",
 
     /* Estimates at longer prompts */
     promptLength: "İstem uzunluğu",
     lengthMeasured: "128 · ölçüm",
     estColSuffix: function (len) { return " · " + len; },
+    estBadge: "tahmin",
     estModeNote: function (len) { return "İstem uzunluğu " + len + ", tek kullanıcı: TPS ve TTFT, FP8 KV önbelleği varsayılarak hata aralıklarıyla birlikte tahmindir (≈). B300, RTX PRO 6000 ve Thor satırları senaryodur: DGX Spark üzerinde kalibre edilen verimlilikleri kullanırlar, bu yüzden aralıkları daha geniştir. Max C ve kapasite bu ayarla değişmez: kapasite zaten varsayımlarda ayarlanan bağlam uzunluklarındaki sohbet ve ajan oturumları için bir tahmindir."; },
     concDisabled: "Tahminler tek kullanıcı (C = 1) içindir. Eşzamanlılık düzeylerini karşılaştırmak için 128'i seçin.",
     at128: "128",
@@ -165,20 +166,27 @@
     estWhy: { precision_conflict: "Ölçülen hızı kayıtlı ağırlık formatıyla uyuşmuyor; tahmin yanlış model boyutundan başlardı.", offload: "Modelin bir bölümü ana bellekten okunuyor; tahmin aracı bunu modellemez.", expert_parallel: "Uzmanları bütün olarak farklı cihazlara yerleştirilmiş (uzman paralelliği); tahmin aracı bunu modellemez.", layout: "Tahmin aracı bu modelin attention düzenini okuyamıyor." },
     estIf: { replica: "İsteği veri paralel kopyalardan yalnızca birinin karşıladığı varsayılır.", precision: "BF16 ağırlıklar varsayılır: çalıştırma ağırlık formatını kaydetmedi.", lookup: "Bu model ayrıca büyük gömme tablolarına bakar; bu okumaların süresi hesaba katılmaz.", sparse: "Bu modelin seyrek attention’ı kernel izinden değil, yapılandırmasından modellenmiştir." },
     estNote: function (out) { return "Bu satırın ölçülen 128 token değerlerinden, veri sayfası tepe değerlerinden ve iyi optimize edilmiş yazılım için DGX Spark üzerinde kalibre edilen verimliliklerden tahmin edilir: tek kullanıcı, benchmark’ın uzatılmış istemleri, " + out + " çıktı tokenı ve kapasite hesabındaki gibi FP8 KV cache (BF16 cache, uzun bağlamlarda decode hızını yaklaşık iki kat daha hızlı düşürür). Max C ve kapasite istem uzunluğuyla değişmez: kapasite zaten varsayımlarda ayarlanan bağlam uzunluklarındaki (varsayılan 16K ve 64K) sohbet ve ajan oturumları için bir tahmindir; bu bağlamların gerektirdiği KV belleğinden ve hız hedefleri, daha uzun istemlere de taşınan kullanılabilirlik sınırları olarak kabul edilen Max C’den hesaplanır."; },
-    estPaperLink: "Tahminler nasıl yapılıyor",
+    estPaperLink: "Nasıl tahmin ediliyor",
     estSpecNote: function (ratio, own) { var p = Math.round(Math.abs(1 - 1 / ratio) * 100); return "Benchmark’ın dolgu eklenmiş istemlerinde yaklaşık 1K token uzunluğunda spekülatif decode, 128 tokena göre %" + p + " " + (ratio >= 1 ? "daha yava\u015f" : "daha h\u0131zl\u0131") + (own ? " (bu yapılandırmada)" : " (ölçülen yapılandırmaların medyanı)") + ". Uzunluk düzeltmesi ampiriktir; kabul oranını doğrulama ve taslak üretme maliyetinden ayırmaz."; },
-    estDocsNote: function (ratio) { var p = ratio >= 1 ? Math.round((1 - 1 / ratio) * 100) : Math.round((1 / ratio - 1) * 100); return "Her TPS tahmininin açıklama metni, bu yapılandırmada ölçülen teknik belge iş yükümüzü de verir: uzun teknik makalelerin ve kılavuzların bölüm bölüm özetleri; bu iş yükü 128 tokendakinden yaklaşık %" + p + " daha " + (ratio >= 1 ? "yavaş" : "hızlı") + ". İçerik, modele ve taslağına göre hızı iki yönde de değiştirebilir.";},
-    sweepCaption: "Ölçüm — eşzamanlılığa göre TPS ve TTFT",
+    estDocsNote: function (ratio) { var p = ratio >= 1 ? Math.round((1 - 1 / ratio) * 100) : Math.round((1 / ratio - 1) * 100); return "Tahmin, bu yapılandırmada ölçülen teknik belge iş yükümüzün hızını da verir: uzun teknik makalelerin ve kılavuzların bölüm bölüm özetleri; bu iş yükü 128 tokendakinden yaklaşık %" + p + " daha " + (ratio >= 1 ? "yavaş" : "hızlı") + ". İçerik, modele ve taslağına göre hızı iki yönde de değiştirebilir.";},
+    sweepCaption: "Eşzamanlılığa göre TPS ve TTFT ölçümleri",
     sweepSub: "Sabit 128 tokenlık istemler · 128 giriş, 128 çıkış",
-    concChartTitle: "Ölçüm — eşzamanlılığa göre TPS ve toplam TPS",
+    concChartTitle: "Eşzamanlılığa göre kullanıcı başına ve toplam TPS ölçümleri",
     concChartSub: "Sabit 128 tokenlık istemler · 128 giriş, 128 çıkış",
-    estTableTitle: "Tahmin — istem uzunluğuna göre TPS ve TTFT",
-    estTableSub: function (out) { return "Tek kullanıcı (C = 1) · daha uzun istemler · " + out + " çıkış"; },
-    estColLength: "İstem (token)",
-    estRowMeasured: "ölçüm",
+    calcTitle: "Daha uzun istemler için performans tahmini",
+    calcSub: function (out) { return "Tek kullanıcı · " + out + " çıkış tokenı"; },
+    calcLabel: "İstem uzunluğu",
+    calcUnit: "token",
+    calcPlaceholder: "ör. 20000",
+    calcGo: "Tahmin et",
+    calcEmpty: "Tek kullanıcı için TTFT ve TPS tahmini almak üzere bir istem uzunluğu girin ya da seçin.",
+    calcInvalid: "20000 ya da 20K gibi bir token sayısı girin (1K = 1\u202f024).",
+    calcTooShort: function (min) { return "Tahminler " + min + " tokendan başlar. 128 tokenlık ölçüm yukarıdaki tabloda."; },
+    calcTooLong: function (max, ctx) { return ctx ? "Bu modelin bağlam penceresi, yanıtla birlikte en fazla " + max + " tokenlık istemlere yer bırakır." : "Tahminler en fazla " + max + " token içindir."; },
+    calcResult: function (len) { return len + " token"; },
     estCellTip: function (lo, hi, unit) { return "Tahmin · hata aralığı " + lo + "–" + hi + " " + unit; },
     estDocsTip: function (v) { return "teknik belgeler ≈ " + v + " tok/s"; },
-    previewEstSub: function (len, n) { return "▶ " + len + " · " + n + " tok/s"; },
+    previewEstSub: function (len, n) { return "▶ C=1 · " + len + " token · " + n + " tok/s"; },
     previewEstLabel: function (len) { return len + " tokenlık istemdeki hızı oynat"; },
     tipConc: function (c) { return "C = " + c + " · 128 tokenlık istem"; },
 
@@ -190,7 +198,7 @@
       device: "<strong>Cihaz</strong><p>Çalıştırmanın kullandığı donanım ve modeli birlikte sunan birim sayısı.</p><p>4× DGX Spark, tek bir modeli tek sistem olarak sunan dört makine demektir.</p>",
       quant: "<strong>Kuantizasyon</strong><p>Ağırlıkların saklandığı sayı biçimi.</p><p>Ağırlık başına daha az bit, daha az bellek ve genellikle daha çok hız demektir; kalitede bir miktar risk taşır. BF16 ve FP16 tam hassasiyettir, FP8 ve MXFP8 8 bit, NVFP4, MXFP4, FP4, INT4 ve AWQ 4 bit kullanır.</p>",
       tps: "<strong>TPS — saniyedeki token</strong><p>Seçili eşzamanlılıkta tek bir isteğin yanıtının üretilme hızı. Bir token kabaca bir kelimenin dörtte üçüdür.</p><p>Toplam değil, istek başınadır: C=8'de sekiz isteğin her biri bu hızı alır. 128 tokenlık istem ve yanıtlarla on turun ortalamasıdır. Yüksek olması iyidir.</p>",
-      ttft: "<strong>TTFT — ilk token süresi</strong><p>Seçili eşzamanlılıkta bir isteğin ilk token'ı için beklediği süre, milisaniye cinsinden.</p><p>128 tokenlık istemlerle on turun ortalamasıdır. Daha uzun istemler daha uzun sürer; İstem uzunluğu düğmeleri tahminleri gösterir. Düşük olması iyidir.</p>",
+      ttft: "<strong>TTFT — ilk token süresi</strong><p>Seçili eşzamanlılıkta bir isteğin ilk token'ı için beklediği süre, milisaniye cinsinden.</p><p>128 tokenlık istemlerle on turun ortalamasıdır. Daha uzun istemler daha uzun sürer; İstem uzunluğu düğmeleri ve açılan satırdaki hesaplayıcı tahminleri gösterir. Düşük olması iyidir.</p>",
       maxc: "<strong>Maks C — desteklenen en yüksek eşzamanlılık</strong><p>TTFT ve TPS hedeflerinizin ikisinin birden karşılandığı en yüksek ölçülmüş eşzamanlılık. Kişileri değil, aynı anda çalışan istekleri sayar.</p><p>Hedeflerinizi izler: birini sıkılaştırırsanız Maks C düşebilir. 0, hiçbir ölçülmüş seviyenin geçmediği anlamına gelir.</p><p>Artı işareti (64+), test edilen en yüksek seviyenin bile geçtiğini gösterir; gerçek üst sınır ölçülenden yüksektir.</p>",
       chat: "<strong>Chat Kapasitesi</strong><p>Bu yapılandırmayı sohbet için aynı anda kabaca kaç kişinin kullanabileceği — iki tahminden küçük olanı:</p><p><strong>Hız:</strong> Maks C × Chat Kullanım Çarpanı; chat kullanıcıları zamanlarının çoğunu okuyup yazarak geçirir.<br><strong>Bellek:</strong> KV cache'e Chat Bağlam Uzunluğunda kaç oturumun sığdığı.</p><p>Artı işareti (256+), hedeflerinizi hiç kaçırmamış bir çalıştırmanın hız değerini işaretler: hız sınırına ulaşılmadığı için bu bir alt sınırdır.</p><p>Simge, değeri hangisinin belirlediğini gösterir. Ölçülmüş bir kullanıcı sayısı değil, tahmindir.</p>",
       agentic: "<strong>Agentic Kapasitesi</strong><p>Modelin çok adımlı görevleri ve araç çağrılarını yürüttüğü agentic iş için bu yapılandırmayı aynı anda kabaca kaç kişinin kullanabileceği — iki tahminden küçük olanı:</p><p><strong>Hız:</strong> Maks C × Agentic Kullanım Çarpanı; bir ajan çalışırken istek göndermeyi sürdürdüğü için chat'tekinden düşüktür.<br><strong>Bellek:</strong> KV cache'e Agentic Bağlam Uzunluğunda kaç oturumun sığdığı.</p><p>Artı işareti (256+), hedeflerinizi hiç kaçırmamış bir çalıştırmanın hız değerini işaretler: hız sınırına ulaşılmadığı için bu bir alt sınırdır.</p><p>Simge, değeri hangisinin belirlediğini gösterir. Ölçülmüş bir kullanıcı sayısı değil, tahmindir.</p>",
@@ -223,7 +231,7 @@
       reset: "<strong>Tüm Filtreleri Sıfırla</strong><p>Bütün filtreleri temizler; hedefleri ve varsayımları varsayılana döndürür.</p>",
 
       fLength: "<strong>İstem uzunluğu</strong><p>TPS ve TTFT sütunlarının gösterildiği istem uzunluğu. 128 ölçümlerimizi gösterir.</p><p>Daha uzun değerler, ≈ ile işaretli, tek kullanıcı için tahminleri gösterir. Her biri satırın kendi 128 tokenlık ölçümünden başlar ve daha uzun bir istemin getirdiği ek işi, donanımın veri sayfası değerlerinden ve modelin mimarisinden hesaplayarak ekler.</p><p>Max C, 128 tokenlık ölçüm olarak kalır. Kapasite sütunları bir boyutlandırma hesabıdır ve bu ayarla değişmez.</p>",
-      estTps: "<strong>TPS — tahmin</strong><p>Tek kullanıcı, seçilen istem uzunluğu ve 256 çıktı token’ı için tahmini kod çözme hızı; benchmark'ın kendi istemleri gibi uzatılmış istemler için geçerlidir. Uzunlukla nasıl değiştiğini önbellek büyümesi ve ampirik spekülatif düzeltme belirler.</p><p>Kabul oranı taslak–hedef model çiftine, belirli bağlama ve örnekleme ayarlarına bağlıdır; uzunlukla azalması gerekmez. Bu kestirici herhangi bir istemin kabul oranını tahmin etmez. Bir yapılandırma belgelerle de ölçüldüyse, değerin üzerine gelindiğinde o hız da gösterilir. Aralık tüm bağlamları değil, referans iş yükünü tanımlar.</p><p>Spekülasyon yokken aralığın üst ucu 1K civarında 128 token TPS'sini aşabilir, çünkü aynı hata çarpanları her uzunlukta uygulanır: kod çözme daha uzun bir istemde kendiliğinden hızlanmaz, aralığın o tarafı ölçüm oturumları arasındaki farkları yansıtır. Spekülatif kod çözmede daha yüksek bir TPS gerçek olabilir, çünkü kabul oranı içeriğe bağlıdır.</p>",
+      estTps: "<strong>TPS — tahmin</strong><p>Tek kullanıcı, seçilen istem uzunluğu ve 256 çıktı token’ı için tahmini kod çözme hızı; benchmark'ın kendi istemleri gibi uzatılmış istemler için geçerlidir. Uzunlukla nasıl değiştiğini önbellek büyümesi ve ampirik spekülatif düzeltme belirler.</p><p>Kabul oranı taslak–hedef model çiftine, belirli bağlama ve örnekleme ayarlarına bağlıdır; uzunlukla azalması gerekmez. Bu kestirici herhangi bir istemin kabul oranını tahmin etmez. Bir yapılandırma belgelerle de ölçüldüyse, açılan satırındaki hesaplayıcı o hızı da verir. Aralık tüm bağlamları değil, referans iş yükünü tanımlar.</p><p>Spekülasyon yokken aralığın üst ucu 1K civarında 128 token TPS'sini aşabilir, çünkü aynı hata çarpanları her uzunlukta uygulanır: kod çözme daha uzun bir istemde kendiliğinden hızlanmaz, aralığın o tarafı ölçüm oturumları arasındaki farkları yansıtır. Spekülatif kod çözmede daha yüksek bir TPS gerçek olabilir, çünkü kabul oranı içeriğe bağlıdır.</p>",
       estTtft: "<strong>TTFT — tahmin</strong><p>İstem seçilen uzunlukta olduğunda ilk token için tahmini bekleme süresi, milisaniye cinsinden. Önce istemin tamamı işlenmelidir, bu yüzden TTFT uzunlukla birlikte artar; dikkat (attention) baskın hale geldiğinde orantılıdan daha hızlı artar.</p><p>Ölçüm değil, tahmindir: tek kullanıcı, 128 tokenlık testle aynı türde ama daha uzun bir istem ve 256 çıktı token'ı. Olası aralığı görmek için değerin üzerine gelin.</p>"
     }
   };
@@ -256,7 +264,10 @@
     concurrency: 1,
     /* Prompt length the TPS and TTFT columns show: 128 is the measurement,
        anything else an estimate for one user (see estMode). */
-    length: 128
+    length: 128,
+    /* The opened row's calculator: the prompt length the reader asked for,
+       or null (it then follows the Prompt length buttons). */
+    calcLen: null
   };
   var sortCol = "tps";
   var sortDir = "desc";
@@ -512,7 +523,8 @@
      The opened row's measured chart is drawn by chartCard() + chartOptions():
      card, title block, legend, axis styling, tooltip and download button.
      Colours keep one meaning: TPS blue, TTFT purple, aggregate TPS orange.
-     Long-prompt estimates are shown as a table (estBox), not as a chart. */
+     Long-prompt estimates are not charted: the opened row's calculator
+     (calcBox) gives them one length at a time. */
   var BT_COLORS = {
     tps: "#2196F3", ttft: "#7E57C2", agg: "#FF6D00", target: "#555555",
     grid: "#eef0f3", axis: "#525f7a", meets: "#2e7d32", misses: "#d32f2f"
@@ -636,57 +648,119 @@
       (passes ? "✓ " + escapeHTML(S.statusMet) + (tag || "") : "✗ " + why.join(" + ")) + "</td>";
   }
 
-  /* The estimates by prompt length, in exactly the measured sweep's form
-     the same heading style, the same targets row, the
-     same columns with the status last, and its own speed preview. The
-     measured 128-token row comes first; every estimate is marked ≈ and
-     carries its error range in its hover text. The basis and the notes
-     live in the heading's ⓘ. */
-  function estBox(entry) {
+  /* A length as the site writes it: 16K where it is a whole number of K
+     (1K = 1,024), otherwise the digits. */
+  function lenLabel(n) {
+    return n >= 1024 && n % 1024 === 0 ? fmtTokens(n) : fmtInt(n);
+  }
+
+  /* What the reader typed, as a token count: 20000, 20 000, 20,000 or 20K
+     (K = 1,024, as on the length buttons). null when empty, NaN when it is
+     not a number. */
+  function parseLen(v) {
+    v = String(v == null ? "" : v).replace(/[\s,_\u202f]/g, "").toLowerCase();
+    if (!v) return null;
+    var k = /k$/.test(v);
+    if (k) v = v.slice(0, -1);
+    if (!k && /^\d{1,3}(\.\d{3})+$/.test(v)) v = v.replace(/\./g, "");
+    if (!/^\d+(\.\d+)?$/.test(v)) return NaN;
+    return Math.round(parseFloat(v) * (k ? 1024 : 1));
+  }
+
+  /* The estimate at any length (D47 in the estimator's decisions): the
+     listed point where the length is one of the Prompt length buttons'
+     lengths, otherwise linear interpolation of TTFT and of 1/TPS between
+     the estimates written every 2,048 tokens, with the row's range factors
+     and the lower TTFT edge never below the measured 128-token TTFT. */
+  function estimateAt(entry, n) {
     var r = estimates && estimates.rows[entry.id];
-    if (r && r.status === "withheld") {
-      return '<div class="bt-box bt-od-box bt-od-est">' + boxHead(S.estTableTitle, S.estTableSub(estimates.output_tokens || 256)) +
-        '<div class="bt-od-body"><p class="bt-est-withheld"><strong>' + escapeHTML(S.estWithheld) + ".</strong> " +
-        escapeHTML(S.estWhy[r.reason] || "") + "</p></div></div>";
+    if (!r || !r.curve) return null;
+    var p = estPoint(entry, n);
+    if (p) return p;
+    var L = estimates.curve_lengths, c = r.curve, last = c.ttft.length - 1;
+    if (last < 1 || n < L[0] || n > L[last]) return null;
+    var i = 0;
+    while (i < last - 1 && L[i + 1] < n) i++;
+    var t = (n - L[i]) / (L[i + 1] - L[i]);
+    function lin(a) { return a[i] + (a[i + 1] - a[i]) * t; }
+    function inv(a) { return 1 / (1 / a[i] + (1 / a[i + 1] - 1 / a[i]) * t); }
+    var ttft = lin(c.ttft), tps = inv(c.tps), g = r.range;
+    var out = { n: n, ttft_ms: ttft, ttft_lo: Math.max(ttft * g.ttft[0], g.ttft_min), ttft_hi: ttft * g.ttft[1],
+      tps: tps, tps_lo: tps * g.tps[0], tps_hi: tps * g.tps[1] };
+    if (c.tps_docs) out.tps_docs = inv(c.tps_docs);
+    return out;
+  }
+
+  /* The length the calculator shows: the reader's own, else the length the
+     table is set to, else the shortest estimated length, so an opened row
+     starts with an estimate on screen. */
+  function calcLen() {
+    if (state.calcLen != null) return state.calcLen;
+    if (!estimates) return null;
+    return state.length > 128 ? state.length : estimates.lengths[0];
+  }
+
+  /* The calculator's answer for one length: one line with both estimates
+     and their error ranges, pickable for the speed preview like a row of
+     the sweep. The targets judge measured levels only, so an estimate is
+     neither coloured nor marked against them. */
+  function calcResult(entry, n) {
+    function msg(t) { return '<p class="bt-calc-msg">' + escapeHTML(t) + "</p>"; }
+    if (n == null) return msg(S.calcEmpty);
+    if (isNaN(n)) return msg(S.calcInvalid);
+    var r = estimates.rows[entry.id], L = estimates.curve_lengths, max = L[r.curve.ttft.length - 1];
+    if (n < L[0]) return msg(S.calcTooShort(fmtInt(L[0])));
+    if (n > max) return msg(S.calcTooLong(fmtInt(max), max < L[L.length - 1]));
+    var p = estimateAt(entry, n);
+    if (!p) return msg(S.estNone);
+    var docs = entry.mtp && r.docs && p.tps_docs != null;
+    function val(k, v, unit, lo, hi, extra) {
+      return '<span class="bt-calc-val"><span class="bt-calc-k">' + k + '</span> <strong>≈\u202f' + v + " " + unit +
+        '</strong> <small class="bt-calc-range" title="' + escapeHTML(S.estCellTip(lo, hi, unit)) + '">' + lo + "–" + hi + "</small>" + (extra || "") + "</span>";
     }
-    if (!r || !r.points || !r.points.length) return "";
+    return '<div class="bt-calc-res" role="button" tabindex="0" data-tps="' + p.tps + '" data-est-len="' + n +
+      '" aria-label="' + escapeHTML(S.previewEstLabel(lenLabel(n))) + '">' +
+      '<span class="bt-calc-len">' + escapeHTML(S.calcResult(lenLabel(n))) + "</span>" +
+      val("TTFT", fmtInt(p.ttft_ms), "ms", fmtInt(p.ttft_lo), fmtInt(p.ttft_hi)) +
+      val("TPS", fmt(p.tps, 1), "tok/s", fmt(p.tps_lo, 1), fmt(p.tps_hi, 1),
+        docs ? '<small class="bt-calc-docs">' + escapeHTML(S.estDocsTip(fmt(p.tps_docs, 1))) + "</small>" : "") + "</div>";
+  }
+
+  /* The estimate calculator under the measured sweep: the reader asks for a
+     prompt length and gets one estimate, instead of a second table. The
+     basis and the notes live in the heading's ⓘ; a row the estimator does
+     not cover says why in its place. */
+  function calcBox(entry) {
+    var r = estimates && estimates.rows[entry.id];
+    if (!r) return "";
     var out = estimates.output_tokens || 256;
-    var docs = entry.mtp && r.docs ? r.docs : null;
-    var c1 = null;
-    entry.data_points.forEach(function (p) { if (p.c === 1) c1 = p; });
+    var head = '<div class="bt-calc-head"><span class="bt-calc-title">' + escapeHTML(S.calcTitle) + "</span>";
+    if (r.status === "withheld") {
+      return '<div class="bt-calc">' + head + '</div><p class="bt-est-withheld"><strong>' + escapeHTML(S.estWithheld) + ".</strong> " +
+        escapeHTML(S.estWhy[r.reason] || "") + "</p></div>";
+    }
+    if (!r.curve) return "";
     var url = paperUrl();
     var notes = "<p>" + escapeHTML(estBasis(entry)) + "</p>";
     (r.conditions || []).forEach(function (c) { if (S.estIf[c]) notes += "<p>" + escapeHTML(S.estIf[c]) + "</p>"; });
     if (entry.mtp && r.main) notes += "<p>" + escapeHTML(S.estSpecNote(r.main.ratio, r.main.basis === "own") +
-      (docs ? " " + S.estDocsNote(docs.ratio) : "")) + "</p>";
+      (r.docs ? " " + S.estDocsNote(r.docs.ratio) : "")) + "</p>";
     notes += "<p>" + escapeHTML(S.estNote(out)) + "</p>";
-    var sub = S.estTableSub(out);
-    var h = '<div class="bt-box bt-od-box bt-od-est">' + boxHead(S.estTableTitle, sub, notes,
-      url ? '<a class="bt-box-link" href="' + escapeHTML(url) + '">' + escapeHTML(S.estPaperLink) + "</a>" : "");
-    h += '<div class="bt-od-body"><div class="bt-sweep" data-row="' + escapeHTML(entry.id) + '">';
-    h += '<table class="bt-detail-table bt-od-table bt-est-table"><thead><tr><th>' + escapeHTML(S.estColLength) + "</th><th>" +
-      escapeHTML(S.detailTtft) + "</th><th>" + escapeHTML(S.detailTps) + '</th><th class="bt-sweep-status">' +
-      escapeHTML(S.detailStatus) + "</th></tr>" + sweepTargets() + "</thead><tbody>";
-    function row(len, ttft, tps, cells, tipT, tipP, measured) {
-      var ttftOk = ttftMeets(ttft), tpsOk = tpsMeets(tps);
-      return '<tr class="bt-dp-row' + (measured ? " bt-est-measured" : "") + '" data-tps="' + tps + '" data-len="' + len +
-        '" data-est="' + (measured ? "" : "1") + '" tabindex="0" role="button" aria-label="' + escapeHTML(S.previewEstLabel(fmtTokens(len))) + '">' +
-        "<td>" + escapeHTML(fmtTokens(len)) + (measured ? ' <span class="bt-est-tag">' + escapeHTML(S.estRowMeasured) + "</span>" : "") + "</td>" +
-        '<td class="' + (ttftOk ? "bt-dp-good" : "bt-dp-miss") + '" title="' + escapeHTML(tipT) + '">' + cells[0] + "</td>" +
-        '<td class="bt-dp-tps ' + (tpsOk ? "bt-dp-good" : "bt-dp-miss") + '" title="' + escapeHTML(tipP) + '">' + cells[1] + "</td>" +
-        statusCell(ttftOk, tpsOk) + "</tr>";
-    }
-    if (c1) {
-      h += row(128, c1.ttft_ms, c1.tps, [fmt(c1.ttft_ms, 0), fmt(c1.tps, 2)],
-        ttftMeets(c1.ttft_ms) ? S.targetMet : S.targetNotMet, tpsMeets(c1.tps) ? S.targetMet : S.targetNotMet, true);
-    }
-    r.points.slice().sort(function (a, b) { return a.n - b.n; }).forEach(function (p) {
-      h += row(p.n, p.ttft_ms, p.tps, ["≈ " + fmtInt(p.ttft_ms), "≈ " + fmt(p.tps, 1)],
-        S.estCellTip(fmtInt(p.ttft_lo), fmtInt(p.ttft_hi), "ms"),
-        S.estCellTip(fmt(p.tps_lo, 1), fmt(p.tps_hi, 1), "tok/s") +
-          (docs && p.tps_docs != null ? " · " + S.estDocsTip(fmt(p.tps_docs, 1)) : ""));
-    });
-    h += "</tbody></table></div>" + previewBox() + "</div></div>";
+    head += " " + tip(notes) + '<span class="bt-calc-sub">' + escapeHTML(S.calcSub(out)) +
+      (url ? ' · <a class="bt-box-link" href="' + escapeHTML(url) + '">' + escapeHTML(S.estPaperLink) + "</a>" : "") + "</span></div>";
+    var max = estimates.curve_lengths[r.curve.ttft.length - 1];
+    var v = calcLen();
+    var id = "bt-calc-" + entry.id.replace(/[^A-Za-z0-9_-]/g, "-");
+    var h = '<div class="bt-calc">' + head;
+    h += '<form class="bt-calc-form" novalidate><label for="' + id + '">' + escapeHTML(S.calcLabel) + "</label>" +
+      '<input id="' + id + '" class="bt-calc-input" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="' +
+      escapeHTML(S.calcPlaceholder) + '" value="' + (v != null && !isNaN(v) ? escapeHTML(lenLabel(v)) : "") + '">' +
+      '<span class="bt-calc-unit">' + escapeHTML(S.calcUnit) + "</span>" +
+      '<button type="submit" class="bt-btn bt-calc-go">' + escapeHTML(S.calcGo) + "</button>" +
+      '<span class="bt-calc-picks">' + estimates.lengths.filter(function (n) { return n <= max; }).map(function (n) {
+        return '<button type="button" class="bt-btn' + (n === v ? " bt-active" : "") + '" data-calc-len="' + n + '">' + escapeHTML(fmtTokens(n)) + "</button>";
+      }).join("") + "</span></form>";
+    h += '<div class="bt-calc-result" aria-live="polite">' + calcResult(entry, v) + "</div></div>";
     return h;
   }
 
@@ -1566,6 +1640,8 @@
     container.querySelectorAll("[data-len]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         state.length = parseInt(btn.getAttribute("data-len"), 10);
+        /* the opened row's calculator follows the length chosen here */
+        state.calcLen = null;
         paintLength(container);
         syncSliderLabels(container);
         renderTable(container);
@@ -1781,51 +1857,73 @@
     el.classList.remove("bt-streaming");
   }
 
-  /* Speed preview inside an expanded row. Defaults to the concurrency the
-     table is currently showing, so it opens on the number the reader was
-     already looking at. */
+  /* Speed preview inside an expanded row. It plays the picked sweep row or
+     the calculator's estimate; it opens on an estimate the reader asked
+     for, else on the concurrency the table is showing. */
   function wireRowPreview(entry, container) {
     var any = container.querySelector('.bt-sweep[data-row="' + CSS.escape(entry.id) + '"]');
     if (!any) return;
-    any.closest(".bt-detail-content").querySelectorAll(".bt-od-box").forEach(function (box) {
-      var textEl = box.querySelector("[data-rowtext]");
-      var subEl = box.querySelector("[data-rowsub]");
-      var dpRows = box.querySelectorAll("tr.bt-dp-row");
-      if (!textEl || !subEl || !dpRows.length) return;
+    var box = any.closest(".bt-od-box");
+    var textEl = box.querySelector("[data-rowtext]");
+    var subEl = box.querySelector("[data-rowsub]");
+    if (!textEl || !subEl) return;
 
-      function pick(tr) {
-        dpRows.forEach(function (r) { r.classList.remove("bt-dp-active"); });
-        tr.classList.add("bt-dp-active");
-        var tps = parseFloat(tr.getAttribute("data-tps"));
-        var len = tr.getAttribute("data-len");
-        /* The same figure, to the same decimals, as the framed row's TPS cell,
-           in a chip framed like that row: the link between the two is visible. */
-        subEl.textContent = len ? S.previewEstSub(fmtTokens(parseInt(len, 10)),
-          (tr.getAttribute("data-est") ? "≈ " + fmt(tps, 1) : fmt(tps, 2))) : S.previewRowSub(tr.getAttribute("data-c"), fmt(tps, 2));
-        /* Match the colour of the TPS cell it came from, so the heading does not
-           read as approval of a speed the table just marked amber. */
-        subEl.classList.toggle("bt-sub-miss", !tpsMeets(tps));
-        if (isNaN(tps) || tps <= 0) { stopStream(textEl); textEl.textContent = ""; return; }
-        stream(textEl, tps);
-      }
+    function pick(el) {
+      box.querySelectorAll("tr.bt-dp-row, .bt-calc-res").forEach(function (r) { r.classList.remove("bt-dp-active"); });
+      el.classList.add("bt-dp-active");
+      var tps = parseFloat(el.getAttribute("data-tps"));
+      var len = el.getAttribute("data-est-len");
+      /* The same figure, to the same decimals, as the picked row's TPS cell
+         or the estimate, in a chip framed like it: the link is visible. */
+      subEl.textContent = len ? S.previewEstSub(lenLabel(parseInt(len, 10)), "≈ " + fmt(tps, 1)) :
+        S.previewRowSub(el.getAttribute("data-c"), fmt(tps, 2));
+      /* Match the colour of the measured TPS it came from, so the heading
+         does not read as approval of a speed the table just marked amber.
+         An estimate is not judged against the targets. */
+      subEl.classList.toggle("bt-sub-miss", !len && !tpsMeets(tps));
+      if (isNaN(tps) || tps <= 0) { stopStream(textEl); textEl.textContent = ""; return; }
+      stream(textEl, tps);
+    }
 
-      dpRows.forEach(function (tr) {
-        tr.addEventListener("click", function () { pick(tr); });
-        tr.addEventListener("keydown", function (e) {
-          if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") { e.preventDefault(); pick(tr); }
+    function wire(el) {
+      el.addEventListener("click", function () { pick(el); });
+      el.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") { e.preventDefault(); pick(el); }
+      });
+    }
+    box.querySelectorAll("tr.bt-dp-row").forEach(wire);
+
+    var form = box.querySelector(".bt-calc-form");
+    if (form) {
+      var input = form.querySelector(".bt-calc-input");
+      var res = box.querySelector(".bt-calc-result");
+      var run = function () {
+        var n = parseLen(input.value);
+        state.calcLen = n == null || isNaN(n) ? null : n;
+        form.querySelectorAll("[data-calc-len]").forEach(function (b) {
+          b.classList.toggle("bt-active", parseInt(b.getAttribute("data-calc-len"), 10) === n);
         });
+        res.innerHTML = calcResult(entry, n);
+        var el = res.querySelector(".bt-calc-res");
+        if (el) { wire(el); pick(el); }
+      };
+      form.addEventListener("submit", function (e) { e.preventDefault(); run(); });
+      form.querySelectorAll("[data-calc-len]").forEach(function (b) {
+        b.addEventListener("click", function () { input.value = b.textContent; run(); });
       });
+    }
 
-      /* Opens on what the reader was looking at: the table's concurrency, or
-         the chosen prompt length (the first estimate at 128). */
-      var start = null;
-      dpRows.forEach(function (tr) {
-        if (tr.getAttribute("data-c") === String(state.concurrency)) start = tr;
-        if (tr.getAttribute("data-len") === String(state.length > 128 ? state.length : -1)) start = tr;
-      });
-      if (!start) start = dpRows[0].getAttribute("data-len") && dpRows.length > 1 ? dpRows[1] : dpRows[0];
-      pick(start);
+    /* The estimate shown by default (1K) is not played: the preview opens on
+       it only when the reader asked for a length, here or with the Prompt
+       length buttons. */
+    var calcEl = box.querySelector(".bt-calc-res"), start = null;
+    if (calcEl) wire(calcEl);
+    if (calcEl && (state.calcLen != null || estMode())) start = calcEl;
+    else box.querySelectorAll("tr.bt-dp-row").forEach(function (tr) {
+      if (tr.getAttribute("data-c") === String(state.concurrency)) start = tr;
     });
+    if (!start) start = box.querySelector("tr.bt-dp-row");
+    if (start) pick(start);
   }
 
 
@@ -1835,8 +1933,10 @@
   var WORDS_PER_TOKEN = 0.75;
 
   /* Approximate token streaming: chop the sample into word-sized pieces and
-     reveal them at the selected rate. Not a real tokenizer — but the average
-     rate it plays at is the rate on the label. */
+     reveal them at the selected rate, in an endless loop: at its end the
+     sample starts again as the next paragraph, so the box never empties.
+     Not a real tokenizer — but the average rate it plays at is the rate on
+     the label. */
   function stream(el, tps) {
     stopStream(el);
     /* Every filter, sort or target change rebuilds the table markup, which
@@ -1865,19 +1965,24 @@
          fixed count per tick. A whole number of words against a 16 ms floor
          snapped the rate to multiples of 62.5/s — 70 tok/s played at 125.
          Reading the clock also self-corrects when the browser throttles
-         timers, and the cap stops a backgrounded tab dumping its backlog in
-         one frame. */
+         timers, and the cap drops the backlog of a backgrounded tab instead
+         of dumping it. */
       var due = base + Math.floor((Date.now() - t0) / 1000 * wordsPerSec);
-      if (due > i + 240) due = i + 240;
-      while (i < due && i < pieces.length) el.textContent += pieces[i++];
+      if (due > i + 240) { base -= due - i - 240; due = i + 240; }
+      while (i < due) {
+        var k = i % pieces.length;
+        if (k === 0) {
+          /* The sample starts again as a new paragraph. The node keeps at
+             most about two rounds: the box only shows the tail. */
+          if (el.textContent.length > 2 * S.sampleText.length) el.textContent = el.textContent.slice(S.sampleText.length);
+          el.textContent += "\n\n";
+        }
+        el.textContent += pieces[k];
+        i++;
+      }
       /* the box is a fixed size, so follow the tail instead of growing */
       el.scrollTop = el.scrollHeight;
-      if (i < pieces.length) {
-        el.btTimer = setTimeout(step, Math.max(16, interval));
-      } else {
-        /* hold the finished text briefly, then run it again */
-        el.btTimer = setTimeout(function () { stream(el, tps); }, 1600);
-      }
+      el.btTimer = setTimeout(step, Math.max(16, interval));
     }
     el.btTimer = setTimeout(step, Math.max(16, interval));
   }
@@ -2037,7 +2142,7 @@
 
     var c = curC();
     var est = estMode();
-    var lenLabel = fmtTokens(state.length);
+    var lenTxt = fmtTokens(state.length);
     var cols = [
       { key: "measured",     label: S.colDate,    t: S.tip.date,    sortable: true,  num: true },
       { key: "model",        label: S.colModel,   t: S.tip.model,   sortable: true,  num: false, left: true },
@@ -2045,8 +2150,8 @@
       { key: "intelligence_index", label: S.colIntel, t: S.tip.intel, sortable: true, num: true },
       { key: "device",       label: S.colDevice,  t: S.tip.device,  sortable: true,  num: false, left: true },
       { key: "quantization", label: S.colQuant,   t: S.tip.quant,   sortable: true,  num: false },
-      { key: "tps",          label: S.colTps + (est ? S.estColSuffix(lenLabel) : " @ C=" + c),  t: est ? S.tip.estTps : S.tip.tps,  sortable: true, num: true },
-      { key: "ttft",         label: S.colTtft + (est ? S.estColSuffix(lenLabel) : " @ C=" + c), t: est ? S.tip.estTtft : S.tip.ttft, sortable: true, num: true },
+      { key: "tps",          label: S.colTps + (est ? S.estColSuffix(lenTxt) : " @ C=" + c),  t: est ? S.tip.estTps : S.tip.tps,  sortable: true, num: true, est: est },
+      { key: "ttft",         label: S.colTtft + (est ? S.estColSuffix(lenTxt) : " @ C=" + c), t: est ? S.tip.estTtft : S.tip.ttft, sortable: true, num: true, est: est },
       { key: "maxc",         label: S.colMaxC,    t: S.tip.maxc,    sortable: true,  num: true, at128: est },
       { key: "chat",         label: S.colChat,    t: S.tip.chat,    sortable: true,  num: true, at128: est },
       { key: "agentic",      label: S.colAgentic, t: S.tip.agentic, sortable: true,  num: true, at128: est },
@@ -2072,8 +2177,10 @@
          column definition rather than matched by position, so reordering the
          table cannot silently re-align the wrong column. */
       if (col.left) classes.push("bt-th-left");
+      if (col.est) classes.push("bt-th-est");
       html += '<th class="' + classes.join(" ") + '" data-col="' + col.key + '">' +
         escapeHTML(col.label) +
+        (col.est ? ' <span class="bt-est-badge">≈ ' + escapeHTML(S.estBadge) + "</span>" : "") +
         (col.at128 ? ' <span class="bt-at128" title="' + escapeHTML(S.at128Title) + '">' + escapeHTML(S.at128) + "</span>" : "") +
         (col.t ? tip(col.t) : "") + "</th>";
     });
@@ -2140,13 +2247,13 @@
         html += '<div class="bt-detail-content bt-visible">';
         /* Opened row: every element in a box of one style
            with one heading style that says what it shows and whether it is
-           measured or estimated. Top: the measured sweep with the speed
-           preview of its framed row, beside the estimates by prompt length
-           and their explanation. Bottom: the measured chart beside capacity
-           and the results explained. */
+           measured or estimated. Top: one box, the measured sweep with the
+           estimate calculator under it on the left, and the speed preview of
+           the framed row or estimate on the right. Bottom: the measured
+           chart beside capacity and the results explained. */
         html += '<div class="bt-od-top">';
         html += '<div class="bt-box bt-od-box">' + boxHead(S.sweepCaption, S.sweepSub, "<p>" + escapeHTML(S.sweepNote) + "</p>");
-        html += '<div class="bt-od-body"><div class="bt-sweep" data-row="' + escapeHTML(entry.id) + '">';
+        html += '<div class="bt-od-split"><div class="bt-od-left"><div class="bt-sweep" data-row="' + escapeHTML(entry.id) + '">';
         html += '<table class="bt-detail-table bt-od-table"><thead><tr>';
         html += "<th>" + escapeHTML(S.detailC) + "</th><th>" + escapeHTML(S.detailTtft) +
                 "</th><th>" + escapeHTML(S.detailTps) + '</th><th class="bt-sweep-status">' + escapeHTML(S.detailStatus) + "</th>";
@@ -2176,11 +2283,11 @@
         });
 
         html += "</tbody></table></div>";
-        /* The speed preview plays the framed row of the table above it, in
+        html += calcBox(entry) + "</div>";
+        /* The speed preview plays the framed row or estimate beside it, in
            the same box, so the number turns into something the reader can
            feel and the link to that row is visible. */
         html += previewBox() + "</div></div>";
-        html += estBox(entry);
         html += "</div>";
 
         /* Bottom: the measured chart on the left, filling the height of the
@@ -2463,7 +2570,7 @@
     for (var id in expanded) if (expanded.hasOwnProperty(id) && expanded[id]) open.push(id);
     return {
       devices: state.devices.slice(), quants: state.quants.slice(), mtp: state.mtp, measured: state.measured,
-      concurrency: state.concurrency, length: state.length, sortCol: sortCol, sortDir: sortDir, expanded: open,
+      concurrency: state.concurrency, length: state.length, calcLen: state.calcLen, sortCol: sortCol, sortDir: sortDir, expanded: open,
       config: JSON.parse(JSON.stringify(config)), sliders: sliders, models: models,
       search: container.querySelector("#bt-model-search").value,
       targetsOpen: !container.querySelector("#bt-targets-body").hidden
@@ -2478,6 +2585,7 @@
       paintMeasured(container);
       state.length = estimates && s.length && estimates.lengths.indexOf(s.length) > -1 ? s.length : 128;
       paintLength(container);
+      state.calcLen = typeof s.calcLen === "number" && s.calcLen > 0 ? s.calcLen : null;
       if (s.sortCol) { sortCol = s.sortCol; sortDir = s.sortDir || "desc"; }
       repaint.device(); repaint.quant();
       container.querySelectorAll("[data-mtp]").forEach(function (b) {

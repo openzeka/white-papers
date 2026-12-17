@@ -993,6 +993,8 @@
      inferred: reading .bt-table alone gives the wrong number. */
   font-size: 14px;
   line-height: 1.7;
+  /* the sample text's paragraph break */
+  white-space: pre-line;
   color: var(--bt-text);
   background: var(--bt-bg);
   border: 1px solid var(--bt-border);
@@ -1450,6 +1452,23 @@ details.bt-howto > summary:focus-visible {
 .bt-table td.bt-est {
   font-style: italic;
   color: var(--bt-text-muted);
+  background: #f3f0fa;
+}
+
+/* The two estimated columns' headers carry a light badge, so the switch from
+   measurement to estimate is visible at the top of the table too. */
+.bt-est-badge {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: #e4ddf5;
+  color: #3d2a6e;
+  font-size: 10px;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 15px;
+  white-space: nowrap;
 }
 
 .bt-est-mode-note {
@@ -1670,13 +1689,11 @@ details.bt-howto > summary:focus-visible {
 /* Estimates retain neutral styling while device measurements are pending. */
 .bt-est-range { display: block; font-size: 11px; color: #666; font-weight: 400; white-space: nowrap; }
 
-/* ── LLM opened row (15 Dec 2026): every element in one box style with one
-   heading style, split exactly down the middle. Top: the measured sweep and
-   the estimates by prompt length, two tables of one form, each with its own
-   speed preview; the two boxes share one grid (subgrid), so headings, tables
-   and previews start on the same lines. Bottom: the measured chart |
-   capacity over the results explained. The CV and VLM explorers keep
-   .bt-detail-top / .bt-detail-pair. ── */
+/* ── LLM opened row (16 Dec 2026): every element in one box style with one
+   heading style, split exactly down the middle. Top: one box, the measured
+   sweep with the estimate calculator under it | the speed preview. Bottom:
+   the measured chart | capacity over the results explained. The CV and VLM
+   explorers keep .bt-detail-top / .bt-detail-pair. ── */
 .bt-od-top,
 .bt-od-bottom {
   display: grid;
@@ -1687,7 +1704,7 @@ details.bt-howto > summary:focus-visible {
   text-align: left;
   cursor: auto;
 }
-.bt-od-top { grid-template-rows: auto 1fr; row-gap: 0; }
+.bt-od-top { grid-template-columns: minmax(0, 1fr); }
 .bt-od-bottom { row-gap: 16px; align-items: stretch; }
 .bt-od-col { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 
@@ -1699,54 +1716,87 @@ details.bt-howto > summary:focus-visible {
   box-sizing: border-box;
   min-width: 0;
 }
-.bt-od-top > .bt-od-box {
-  grid-row: span 2;
-  display: grid;
-  grid-template-rows: subgrid;
-  row-gap: 0;
-}
 .bt-box-head { margin: 0 0 10px; }
 .bt-box-head .bt-tip { vertical-align: 1px; }
 .bt-box-link { white-space: nowrap; }
 
 .bt-od-top .bt-sweep { min-width: 0; }
-/* Table, then the preview, which takes the height the box has left: the
-   longer table sets the box height with its preview at the base size, and
-   the shorter table's preview grows to fill the difference. */
-.bt-od-body { display: flex; flex-direction: column; min-height: 0; }
-/* Both tables have one column layout, so their columns line up. */
+/* Sweep and calculator on the left, the preview on the right at the height
+   they set; the two halves line up with the chart and capacity below. */
+.bt-od-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 32px;
+}
+.bt-od-left { min-width: 0; }
 .bt-od-table { width: 100%; margin: 0; table-layout: fixed; }
 .bt-od-table > thead > tr:first-child > th:first-child { width: 24%; }
 .bt-od-table > thead > tr:first-child > th { hyphens: manual; overflow-wrap: break-word; }
 
-/* The speed preview sits under the table it plays, inside the same box,
-   divided by a rule, at one fixed height. */
+/* The speed preview fills the right half of the box. */
 .bt-od-box .bt-detail-preview {
-  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px dashed var(--bt-border);
+  min-width: 0;
 }
 .bt-od-box .bt-detail-preview .bt-preview-text { flex: 1 1 0; height: auto; min-height: 6.4em; }
 
-/* A row the estimator does not cover says why, in the estimates' place. */
-.bt-est-withheld { margin: 4px 0 0; padding: 12px 14px; border: 1px dashed var(--bt-border); border-radius: var(--bt-radius); font-size: 13px; line-height: 1.6; }
-
-/* The measured 128-token row of the estimate table, set apart. */
-.bt-est-table tr.bt-est-measured td { border-bottom: 2px solid var(--bt-border); font-weight: 600; }
-.bt-est-tag {
-  display: inline-block;
-  margin-left: 4px;
-  padding: 0 5px;
-  border: 1px solid var(--bt-border);
-  border-radius: 3px;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--bt-text-muted);
+/* The estimate calculator, under the sweep, divided by a rule. Estimates
+   wear the same light violet as the estimated columns of the main table. */
+.bt-calc {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--bt-border);
 }
-.bt-est-table tbody td[title] { cursor: help; }
+.bt-calc-head { margin: 0 0 6px; line-height: 1.4; }
+.bt-calc-head .bt-tip { vertical-align: 1px; }
+.bt-calc-title { font-size: 13px; font-weight: 700; color: var(--bt-text); }
+.bt-calc-sub { margin-left: 6px; font-size: 12px; color: var(--bt-text-muted); }
+.bt-calc-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0 0 6px;
+}
+.bt-calc-form label { font-size: 13px; font-weight: 600; }
+.bt-calc-input {
+  width: 7em;
+  padding: 2px 8px;
+  border: 1px solid #c9ced6;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 14px;
+  text-align: right;
+}
+.bt-calc-input:focus { outline: 2px solid var(--bt-green); outline-offset: 0; border-color: var(--bt-green); }
+.bt-calc-unit { font-size: 13px; color: var(--bt-text-muted); }
+.bt-calc-go { padding: 3px 12px; font-weight: 600; }
+.bt-calc-picks { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 4px; }
+.bt-calc-picks .bt-btn { padding: 2px 9px; font-size: 12px; }
+.bt-calc-msg { margin: 0; font-size: 13px; color: var(--bt-text-muted); }
+.bt-calc-res {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 18px;
+  padding: 5px 12px;
+  border: 1px solid var(--bt-border);
+  border-radius: 4px;
+  background: #f3f0fa;
+  font-size: 14px;
+  cursor: pointer;
+}
+.bt-calc-res:hover { border-color: #b9acdf; }
+.bt-calc-res:focus-visible { outline: 2px solid var(--bt-green); outline-offset: 1px; }
+.bt-calc-res.bt-dp-active { border: 2px solid var(--bt-green); padding: 4px 11px; }
+.bt-calc-len { font-weight: 600; }
+.bt-calc-k { font-size: 12px; font-weight: 600; color: var(--bt-text-muted); }
+.bt-calc-range { font-size: 12px; color: #666; cursor: help; }
+.bt-calc-docs { display: block; font-size: 12px; color: #666; }
+
+/* A row the estimator does not cover says why, in the calculator's place. */
+.bt-est-withheld { margin: 4px 0 0; padding: 12px 14px; border: 1px dashed var(--bt-border); border-radius: var(--bt-radius); font-size: 13px; line-height: 1.6; }
 
 .bt-od-chart > .bt-chart-card { flex: 1 1 auto; }
 .bt-od-side .bt-capacity { margin: 0; }
@@ -1755,6 +1805,6 @@ details.bt-howto > summary:focus-visible {
 @container (max-width: 860px) {
   .bt-od-top,
   .bt-od-bottom { grid-template-columns: minmax(0, 1fr); }
-  .bt-od-top { row-gap: 0; }
-  .bt-od-top > .bt-od-box + .bt-od-box { margin-top: 16px; }
+  .bt-od-split { grid-template-columns: minmax(0, 1fr); }
+  .bt-od-box .bt-detail-preview { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--bt-border); }
 }

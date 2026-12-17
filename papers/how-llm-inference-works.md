@@ -12,7 +12,7 @@ description: >-
   Benchmark Explorer's 128-token measurements to prompts of up to 64K tokens, with long-prompt
   measurements on DGX Spark and a test on models the estimator was not fitted on.
 permalink: /papers/how-llm-inference-works/
-last_modified_date: 2026-12-15
+last_modified_date: 2026-12-16
 toc: true
 ---
 
@@ -37,7 +37,7 @@ toc: true
 
 ## Executive Summary
 
-The [LLM Inference Benchmark Explorer]({{ '/llm-inference-benchmarks/' | relative_url }}) measures more than 150 configurations with one short workload: nominal 128-token prompts and 128-token answers, at 1 to 64 users. Production sends 16K-token documents, 32K-token codebases and 64K-token agent histories. How long does a configuration then take to start answering, how fast does it answer, and how much of that can a short benchmark tell?
+The [LLM Inference Benchmark Explorer]({{ '/llm-inference-benchmarks/' | relative_url }}) measures more than 150 configurations with one short workload: nominal 128-token prompts and 128-token answers, at one user and at doubling numbers of users, up to 64 in the standard sweep. Production sends 16K-token documents, 32K-token codebases and 64K-token agent histories. How long does a configuration then take to start answering, how fast does it answer, and how much of that can a short benchmark tell?
 
 **The answer in one paragraph.** A short benchmark is a strong starting point for estimating plain decode speed at longer context, particularly when the benchmark and the deployment use the same engine build. Time to first token is harder to estimate, because long-prompt prefill depends on effective computational rates that a short prompt does not characterise well. The estimator captures how TTFT scales with prompt length for several models, and a single additional 16K-token measurement substantially improves its accuracy at longer prompts.
 
@@ -54,14 +54,14 @@ This is how v1.0 did on the nine new models. "Within ×1.2" means that measureme
 | Plain decode speed | 28 of 31 within ×1.2 | 16 of 31 |
 | Speculative decode speed | 11 of 13 | 3 of 13 |
 | TTFT, 1K to 64K tokens | 5 of 44 | 4 of 44 |
-| TTFT above 20K tokens, plus one measured 16K prompt | 11 of 14 (0 of 14 without it) | — |
+| TTFT above 20K tokens, plus one 16K measurement | 11 of 14 (0 of 14 without it) | — |
 
 - **Plain decode speed carries over from a matched short benchmark.** The measured row does most of the work, and its age matters: with today's engine builds, one model decoded 31% faster than its published row and another 1.7 times slower.
-- **TTFT is less predictable than decode speed.** The estimator captured the approximate scaling with prompt length for six of the nine models, but differences in effective prefill performance limited the accuracy of its absolute values: for eight models the estimate was mostly too long, by up to five times, and for one too short, by up to 2.4 times. A fixed time per prompt token reached a similar accuracy.
+- **TTFT is less predictable than decode speed.** The estimator captured the approximate scaling with prompt length for five of the nine models, but differences in effective prefill performance limited the accuracy of its absolute values: for eight models the estimate was mostly too long, by up to five times, and for one too short, by up to 2.4 times. A fixed time per prompt token reached a similar accuracy.
 - **One 16K-token measurement is the best improvement we tested.** It cut the median prediction error on longer prompts from ×2.27 to ×1.10.
-- **Speculative decoding depends on the text.** A correction measured on padded prompts worked on padded prompts. Applied to documents and code from a model left out of the fit, it was worse than no correction.
+- **Speculative decoding depends on the text.** A correction pooled from other models worked on padded prompts. On documents and code from a model left out of the fit, the same kind of correction, pooled from other models' documents and code, was worse than no correction.
 
-**What changed in v1.1.** v1.0 scaled the prefill rate of mixture-of-experts (MoE) models with the hardware peak of their weight format, which credits an FP4 model with four times the compute of a BF16 one. Across the configurations we tested, that was not a reliable approximation. v1.1 uses one effective rate for all formats instead. With each model left out of the fit in turn, this puts 50% of MoE TTFT estimates within ×1.2 instead of 23%. For dense models the share is 16%.
+**What changed in v1.1.** v1.0 scaled the prefill rate of mixture-of-experts (MoE) models with the hardware peak of their weight format, which on DGX Spark credits an FP4 model with four times the compute of a BF16 one. Across the configurations we tested, that was not a reliable approximation. v1.1 uses one effective rate for all formats instead. With each model left out of the fit in turn, this puts 50% of MoE TTFT estimates within ×1.2 instead of 23%. For dense models the share is 16%.
 
 **What the measurements show about DGX Spark** (first batch, 1–7 December 2026):
 
@@ -78,7 +78,7 @@ This is how v1.0 did on the nine new models. "Within ×1.2" means that measureme
 
 ## 1. The Question and the Scope {#introduction}
 
-Every row of the Explorer was measured with the same protocol: nominal 128-token prompts and 128-token answers, at 1 to 64 concurrent users. That protocol was chosen because it is short and repeatable enough to run on every combination of model, device, weight format, engine, parallelism and speculative decoding. It was not chosen to predict long prompts.
+Every row of the Explorer was measured with the same protocol: nominal 128-token prompts and 128-token answers, at one user and at doubling numbers of concurrent users, up to 64 in the standard sweep. That protocol was chosen because it is short and repeatable enough to run on every combination of model, device, weight format, engine, parallelism and speculative decoding. It was not chosen to predict long prompts.
 
 A full sweep of prompt lengths for every configuration is not feasible. Each row does, however, already contain the configuration's real startup time and its real time per token, with the engine, the kernels, the quantisation and the parallel layout included. This study asks how far those two numbers reach: what a 128-token benchmark says about a 16K-token contract or a 64K-token agent history, what it cannot say, and what the cheapest additional measurement would be.
 
@@ -86,7 +86,7 @@ A full sweep of prompt lengths for every configuration is not feasible. Each row
 
 | Product | What it is for | What it rests on |
 | --- | --- | --- |
-| The Explorer's measurements | How fast a configuration answers short prompts, at 1 to 64 users | Measurement |
+| The Explorer's measurements | How fast a configuration answers short prompts, from one user upward | Measurement |
 | The long-prompt estimator (Section 7) | One-user TTFT and decode speed of a measured row at 1K to 64K prompt tokens | The row's own measurement, model geometry, datasheets, and efficiencies fitted on DGX Spark; tested on new models (Section 10) |
 | The regime explorer (Section 12.3) | Seeing which cost dominates as device, model, users and context change | Datasheets, rounded model archetypes and stated assumptions; theoretical |
 
@@ -161,10 +161,10 @@ Other sources publish two different kinds of rate, and only the first can be com
 
 ### 2.2. What a 128/128 row measures
 
-The LLM Benchmark Tool runs a **closed loop**: C users, each sending a new request the moment the previous one finishes. At each level from 1 to 64 users it runs ten rounds of short prompts on different topics, and the Explorer shows the means. Three properties matter later:
+The LLM Benchmark Tool runs a **closed loop**: C users, each sending a new request the moment the previous one finishes. It doubles the number of users from one, up to 64 in the standard sweep (some rows stop earlier, a few continue to 256), runs ten rounds of short prompts on different topics at each level, and the Explorer shows the means. Three properties matter later:
 
-- **The 128 tokens are nominal.** When we reran the protocol on DGX Spark, the engine counted 61–74 prompt tokens (Section 8.5).
-- **Requests arrive together.** Equal requests launched at the same moment tend to prefill and decode in step, which real traffic does not.
+- **The 128 tokens are nominal.** When we reran the protocol on DGX Spark, the engine counted 61–74 prompt tokens in the first batch and 86–140 in the second, whose tool version adds a unique tag (Sections 8.5 and 8.6).
+- **Requests start together.** Each level starts its users at the same moment, and each sends its next request as soon as the last one ends. Equal requests launched together tend to prefill and decode in step, which real traffic does not.
 - **Some prompts hit the prefix cache.** The tool's warm-up prompts are part of the measured set, so some one-user prompts are partly served from cache. How much depends on the engine and its settings.
 
 A row therefore fixes a configuration's real operating point at one short length. It cannot say which cost the time went to, or how each cost changes with length, content or load. Even under a simple model, `time(N) = a + b × N + c × N²`, one value at N = 128 cannot separate a, b and c: many combinations match it and then diverge at 64K.
@@ -244,11 +244,11 @@ The peaks per format derived from an advertised sparse FP4 figure are modelling 
 
 Decode multiplies one new token per user by every weight it uses. With FP8 weights each byte serves 2 FLOPs per user, so a dense layer's intensity is about **2 × users** FLOPs per byte. Reaching a B300's FP8 ridge would take about 280 users in one step; reaching a Spark's, about 460. Small-batch decode therefore waits for memory.
 
-Below the ridge does not always mean limited by bandwidth. MiniMax-M2.5 on two B300 GPUs with one user reads its active weights in about 0.6 ms of a 13.7 ms step. The rest is overhead, kernels and 124 exchanges between the two GPUs (Sections 4.7 and 5.4).
+Below the ridge does not always mean limited by bandwidth. MiniMax-M2.5 on two B300 GPUs with one user would read its active weights in about 0.7 ms at datasheet bandwidth, against a 13.7 ms step. The rest is overhead, kernels and 124 exchanges between the two GPUs (Sections 4.7 and 5.4).
 
 ### 3.3. Prefill crosses it
 
-Prefill pushes a whole chunk of tokens through each weight, so its intensity is about 2 × tokens in the chunk ÷ bytes per weight. For dense layers a chunk of a thousand tokens or more is past the ridge and waits for arithmetic. An expert layer sees only the tokens routed to each expert, so it crosses much later (Section 4.4).
+Prefill pushes a whole chunk of tokens through each weight, so its intensity is about 2 × tokens in the chunk ÷ bytes per weight. For dense layers a chunk of about two thousand tokens is past the ridge on every device of Section 3.1 and waits for arithmetic. An expert layer sees only the tokens routed to each expert, so it crosses much later (Section 4.4).
 
 This is the structural reason the two numbers behave so differently. A 128-token row of a DGX Spark configuration measures mostly memory reads and fixed costs. That is what decode consists of at any length, and not what a long prefill consists of.
 
@@ -286,7 +286,7 @@ Prefill pushes the whole prompt through the model before the first token can app
 >
 > Sliding-window, linear and sparse attention remove most of the third regime.
 
-<p><img src="{{ '/papers/how-llm-inference-works/images/ttft-three-regions.svg' | relative_url }}" alt="TTFT against prompt length on log axes: flat at short prompts where the 128-token TTFT sits, then rising with slope 1 after the compute-equals-weight-read crossover, then bending to slope 2 after the attention-equals-matrix-multiply crossover for full attention; sliding-window and linear attention stay near slope 1; sparse indexers retain a smaller quadratic term" width="820"/></p>
+<p><img src="{{ '/papers/how-llm-inference-works/images/ttft-three-regions.svg' | relative_url }}" alt="TTFT against prompt length on log axes: flat at short prompts where the 128-token TTFT sits, then rising with slope 1 once projection time exceeds one weight read near 600 tokens; full attention bends toward slope 2 after attention equals projection time near 24,000 tokens, while window and sparse designs stay close to the projections line after their window or selection fills" width="820"/></p>
 <sub><i>Figure 4: TTFT against prompt length. Illustrative.</i></sub>
 
 **Counting convention.** One multiply-add counts as two FLOPs, as in [Kaplan et al., 2020](https://arxiv.org/abs/2001.08361) and [Hoffmann et al., 2022](https://arxiv.org/abs/2203.15556). **active_params** are the projection parameters one token is multiplied by: all of them in a dense model, the selected experts plus the shared projections in a mixture-of-experts (MoE) model. An embedding lookup is not a multiplication and is not counted. The attention count covers the query–key and probability–value products and leaves out softmax and norms. [FlashAttention](https://proceedings.neurips.cc/paper_files/paper/2022/hash/67d57c32e20fd0a7a302cb81d36e40d5-Abstract-Conference.html) reduces attention's memory traffic and keeps its quadratic arithmetic.
@@ -299,7 +299,7 @@ Prefill pushes the whole prompt through the model before the first token can app
 | --- | --- | --- | --- | --- |
 | Compute equals one weight read (FP8 to FP4) | 280–475 tokens | 280–315 | 460–515 | 950–1,070 |
 
-FP8 weights take one byte; NVFP4 takes 0.5625 bytes (four bits plus one 8-bit scale per 16 values) and MXFP4 0.53125 (one scale per 32 values). A dense prompt of more than about a thousand tokens is past this point on every device. In the expert layers of a mixture-of-experts (MoE) model the crossover comes later by about n_experts ÷ experts_per_token, because each expert sees only the fraction experts_per_token ÷ n_experts of the prompt (Section 4.4). With 256 experts, 8 per token and FP8 weights that is 32 times later: near 9K tokens on a B300 and 15K on a Spark, for those layers alone.
+FP8 weights take one byte; NVFP4 takes 0.5625 bytes (four bits plus one 8-bit scale per 16 values) and MXFP4 0.53125 (one scale per 32 values). A dense prompt of more than about a thousand tokens is past this point on every device. In the expert layers of a mixture-of-experts (MoE) model the crossover comes later by about n_experts ÷ experts_per_token, because each expert sees only the fraction experts_per_token ÷ n_experts of the prompt (Section 4.4). With 256 experts, 8 per token and FP8 weights that is 32 times later: near 9K tokens in one chunk on a B300 and 15K on a Spark, for those layers alone. With the 8,192-token chunks of the estimates, a Spark's expert layers do not reach it.
 
 **Linear to quadratic.** Counted in FLOPs, attention overtakes the matrix multiplies at about `active_params ÷ attn_width` tokens: around 100K for a dense 70B model, but about 26K for an MoE model with 10B active parameters and wide full attention. In time the second crossover depends on the rates each kind of work reaches. In the Explorer's version of the estimator, attention on a Spark runs at about 120 TFLOP/s and MoE matrix multiplies at 30, so on the clock the second crossover of an MoE model comes at a prompt about four times longer than the FLOP count suggests.
 
@@ -334,7 +334,7 @@ Under the fitted model, arithmetic is only 10–30% of the 128-token TTFT on our
 >
 > With 256 experts and 8 per token, 1 token touches 3% of the layer, 8 tokens 22% and 64 tokens 87%. A prefill chunk of thousands of tokens touches essentially all of it.
 
-<p><img src="{{ '/papers/how-llm-inference-works/images/expert-union.svg' | relative_url }}" alt="Share of experts a step reads against tokens processed in one step, for three expert layouts: rising from a few percent at one token to 100% at a few hundred tokens, S-shaped on the logarithmic token axis; for 256 experts with 8 per token, 1 token reads 3%, 8 tokens 22%, 32 tokens 64% and 64 tokens 87%; a dense model reads 100% at every point" width="820"/></p>
+<p><img src="{{ '/papers/how-llm-inference-works/images/expert-union.svg' | relative_url }}" alt="Expected fraction of experts touched against positions processed together, for three expert layouts: rising from a few percent at one position to 100% at a few hundred, S-shaped on the logarithmic axis; for 256 experts with 8 per token, 1 position touches 3%, 8 touch 22%, 32 touch 64% and 64 touch 87%; dense projection weights are always 100%" width="820"/></p>
 <sub><i>Figure 5: Share of experts a step touches, uniform routing. Computed from the formula above.</i></sub>
 
 In words: experts_per_token ÷ n_experts is the chance that one token picks a given expert; one minus that, to the power n, is the chance that none of n tokens does. The formula counts distinct experts under those routing assumptions. It is not a measurement of physical reads. Uneven routing lowers the expected union, and correlated tokens change it further; [MoESD](https://arxiv.org/abs/2505.19645) and [XShare](https://arxiv.org/abs/2602.07265) study both effects.
@@ -392,11 +392,11 @@ Most 2026 models mix these designs, and the layers of one model need not share a
 
 ### 4.7. Communication between devices {#prefill-communication}
 
-> **Mechanism.** Tensor parallelism (TP) splits every weight matrix over the devices, so each does 1/TP of the arithmetic and reads 1/TP of the weights. In the standard layout ([Megatron-LM](https://arxiv.org/abs/1909.08053)) the devices then combine their partial results in two **all-reduces per layer**. In a ring with a given latency per hop, one all-reduce of a message takes about
+> **Mechanism.** Tensor parallelism (TP) splits the large weight matrices over the devices, so each does 1/TP of the arithmetic and reads 1/TP of the weights. In the standard layout ([Megatron-LM](https://arxiv.org/abs/1909.08053)) the devices then combine their partial results in two **all-reduces per layer**. In a ring with a given latency per hop, one all-reduce of a message takes about
 >
 > `2 × (TP − 1) × hop_latency + 2 × (TP − 1) ÷ TP × message_bytes ÷ link_bandwidth`
 >
-> following the analysis of [Rabenseifner and Adamidis](https://www.cug.org/5-publications/proceedings_attendee_lists/2004CD/S04_Proceedings/pages/Authors/Rabenseifner/Rabenseifner.pdf). In prefill the messages are large, prompt tokens × hidden size × 2 bytes: 200 MB per all-reduce for a 32K-token prompt and a hidden size of 3,072. The second term then dominates. In decode they are a few kilobytes and the first term dominates (Section 5.4).
+> following the analysis of [Rabenseifner and Adamidis](https://www.cug.org/5-publications/proceedings_attendee_lists/2004CD/S04_Proceedings/pages/Authors/Rabenseifner/Rabenseifner.pdf). In prefill the messages are large, tokens × hidden size × 2 bytes: for a 32K-token prompt and a hidden size of 3,072, about 200 MB per all-reduce in each layer, sent as one message of about 50 MB per 8,192-token chunk. The second term then dominates. In decode they are a few kilobytes and the first term dominates (Section 5.4).
 
 Transfer time per token is constant, and so is most arithmetic per token, so long-prompt TTFT falls to about 1/TP of its one-device value when the transfer is small or hidden under the arithmetic, and flattens when it is not.
 
@@ -466,20 +466,22 @@ The same arithmetic is a useful check on a benchmark row. One published row list
 
 ### 5.3. More users: the expert union grows {#expert-union}
 
-In a dense model the same weights serve one user or many, so ITL stays nearly flat while the batch is small. In an MoE model a step reads the union of all its tokens' experts (Section 4.4), and that union grows with the batch.
+Each user waits one decode step for the next token. A dense model reads the same weights once per step however many users decode together, so ITL stays nearly flat while that read dominates. An MoE model reads its shared weights and the union of the experts its tokens select (Section 4.4). As Figure 5 shows, each additional token brings in fewer new experts on average, and the read approaches the cost of reading all the shared and routed weights.
 
-<p><img src="{{ '/papers/how-llm-inference-works/images/batching-dense-vs-moe.svg' | relative_url }}" alt="Time between tokens per user against users decoding together, log axes: the dense model stays flat because its weights are read once per step for all users, until compute takes over past the ridge; the MoE model starts far lower at one user and rises as the union grows until it reads all its experts, rising toward its full-weight plateau while the dense line eventually becomes compute-bound" width="820"/></p>
-<sub><i>Figure 6: Batching a dense model and an MoE model with more total but fewer active weights. Illustrative.</i></sub>
+<p><img src="{{ '/papers/how-llm-inference-works/images/batching-dense-vs-moe.svg' | relative_url }}" alt="Time between tokens per user against users decoding together, both on log scales. The 34B MoE starts at 2.5 ms and approaches the 34B dense model's 18 ms at 256 users; the 34B dense model then rises faster. The MoE takes longer than the 10B dense model between about 9 and 1,024 users and less time outside that range. Routed experts reach the compute ridge near 8,192 users." width="820"/></p>
+<sub><i>Figure 6: Batching one MoE model and two dense models. The MoE has 2B shared weights and 32B in experts; each token selects 8 of 256 experts per layer, uniformly and independently. The times count only projections and 1 ms of overhead per step, on one device with 2 TB/s and 1,024 TFLOP/s that reads each weight it uses once per step at one byte per weight. Shared and routed projections each take the longer of their read and compute times. Illustrative.</i></sub>
 
-The Explorer shows both. Qwen3.8-27B on a B300 slows only from 88.3 to 79.2 tok/s per user between 1 and 16 users. MiniMax-M2.5 on the same device slows from 72.8 to 40.4:
+With equal total weights the two reads converge: at 256 users the MoE touches almost every expert, and both 34B models take about 18 ms. Beyond that point arithmetic limits the dense model, which uses all 34B weights for each additional token, while the MoE uses only 3B. Each routed expert sees one token in 32 on average, so the experts reach the same compute ridge only at about 32 × 256 = 8,192 users. Against the 10B dense model, which has fewer weights in total but more active ones, the order reverses twice: near 9 users the MoE starts to read more than 10 GB per step, and beyond 1,024 users the 10B model spends more time on arithmetic than the MoE spends on all its projections.
+
+The Explorer shows how each model's speed changes with the number of users. From 1 to 16 users on DGX B300, Qwen3.8-27B (BF16, TP1) slows only from 88.3 to 79.2 tok/s per user, and MiniMax-M2.5 (FP8, TP2) from 72.8 to 40.4. The table compares MiniMax's measured ITL with the expected expert union and weight read:
 
 | MiniMax-M2.5, DGX B300, FP8, TP2, by users | 1 | 2 | 4 | 8 | 16 | 32 |
 | --- | --- | --- | --- | --- | --- | --- |
 | Measured ITL (ms) | 13.7 | 17.3 | 17.7 | 20.5 | 24.7 | 31.3 |
 | Computed expert union, uniform routing | 3% | 6% | 12% | 22% | 40% | 64% |
-| Computed weight bytes per GPU | 5 GB | 8 GB | 15 GB | 26 GB | 47 GB | 74 GB |
+| Computed weight bytes per GPU, FP8 projections and BF16 output head | 5.5 GB | 8.9 GB | 15.3 GB | 27.1 GB | 46.5 GB | 73.3 GB |
 
-From 1 to 32 users the union adds about 8–9 ms of reads at datasheet bandwidth, against a measured rise of 17.6 ms. Per-request work, kernels and communication may account for the rest; the sweep cannot separate them. The same effect returns with speculative decoding, where the extra tokens in a step come from a draft and not from more users.
+From 1 to 32 users the union adds about 8.5 ms of reads per GPU at datasheet bandwidth, against a measured rise of 17.6 ms. Per-request work, kernels and communication may account for the rest; the sweep cannot separate them. The same effect returns with speculative decoding, where the extra tokens in a step come from a draft and not from more users.
 
 > **In the estimator.** The union plays no part in a one-user estimate. Its cost at one user is inside the anchor, and the estimate assumes that it does not change with prompt length.
 {: .oz-est }
@@ -488,7 +490,7 @@ From 1 to 32 users the union adds about 8–9 ms of reads at datasheet bandwidth
 
 Under tensor parallelism each device reads 1/TP of the weights, and every token pays two all-reduces per layer. The messages are small, so their latency counts and not their size. On an Ethernet ring that latency grows with the number of devices: at tens of microseconds per hop, an assumed value, one all-reduce would take roughly 0.03–0.2 ms from TP2 to TP8, and a token pays it twice per layer.
 
-<p><img src="{{ '/papers/how-llm-inference-works/images/tensor-parallel.svg' | relative_url }}" alt="Two panels against TP size 1, 2, 4, 8. Left, decode time between tokens: the weight read alone falls as 1/TP; one-shot NVLink stays close to it; an Ethernet ring falls less and rises again at TP8 because latency grows with each hop. Right, long-prompt TTFT: with traffic hidden under compute it falls as 1/TP; with traffic exposed it flattens and rises" width="900"/></p>
+<p><img src="{{ '/papers/how-llm-inference-works/images/tensor-parallel.svg' | relative_url }}" alt="Two panels against TP size 1, 2, 4, 8. Left, decode time between tokens: the floor plus the sharded weight read falls with TP; one-shot NVLink stays close to it; an Ethernet ring with per-hop latency falls less and rises again at TP8. Right, long-prompt prefill time: with zero communication cost it falls as 1/TP; with the transfer exposed it falls less and flattens" width="900"/></p>
 <sub><i>Figure 7: Tensor parallelism in decode and in prefill. Illustrative.</i></sub>
 
 | One user, 128/128 | 1× Spark | 2× Spark | 4× Spark | Reading |
@@ -544,7 +546,7 @@ A 128-token benchmark shows almost none of this. At 192 tokens of context a full
 > **What it leaves out.** Attention arithmetic in decode, reads of lookup tables, and any change of kernel with depth. Sparse selection is modelled from the configuration and not from a trace of what the kernel reads.
 {: .oz-est }
 
-The FP8 assumption is the Explorer's throughout, because an FP8 cache is an engine setting that does not depend on the weight format. Unless told otherwise, engines store the cache in BF16. Such a deployment reads twice the bytes and slows with context about twice as fast as the estimate.
+The FP8 assumption is the Explorer's throughout, because an FP8 cache is an engine setting that does not depend on the weight format. With their default settings, the engines we ran stored the cache in BF16 (Section 8.3). Such a deployment reads twice the bytes and slows with context about twice as fast as the estimate.
 
 For Gemma-4-31B on one Spark, going from 192 to 16,512 tokens of context adds 0.67 GB per step on the ten global layers and 0.34 GB until the windows of the other fifty are full. Together that is 4.3 ms on a step of 87 ms. The size of the correction explains why plain decode is predictable: most of the answer was measured.
 
@@ -556,7 +558,7 @@ For Gemma-4-31B on one Spark, going from 192 to 16,512 tokens of context adds 0.
 >
 > where a cycle includes drafting, verification and overhead, and the emitted tokens include the one the model adds itself. How many drafted tokens are accepted depends on the text. [Leviathan et al., ICML 2023](https://proceedings.mlr.press/v202/leviathan23a.html) give the analysis of exact speculative sampling.
 
-<p><img src="{{ '/papers/how-llm-inference-works/images/spec-speedup-theory.svg' | relative_url }}" alt="Decode speed-up from speculation against users decoding together: the dense model holds a speed-up near the tokens emitted per step until drafts push the step past the ridge, then falls below 1; the MoE model starts near or below 1 because drafted tokens widen the expert union, and rises once all experts are read anyway" width="820"/></p>
+<p><img src="{{ '/papers/how-llm-inference-works/images/spec-speedup-theory.svg' | relative_url }}" alt="Speculative over plain TPS against users decoding together: the dense model holds about 3 times until verification reaches the ridge at about 19 users, then falls below 1 near 62 users; the MoE model starts just below 1, dips at a few users as eight verified positions widen the expert union, passes 1 near 14 users and rises while the plain step itself grows with the union" width="820"/></p>
 <sub><i>Figure 9: Computed speed-up for fixed emitted counts (3.2 for dense, 2.4 for MoE), draft costs and archetype geometry. These are illustrative inputs, not counter readings.</i></sub>
 
 **Why the text matters.** For exact sampling, the chance of accepting a token after a prefix h is
@@ -567,7 +569,7 @@ acceptance(h) = Σ_x min( p(x | h), q(x | h) ) = 1 − ½ Σ_x | p(x | h) − q(
 
 where p is the model's distribution and q the draft's. Both change with every prefix, so architecture and prompt length cannot determine acceptance on their own. Deployed greedy, tree-based or adaptive methods need not follow this identity.
 
-For a chain of D drafted tokens, let a_i be the probability that token i is accepted when all earlier ones were. A cycle then emits 1 + a_1 + a_1 × a_2 + … + a_1 × … × a_D tokens on average. With one constant probability α this becomes (1 − α^(D+1)) ÷ (1 − α). That is a useful illustration and not a law of acceptance, because it rests on an [independence assumption](https://arxiv.org/html/2211.17192#S3); the regime explorer uses it with α = 0.8.
+For a chain of D drafted tokens, let a_i be the probability that token i is accepted when all earlier ones were. A cycle then emits 1 + a_1 + a_1 × a_2 + … + a_1 × … × a_D tokens on average. With one constant probability α this becomes (1 − α^(D+1)) ÷ (1 − α). That is a useful illustration and not a law of acceptance, because it assumes the same [conditional acceptance](https://arxiv.org/html/2211.17192#S3) at every position; the regime explorer uses it with α = 0.8.
 
 **Why the model matters.** A dense model reads all its weights anyway, so verifying eight positions costs little more than producing one token. An MoE model must read the union of their experts, which can be several times more.
 
@@ -577,21 +579,21 @@ For a chain of D drafted tokens, let a_i be the probability that token i is acce
 
 ### 5.8. The speculative model {#speculative-model}
 
-Of the Explorer's rows, 46% use speculative decoding. Such a row measures the net speed of one draft, one model, one engine and one short workload together. The same ITL can come from an expensive cycle that emits many tokens or from a cheap one that emits few. The estimator does not try to separate them. It uses an empirical correction for the change of workload, from the benchmark's short prompts and 128-token answers to padded prompts and 256-token answers.
+Of the Explorer's rows, 47% use speculative decoding. Such a row measures the net speed of one draft, one model, one engine and one short workload together. The same ITL can come from an expensive cycle that emits many tokens or from a cheap one that emits few. The estimator does not try to separate them. It uses an empirical correction for the change of workload, from the benchmark's short prompts and 128-token answers to padded prompts and 256-token answers.
 
 > **In the estimator.**
 >
-> `ITL_spec(N) = ITL_128 × r ÷ ρ(N) + [ cache_read_time(N + 128) − cache_read_time(c_r) ] ÷ τ     for N from about 1K`
+> `ITL_spec(N) = ITL_128 × r ÷ ρ(N) + [ cache_read_time(max(N + 128, c_r)) − cache_read_time(c_r) ] ÷ τ     for N from about 1K`
 >
 > - **r** is the measured ITL at about 1K padded tokens divided by the 128-token ITL, so it holds the whole change between those two workloads, the small growth of the cache read included. A configuration uses its own ratio where it was measured, and the median of the measured ones otherwise: 1.18 in the Explorer's version, 1.20 in v1.0. Between 128 and 1K tokens it is interpolated on the logarithm of the length.
 > - **c_r** is the context at which r was measured, 1,152 tokens for the median. Only cache growth beyond it is added, so nothing is counted twice.
 > - **τ** is the tokens emitted per cycle, from engine counters where recorded and 2.5 otherwise. One read of the cache serves all tokens of a cycle.
-> - **ρ(N)** is what remains at longer prompts after the cache growth is removed, as a median over configurations: between 0.91 and 1 in the Explorer's version. Section 9.3 lists v1.0's values.
+> - **ρ(N)** is what remains at longer prompts after the cache growth is removed. Each cell of 3,000 tokens or more gives the configuration's ITL near 1K divided by the cell's ITL less its cache growth; the median of these at each listed length, capped at 1, is interpolated on the logarithm of the length. It lies between 0.91 and 1 in the Explorer's version. Section 9.3 lists v1.0's values.
 >
-> **What it leaves out.** Acceptance. The ratio describes a change from the benchmark's short prompts to its padded ones, and it mixes content, drafting, verification and routing. Where a configuration was also measured on technical documents, the Explorer gives a second figure with that workload's own ratio.
+> **What it leaves out.** Acceptance. The ratio describes a change from the benchmark's short prompts to its padded ones, and it mixes content, drafting, verification and routing. Where a configuration's own ratio was also measured on technical documents near 1K tokens, the Explorer gives a second figure with that workload's ratio.
 {: .oz-est }
 
-<p><img src="{{ '/papers/how-llm-inference-works/images/spec-vs-length.svg' | relative_url }}" alt="Decode speed relative to the 128-token measurement against prompt length: plain decode stays near 1 and falls slightly as the KV reads grow; speculative decode falls from 1 at 128 tokens to the configuration's measured ratio at about 1K tokens, then follows an empirical residual length correction" width="820"/></p>
+<p><img src="{{ '/papers/how-llm-inference-works/images/spec-vs-length.svg' | relative_url }}" alt="TPS relative to the row's own 128/128 TPS against prompt length: plain decode, from 1K, stays near 1 and falls slightly as the KV reads grow; speculative decode falls from 1 at 128 tokens to the configuration's measured ratio at about 1K tokens, then follows the empirical residual and the added KV cost" width="820"/></p>
 <sub><i>Figure 10: Decode speed against prompt length, as the estimator models it. Illustrative.</i></sub>
 
 ---
@@ -604,7 +606,7 @@ The estimator covers one user. This section explains what decides how many users
 
 > **Mechanism.** Memory size decides what fits: the weights and every user's cache. Bandwidth decides how fast what fits can be used. The number of users is the smaller of two limits:
 >
-> - **memory:** the number of sessions whose cache fits beside the weights. It falls in inverse proportion to context;
+> - **memory:** the number of sessions whose cache fits beside the weights. Once the growing cache dominates, it falls roughly in inverse proportion to context;
 > - **speed:** the users at which decode still meets the speed target.
 
 <p><img src="{{ '/papers/how-llm-inference-works/images/capacity-two-limits.svg' | relative_url }}" alt="Users against context per user, log axes: the memory limit falls in inverse proportion to context, the speed limit is nearly flat and falls slowly; users served is the smaller of the two, set by speed at short contexts and by memory past their crossing" width="820"/></p>
@@ -634,7 +636,7 @@ The benchmark is a closed loop: a user sends the next request when the last one 
 >
 > where unhidden_share is the part of another prefill that really interrupts. What users see depends on chunking, admission and scheduling.
 
-<p><img src="{{ '/papers/how-llm-inference-works/images/load-ttft.svg' | relative_url }}" alt="Mean TTFT against users arriving together: short prompts stay low, long prompts rise steadily because each prefill waits for the ones ahead; past the point where every slot is taken, both jump as new users queue for a whole request" width="820"/></p>
+<p><img src="{{ '/papers/how-llm-inference-works/images/load-ttft.svg' | relative_url }}" alt="Mean TTFT across a burst against users arriving together, with ten slots: long prompts rise steadily because each prefill waits for the ones ahead; short prompts stay low until the eleventh user, who waits for the first slot to reopen, after which their mean TTFT rises steeply" width="820"/></p>
 <sub><i>Figure 12: TTFT under load, short and long prompts. Illustrative.</i></sub>
 
 Two designs reduce the interference. Chunked prefill ([Sarathi-Serve](https://arxiv.org/abs/2403.02310)) hides part of a prefill under decode's memory time. Separate devices for the two phases ([DistServe](https://arxiv.org/abs/2401.09670), [Splitwise](https://arxiv.org/abs/2311.18677)) remove it, at the cost of moving the cache. When TTFT jumps while ITL stays flat, a cap on running requests is one common cause and prefill contention another; the engine's running and waiting counts tell them apart.
@@ -666,13 +668,13 @@ Sections 2 to 5 gave every term. This section puts them together: what an estima
 Four choices define that question:
 
 - **Datasheet peaks,** for every device (Section 3.4).
-- **Reference builds.** Where two builds of one model were measured on one device, the faster one sets the dense prefill share. The slower one's errors are reported beside the scores, as what a user of that build would meet.
+- **Reference builds.** Where two builds of one model were measured on one device with the same parallelism and weight format, the one whose TTFT grew least between the lengths both measured sets the dense prefill share. The slower one's errors are reported beside the scores, as what a user of that build would meet.
 - **Same-session anchors.** A configuration with long-prompt measurements is anchored on the 128/128 run of the same session, and each such run is published as an Explorer row of its own. Where none exists, the row measured with the same recipe serves.
 - **Explorer defaults:** FP8 cache, 8,192-token chunks, 256-token answers.
 
 ### 7.2. The calculation, step by step {#calculation}
 
-Every number in the Explorer's estimate table can be recomputed this way.
+Every estimate the Explorer shows can be recomputed this way.
 
 1. **Read the row.** TTFT_128 and ITL_128 = 1 ÷ TPS at one user; TP, PP, weight format, speculative method.
 2. **Check that the model of the deployment holds** (Section 7.7). If not, stop and give the reason.
@@ -726,14 +728,14 @@ The two values of e_moe are shares of different peaks and cannot be compared dir
 
 There are four separate rules and no joint optimisation:
 
-- **Prefill shares.** The five prefill shares minimise the mean squared logarithm of predicted ÷ measured TTFT increments. Increments are taken within one configuration, on padded prompts, at one speculation setting, so each configuration is compared with itself. The search is a bounded coordinate search (0.02–1 for dense and attention, 0.01–1 for MoE, 0–1 for communication). It does not prove that the optimum is unique.
+- **Prefill shares.** The five prefill shares minimise the mean squared logarithm of predicted ÷ measured TTFT. Within one configuration, on padded prompts and at one speculation setting, each cell is predicted from the shortest such cell above 192 tokens plus the modelled difference in prefill time, so each configuration is compared with itself. The search is a bounded coordinate search (0.02–1 for dense and attention, 0.01–1 for MoE, 0–1 for communication). It does not prove that the optimum is unique.
 - **Cache-read shares.** For each pair of neighbouring prompt lengths without speculation, the modelled increase at full bandwidth ÷ the measured increase is one estimate of the share. The value is the median over pairs, for dense and MoE models separately. Pairs with a modelled increase under 0.5 ms or a measured decrease are dropped. A median keeps one odd pair from setting the value.
 - **Speculative ratios.** The mean near 1K ÷ the anchor, per configuration and prompt kind, with the median over configurations as the fallback.
 - **Residual ρ(N).** Medians, in length buckets, of what remains after the cache growth is subtracted, capped at 1 and interpolated on the logarithm of the length.
 
 **Why so few parameters.** Twenty configurations of fifteen models cannot support many. Per-architecture factors were tried and did not improve held-out accuracy (Section 9.9). The price is that a whole class of models shares one value.
 
-**A check by hand.** Qwen3.8-27B's matrix multiplies cost about 48 GFLOP per prompt token. On the faster build each token between 1K and 4K took 0.32 ms, which is 150 TFLOP/s or 30% of the Spark's dense FP4 peak. That increment also contains attention and weight sweeps. With those taken out, v1.0's fit gives 38%.
+**A check by hand.** Qwen3.8-27B's matrix multiplies cost about 48 GFLOP per prompt token. On the faster build each token between 1K and 4K took 0.32 ms, which is 150 TFLOP/s or 30% of the Spark's dense FP4 peak. Both prompts fit in one chunk, so no weight sweep falls between them; taking out the modelled attention leaves about 33% for the projections over this interval. v1.0's fit over all lengths gives 38%.
 
 ### 7.5. Error ranges {#error-envelopes}
 
@@ -759,7 +761,7 @@ TPS range  = [ TPS(N) × lo , TPS(N) × hi ]
 
 <!-- /RANGE_TABLE -->
 
-- **Which errors are comparable.** A row without long-prompt data is in the position of a model left out of the fit, so its range comes from that test. A speculative row with its own measured ratio has only the length model's error left. v1.0 had one dense model and so no such test for dense TTFT. It used the length test instead, and that range proved far too narrow for other dense models (Section 10.3).
+- **Which errors are comparable.** Plain TPS takes its range from the length test for every row. For TTFT and for speculative TPS with a pooled ratio, a row without long-prompt data is in the position of a model left out of the fit, so the range comes from that test. A speculative row with its own measured ratio has only the length model's error left. v1.0 had one dense model and so no such test for dense TTFT. It used the length test instead, and that range proved far too narrow for other dense models (Section 10.3).
 - **The ranges are asymmetric** because the errors are.
 - **The lower TTFT edge is never below the anchor.** This is a policy for matched workloads: a longer prompt is not expected to start answering sooner than a short one.
 - **TPS ranges are not capped at the 128-token value.** No long-prompt cell without speculation decoded faster than its own anchor in the first batch, but the same build can measure up to about 4% faster on another day, and speculative decode can really be faster on some texts.
@@ -780,7 +782,7 @@ Gemma-4-31B in NVFP4 on one DGX Spark, with the row measured in the same session
 | Attention, 50 layers with a 1,024-token window | 0.1 ms | 221 ms |
 | Weight sweeps: 22.4 GB per chunk ÷ (273 GB/s × 0.8) | 103 ms | 206 ms |
 | **Modelled prefill** | **187 ms** | **11,854 ms** |
-| **TTFT** = measured 113 ms + (11,854 − 187) ms | 113 ms (measured) | **11,781 ms** (range 6.4 to 20.6 s) |
+| **TTFT** = measured 113.2 ms + (11,854.2 − 186.5) ms | 113 ms (measured) | **11,781 ms** (range 6.4 to 20.6 s) |
 | Cache read added per token: 0.67 GB on full layers and 0.34 GB until the windows are full ÷ (273 GB/s × 0.862) | — | 4.29 ms |
 | **TPS** = 1 ÷ (measured 87.03 ms + 4.29 ms) | 11.5 tok/s (measured) | **11.0 tok/s** (range 10.1 to 11.8) |
 
@@ -798,14 +800,14 @@ The equations divide a request's weights and cache evenly over TP, read them fro
 | Whole experts are placed on different devices (expert parallelism) | GLM-5.2 on eight Sparks with 256K context; Step-5-Preview on B300 with EP4; Step-5-Preview with DP4, whose 650 GB checkpoint cannot be four full copies on one GPU each |
 | The recorded weight format contradicts the measured speed | Muse-Glimmer-30B, the published SGLang row (Section 5.2); the new BF16 row carries the estimate |
 
-Other rows are shown with a condition attached, in the information mark beside the estimate table: the weight format was assumed to be BF16 because the run did not record it; one replica of a data-parallel deployment is assumed to serve the request; lookup tables are not timed; sparse attention follows the configuration and not a kernel trace.
+Other rows are shown with a condition attached, in the information mark beside the Explorer's estimate calculator: the weight format was assumed to be BF16 because the run did not record it; one replica of a data-parallel deployment is assumed to serve the request; lookup tables are not timed; sparse attention follows the configuration and not a kernel trace.
 
 ### 7.8. Why this kind of model {#why-grey-box}
 
 In the terms of system identification this is a **grey-box model** ([Bohlin, 2006](https://link.springer.com/10.1007/1-84628-403-1)): its structure comes from first principles, and a few parameters are calibrated on measurements.
 
-- **A purely analytical model** needs only datasheets and shapes, and describes what the hardware could do. With every share set to 1, ours was off by a factor of about five on the first batch and 2.4 on the second (Sections 9.8 and 10.5).
-- **An operator-level simulator** is more accurate and needs profiling on the target. [Vidur](https://arxiv.org/abs/2405.05465) profiles each operator and replays a full scheduler, with latency errors under 9% in its own evaluation. [AIConfigurator](https://arxiv.org/abs/2601.06288) combines analytical structure with a database of measured operators. Both need each target device profiled.
+- **A purely analytical model** needs only datasheets and shapes, and describes what the hardware could do. With every share set to 1, keeping the measured anchor, ours was off by a factor of about five on the first batch and 2.4 on the second (Sections 9.8 and 10.5).
+- **An operator-level simulator** uses finer-grained timing data from profiling the target. [Vidur](https://arxiv.org/abs/2405.05465) profiles each operator and replays a full scheduler, with latency errors under 9% in its own evaluation. [AIConfigurator](https://arxiv.org/abs/2601.06288) combines analytical structure with a database of measured operators. Both need each target device profiled.
 - **A regression on the measurements alone** gives no reason to expect its slope on another model. The simplest one, a fixed time per prompt token, is among our baselines, and on TTFT it did as well as the estimator.
 
 Between these lie other analytical frameworks. [GenZ](https://arxiv.org/abs/2406.01698) models inference platforms and is validated against hardware; [LIFE](https://arxiv.org/abs/2508.00904) forecasts from hardware specifications. Combining analytical structure with measured machine parameters is long-standing practice in performance engineering ([Hoefler et al., 2011](https://doi.org/10.1145/2063348.2063356); [Treibig and Hager](https://arxiv.org/abs/0905.0792)). Treating the residual of a calibration as model discrepancy is standard in the calibration of computer models ([Kennedy and O'Hagan, 2001](https://doi.org/10.1111/1467-9868.00294)). Our error ranges play that role.
@@ -842,19 +844,19 @@ Only the datasheets, the model files and our own measurements enter an estimate 
 | --- | --- | --- |
 | Measured | 1–7 December 2026 | 9–15 December 2026; one configuration on 30 November |
 | Configurations | ten, of six models, one of them dense | ten, of nine other models, three of them dense |
-| Prompts | padded, technical documents, code | padded |
+| Prompts | padded, technical documents, code | padded; one technical document of about 16K–18K tokens per configuration except T9 |
 | What it is for | building the estimator and fitting v1.0 | testing v1.0 on models it was not fitted on, then fitting v1.1 together with the first batch |
 
 ### 8.2. How every measurement was made {#measurement-method}
 
 All measurements used the open-source [LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark) against the engine's OpenAI-compatible endpoint. Token counts are the engine's own.
 
-**Explorer rows, the anchors.** A closed loop at 1, 2, 4, 8, 16, 32 and 64 users, ten rounds per level, short prompts on the tool's 100 topics, 128-token answers.
+**Explorer rows, the anchors.** A closed loop at 1, 2, 4, 8, 16, 32 and 64 users in the standard sweep, ten rounds per level, short prompts on the tool's 100 topics, 128-token answers.
 
 **Long-prompt cells.** One user, two or three requests per cell, means reported. A cell that measures only TTFT asks for 16 tokens; a cell that measures decode asks for 256. There are three kinds of prompt:
 
 - **Padded prompts.** One of the tool's 100 questions, then the line "Background notes (for reference only):", then the tool's questions in random order until the target length is reached. The questions total about 7K tokens, so longer prompts repeat them in a new order. The model answers the first question. This is the reference workload of every estimate: the benchmark's own content made longer, not natural text.
-- **Technical documents** (first batch only). Long texts from [SPEED-Bench](https://huggingface.co/datasets/nvidia/SPEED-Bench)'s long-input sets and from public-domain books, with a request to summarise section by section and keep every reported number.
+- **Technical documents.** In the first batch at several lengths; in the second, one of about 16K–18K tokens per configuration except T9. Long texts from [SPEED-Bench](https://huggingface.co/datasets/nvidia/SPEED-Bench)'s long-input sets and from public-domain books, with a request to summarise section by section and keep every reported number.
 - **Code** (first batch only). A completion in the middle of a source file, at about 1K tokens.
 
 **Keeping the prefix cache out.** Prefix caching stays on, as in serving. Every long-prompt request begins with a tag unique to it, and the padding is drawn anew, so no request shares more than the chat template's opening tokens with an earlier one. The engines' cache and speculation counters are read before and after every cell.
@@ -875,7 +877,7 @@ The configurations are recent Explorer rows relaunched with their published reci
 | MiniMax-M3.1-Flash NVFP4, 4× Spark TP4, vLLM, DSpark | MoE | sparse with index | Explorer row |
 | DeepSeek-V4.1-Flash-1017 FP8, 4× Spark TP4, vLLM, DSpark | MoE | compressed and sparse | none; enters only through differences between its own cells |
 
-The Explorer rows used as anchors were measured with the same recipes one to four months before the long cells. The two MiMo configurations are anchored on 128/128 runs of the first batch itself, which are Explorer rows of their own.
+The Explorer rows used as anchors were measured with the same recipes between about a week and four months before the long cells. The two MiMo configurations are anchored on 128/128 runs of the first batch itself, which are Explorer rows of their own.
 
 The draft methods (DFlash, DSpark, MTP) are described in Section 9.3. The settings of each run, from its launch record:
 
@@ -904,7 +906,7 @@ The draft methods (DFlash, DSpark, MTP) are described in Section 9.3. The settin
 | --- | --- | --- |
 | Prefill ladder | one user; 1K to 64K tokens; 16-token answers | the prefill shares |
 | Decode at depth | one user at 1K and 32K; 256-token answers; speculation off | the cache-read shares |
-| Speculation on and off | the same launch with the draft removed | the net benefit of the draft |
+| Speculation on and off | a relaunch with the draft removed | the net benefit of the draft |
 | Acceptance ladder | speculation on; 1K to 64K; counters read | tokens emitted per cycle |
 | Prompt kinds at ~1K | padded, documents, code | how much the ratio depends on content |
 | TP2 against TP4 | one model and recipe on two and four Sparks | net scaling |
@@ -914,7 +916,7 @@ The draft methods (DFlash, DSpark, MTP) are described in Section 9.3. The settin
 <p><img src="{{ '/papers/how-llm-inference-works/images/measured-coverage.svg' | relative_url }}" alt="A grid of ten configurations by twelve prompt-length columns, showing for each cell whether it was measured with speculation on, off or both, excluded with a recorded cause, or has no result" width="820"/></p>
 <sub><i>Figure 14: What the first batch measured, by configuration, prompt kind and length.</i></sub>
 
-**Cache hits.** The counters show 3% of prompt tokens served from cache over all cells, and 0–27% in single cells. They include unmeasured probe requests, so they cannot be assigned to individual measured requests. Eight cells of an acceptance ladder from 2 December had 7–27%; their counters are used and their timings are not. Two of these cells on MiMo at 16K, with 27% and 7% of hits, took almost the same time, 5.39 s and 5.36 s.
+**Cache hits.** The counters show 3% of prompt tokens served from cache over all cells, and 0–27% in single cells. They include unmeasured probe requests, so they cannot be assigned to individual measured requests. Nine cells of an acceptance ladder from 2 December had 6–27%; their counters are used and their timings are not. On MiMo at TP4 at 16K, the acceptance cell with 27% of hits took 5.39 s to its first token, and the retained prefill cell of the same day, with 7%, took 5.36 s.
 
 **A memory guard.** Early cells with eight users at 32K tokens needed only about 2 GB of a cache pool of 1.2 million tokens, and still exhausted the host's memory until the Spark stopped responding. The harness now reads the engine's pool and the free host memory, skips multi-user long cells below 14 GiB free and stops a cell below 6 GiB. Plain vLLM builds of Qwen3.8-27B also left a Spark unresponsive three times at 32K–64K tokens, without an error in the logs, so no 64K padded cell exists for them.
 
@@ -978,7 +980,7 @@ A row's 128-token TTFT can include prompts partly served from the prefix cache, 
 
 The unique-prefix cells took 11–54% longer, while on MiMo the Explorer's own protocol, run again, came within 13% of the published rows. Prompt length explains most of the gap on single Sparks: the protocol's prompts counted 61–74 tokens and the unique-prefix ones 133–140. On MiMo a larger part remains, which cache reuse may explain.
 
-The estimator takes each anchor as measured and treats it as 128 tokens. At the fitted prefill rates the missing 60 tokens are worth about 10–25 ms. Section 9.9 repeats the TTFT scores with the unique-prefix cells as anchors.
+The estimator takes each anchor as measured and treats it as 128 tokens. At the fitted prefill rates the missing 60 tokens are worth about 15–30 ms. Section 9.9 repeats the TTFT scores with the unique-prefix cells as anchors.
 
 ### 8.6. The second batch {#test-set}
 
@@ -989,7 +991,7 @@ The models were chosen by three rules: none of them is in the first batch; a pub
 | T1 | Gemma-4-31B NVFP4, 1× Spark, vLLM | dense, sliding window of 1,024 |
 | T2 | Qwen3-4B NVFP4, 1× Spark, vLLM | dense, full attention only |
 | T3 | Muse-Glimmer-30B, 1× Spark, SGLang | dense, sliding window of 2,048, BF16 |
-| T4 | Gemma-4-26B, 1× Spark, vLLM, MTP | MoE, sliding window of 1,024, BF16, speculative |
+| T4 | Gemma-4-26B, 1× Spark, vLLM, MTP | MoE, sliding window of 1,024, FP16, speculative |
 | T5 | Qwen3.6-35B-A3B FP8, 1× Spark, vLLM, MTP | MoE, linear hybrid, speculative |
 | T6 | gpt-oss-120b MXFP4, 1× Spark, vLLM | MoE, sliding window of 128 |
 | T7 | Gemma-4-31B NVFP4, 2× Spark TP2, vLLM | T1's model on two Sparks |
@@ -1003,7 +1005,8 @@ T1 and T7 are one model and count as one in every per-model figure. The set show
 
 - **The anchor:** the Explorer protocol, one-user mean. Each of these runs is now an Explorer row.
 - **A bridge:** a 128-token prompt with a unique prefix.
-- **Padded cells** at nominal 1K, 4K, 16K and 32K tokens, and 64K for MoE models, with three requests each and exactly 256 output tokens. Dense models stop at 32K because dense 64K prefill had frozen Sparks in the first batch, so dense estimates beyond 32K are extrapolation.
+- **Padded cells** at nominal 1K, 4K, 16K and 32K tokens, and 64K for MoE models, with three requests each and exactly 256 output tokens. Dense models stop at 32K because dense 64K prefill had frozen Sparks in the first batch, so the dense models of this batch have no measurement beyond 32K.
+- **One technical document** of about 16K–18K tokens, for every configuration except T9.
 - **For T4 and T5,** a relaunch without speculation and a repeat of the 1K, 16K, 32K and 64K cells.
 
 T9 was measured on 30 November at 1K, 8K and 32K tokens with 1,024-token answers; its estimates use that answer length.
@@ -1054,10 +1057,10 @@ TTFT by prompt length, means of the repeats with the row's speculation setting:
 
 - **From 4K tokens, TTFT grows broadly in proportion to length.**
 - **The dense 27B bends upward,** as its full-attention layers add their quadratic term. On the SGLang build, each extra prompt token cost 0.30 ms between 128 and 1K tokens, 0.45 ms between 1K and 4K, 0.63 ms between 4K and 16K, 0.81 ms between 16K and 32K and 0.87 ms between 32K and 64K.
-- **MoE models with sparse or windowed attention stay nearly straight.**
+- **MiniMax-M3.1-Flash and Qwen3.8-Flash-Next stay nearly straight,** at about 0.40–0.46 ms per prompt token from 4K to 64K. The MiMo builds and Inkling-2-Mini, which keep some full-attention layers beside their windowed ones, bend upward as well.
 - **Neither shortcut from 128 tokens works.** For the dense 27B at 4K, scaling the 128-token TTFT with length predicts 7.4 s, four times too long; keeping it flat predicts 0.23 s, eight times too short.
 
-<p><img src="{{ '/papers/how-llm-inference-works/images/measured-ttft-vs-length.svg' | relative_url }}" alt="Ten log-log panels of TTFT against prompt length from 128 to about 74K tokens; every configuration rises from under a second at 1K to between about 25 and 60 seconds at 64K" width="820"/></p>
+<p><img src="{{ '/papers/how-llm-inference-works/images/measured-ttft-vs-length.svg' | relative_url }}" alt="Ten log-log panels of TTFT against prompt length from 128 to about 74K tokens; TTFT rises over each configuration's measured lengths, and the configurations measured at 64K take between about 25 and 60 seconds there" width="820"/></p>
 <sub><i>Figure 15: Measured one-user TTFT against prompt length on DGX Spark, one panel per configuration. Filled marks are padded prompts, hollow marks documents and code; blue is speculation off, orange on; grey marks are the other configurations.</i></sub>
 
 **The reference build for dense prefill.** The plain vLLM v0.34 build of Qwen3.8-27B prefills 1.46–1.70 times faster than the speculative SGLang build: 13.4 s against 22.8 s at 32K. The two serve different NVFP4 checkpoints (26.4 and 21.9 GB), so the gap mixes engine, speculation and checkpoint. The lead holds on documents up to the longest prompt:
@@ -1085,11 +1088,11 @@ The two vLLM builds also separate the weight formats. With the whole increment f
 
 <!-- /SPEC_PREFILL_TABLE -->
 
-On MiMo at TP2 it is 32–40% higher from 16K tokens, and on Qwen3.8-27B up to 16%, consistent with the draft's own prefill. The ratios below 1 come from cells without speculation in which one of two or three requests was slow. Because the effect is not consistent it is not modelled: each estimate keeps its row's speculation setting, and TTFT is scored only on cells with that setting.
+On MiMo at TP2 it is 32–40% higher from 16K tokens, and on Qwen3.8-27B up to 16%, consistent with the draft's own prefill. The ratios below 1 reflect variation between requests, mostly in the cells without speculation. Because the effect is not consistent it is not modelled: each estimate keeps its row's speculation setting, and TTFT is scored only on cells with that setting.
 
 ### 9.2. Decode at depth {#decode-at-depth}
 
-One user decoded 256 tokens after a 1K-token and after a 32K-token prompt, with speculation off:
+One user decoded 256 tokens after a prompt of about 1K and one of about 32K tokens, with speculation off. For two vLLM builds the long prompt is a 36,889-token document, and for v0.32 the short one is 958 tokens of code:
 
 <!-- DECODE_DEPTH_TABLE -->
 
@@ -1109,7 +1112,7 @@ One user decoded 256 tokens after a 1K-token and after a 32K-token prompt, with 
 
 - **Models that read a small index barely slow down** (Qwen3.8-Flash-Next, DeepSeek-V4.1-Flash), as their geometry predicts.
 - **Dense slowdowns follow the cache precision.** The three vLLM builds with a BF16 cache slowed by 5.8–10.9 ms, the SGLang build with an FP8 cache by 4.5 ms. Counted with the bytes each run really read, the three builds with consistent pairs imply similar shares of the bandwidth, 0.79–0.85.
-- **One pair spans two sessions.** The v0.32 cells were measured on 3 and 7 December, between which the same build's 128-token step fell by 3.9 ms. As measured, the pair slowed less than the full datasheet bandwidth allows; corrected for that offset it gives 0.93. This is one reason the fit takes a median: over all 15 dense pairs it is 89% of datasheet bandwidth.
+- **One pair spans two sessions.** The v0.32 cells were measured on 3 and 7 December, between which the same build's 128-token step fell by 3.9 ms. As measured, the pair slowed less than the full datasheet bandwidth allows; corrected for that offset it gives 0.89. This is one reason the fit takes a median: over all 15 dense pairs it is 89% of datasheet bandwidth.
 - **MoE decode slowed more than its cache bytes explain.** Over the pairs the fit uses, these MoE models slowed 2.2–2.7 times as much as reading their bytes at full bandwidth would take, a median share of 39%. With the models of the second batch the share becomes 82%, so the low value belonged to these models and not to MoE in general.
 
 **Another engine as a check.** llama.cpp's [published table](https://github.com/ggml-org/llama.cpp/blob/master/benches/dgx-spark/dgx-spark.md) has gpt-oss-120b at 58.7 tok/s with an empty context and 42.8 tok/s at 32K on the same chip, 6.3 ms more per token. With its default 16-bit cache that corresponds to a share of about 0.70, between the two values fitted here for MoE models, 0.39 in v1.0 and 0.82 in v1.1. Another engine has other attention kernels, so this bounds how far the share carries and does not confirm it.
@@ -1119,7 +1122,7 @@ One user decoded 256 tokens after a 1K-token and after a 32K-token prompt, with 
 
 ### 9.3. Speculative decoding {#measured-speculation}
 
-**On against off at 1K tokens,** from the same launch. Tokens per cycle are engine-counter means, for Qwen3.8-Flash-Next from the engine's log, and the speed-up is the ratio of the two ITLs:
+**On against off at 1K tokens,** from paired runs with the draft on and off. Tokens per cycle are engine-counter means, for Qwen3.8-Flash-Next from the engine's log, and the speed-up is the ratio of the two ITLs:
 
 <!-- SPEC_ONOFF_TABLE -->
 
@@ -1134,7 +1137,7 @@ One user decoded 256 tokens after a 1K-token and after a 32K-token prompt, with 
 <!-- /SPEC_ONOFF_TABLE -->
 
 - **The dense model gains three times.** It emits 4.22 tokens per cycle, and a cycle takes 1.37 times as long as a plain step.
-- **The MoE models gain little or nothing.** A cycle checks eight positions and reads the union of their experts. With uniform routing that is about 28 experts per layer instead of 4 on MiniMax, and 57 instead of 8 on MiMo. [Cascade](https://arxiv.org/abs/2506.20675) measured MoE verification at 2–3 times a normal step.
+- **The MoE models gain less, and two not at all.** Qwen3.8-Flash-Next gains 53% with three drafted tokens and Inkling-2-Mini 12%; MiniMax and MiMo at TP2 reach 0.99× and 0.85×. A cycle checks the drafted positions together and reads the union of their experts: for seven drafts plus one position, with uniform routing, that is about 28 of 128 experts per layer instead of 4 on MiniMax, and 57 of 256 instead of 8 on MiMo. [Cascade](https://arxiv.org/abs/2506.20675) measured MoE verification at 2–3 times a normal step.
 
 The drafts are DFlash and DFlash2, which propose a block of tokens with a small diffusion model ([DFlash](https://arxiv.org/abs/2602.06036)); [DSpark](https://arxiv.org/abs/2607.05147), which extends it with confidence scheduling; and multi-token-prediction heads (MTP), introduced in [DeepSeek-V3](https://arxiv.org/abs/2412.19437).
 
@@ -1189,7 +1192,7 @@ What remains at longer prompts, once the modelled cache growth is removed, is sm
 
 Two observations on documents at length. With speculation on, the dense 27B stayed between 26 and 31 tok/s from 1K to 74K tokens, and its TTFT stayed within about 11% of padded prompts of the same nominal length. On Qwen3.8-Flash-Next documents took 43–55% longer to prefill than padded prompts of the same nominal length from 4K to 64K (without the slow 4K cell of Section 8.4), and twice as long in one repeat at 16K, although they were only 6–14% longer; real text probably touches many more rows of its on-disk embedding table.
 
-<p><img src="{{ '/papers/how-llm-inference-works/images/measured-spec-ratio.svg' | relative_url }}" alt="Six panels of the speculative time-per-token ratio against prompt length; padded prompts sit 1.1 to 1.8 times the anchor, documents near or below 1 on MiMo and well above on Qwen3.8-27B with SGLang" width="820"/></p>
+<p><img src="{{ '/papers/how-llm-inference-works/images/measured-spec-ratio.svg' | relative_url }}" alt="Six panels of the speculative time-per-token ratio against prompt length; padded prompts sit 1.1 to 1.8 times the anchor, MiMo's documents near or below 1 at about 1K tokens and up to about 1.55 at longer lengths, and Qwen3.8-27B with SGLang well above 1" width="820"/></p>
 <sub><i>Figure 17: Measured decode time per token with speculation on ÷ the row's value at 128 tokens, against prompt length. Padded prompts filled, documents and code hollow; the band marks a factor of 1.2.</i></sub>
 
 ### 9.4. Two Sparks against four {#measured-tp}
@@ -1200,7 +1203,7 @@ Two observations on documents at length. With speculation on, the dense 27B stay
 | TTFT at 16K | 10.39 s | 5.48 s | 1.90× |
 | TTFT at 64K | 54.00 s | 26.40 s | 2.05× |
 | Decode at 1K | 22.6 tok/s | 37.5 tok/s | 1.66× |
-| Decode at 128 tokens (Explorer) | | | 1.55× |
+| Decode at 128 tokens (published Explorer rows) | 30.8 tok/s | 47.9 tok/s | 1.55× |
 
 Long-prompt TTFT comes close to halving, as Figure 7 shows for traffic hidden under arithmetic. Decode gains less, because every token still pays the network's latency on each layer. The pair measures net scaling: arithmetic, kernels and communication all change together.
 
@@ -1220,9 +1223,9 @@ Four 16K prompts arriving together waited 2.5–3.0 times as long for their firs
 Two tests hold cells out of the fit and then estimate them:
 
 - **Length.** Every fitted value comes from prompts of at most 18K tokens, and prompts of nominally 32K and above (30,000 tokens or more) are predicted. This asks whether a configuration's own shorter prompts carry to longer ones.
-- **Whole-model transfer, or leave-one-out.** One model at a time is left out with all its builds, sizes, ratios and counters, the rest is refitted, and every cell from 1K tokens up is predicted from the 128-token anchor alone. This is the situation of almost every Explorer row.
+- **Whole-model transfer, or leave-one-out.** One model at a time is left out with all its builds, sizes, ratios and counters, the rest is refitted, and every cell of about 1K tokens and up (900 or more) is predicted from the 128-token anchor alone. This is the situation of almost every Explorer row.
 
-The anchor is the configuration's Explorer row or, for a build the row was not measured with, that build's own 128-token cell.
+The anchor is the configuration's Explorer row or, for a build the row was not measured with, that build's own 128-token cell. Plain decode on a configuration whose row was measured with speculation starts from its own cell without speculation near 1K, for the estimate and for the baselines alike.
 
 The error of a point is the factor between measured and estimated, the same in either direction. **Within ×1.2** means between 1/1.2 and 1.2 times the estimate. It is a reporting convention and not a target. One model (MiMo, at two sizes) supplies about half of the transfer cells, so a mean over models stands beside the share over points.
 
@@ -1254,7 +1257,7 @@ Reported apart in Appendix C, not scored: 7 TTFT points of the slower Qwen3.8-27
 <sub><i>Figure 18: Measured ÷ estimated for every point of the two tests, v1.0. Circles are the length test, triangles the transfer test, colour the prompt kind, hollow grey a slower build; the band marks a factor of 1.2.</i></sub>
 
 - **Plain decode is close:** within ×1.2 at all 14 length points and 17 of 18 transfer points. The transfer score rests on one model in three builds. Its one miss (×1.25 at 74,520 tokens) arises because, without the only dense model, the fit has no dense cache share and borrows the MoE one.
-- **Speculative decode mostly holds:** 88% in the length test and 75% in transfer on padded prompts. The workload ratio does that: keeping the 128-token speed gives 25% in both.
+- **Speculative decode mostly holds:** 88% in the length test, on padded prompts and documents with each configuration's own ratio, and 75% in transfer on padded prompts. The workload ratio does that: keeping the 128-token speed gives 25% in both.
 - **TTFT is harder:** 65% and 58%, with the misses mostly on the slow side.
 - **A pooled ratio for documents and code does not transfer:** 8% within ×1.2, against 27% for leaving the 128-token speed unchanged, because the ratios differ in direction between models. This is the largest prediction error in the first batch.
 
@@ -1265,7 +1268,7 @@ Reported apart in Appendix C, not scored: 7 TTFT points of the slower Qwen3.8-27
 **Simpler predictors,** on the same points:
 
 - **Constant anchor:** the 128-token value at every length.
-- **Linear in length:** the anchor plus a fixed time per prompt token, from the configuration's own shorter cells in the length test, or the median of the other models of its class in transfer.
+- **Linear in length:** the anchor plus a fixed time per prompt token, from the configuration's own shorter cells in the length test, or the median of the other configurations' slopes in its class in transfer.
 - **Uncalibrated model at peak compute:** the estimator's own equations with every fitted share set to 1 and no communication. It still adds sweeps to arithmetic, so it is not the strict roofline bound.
 
 <!-- BASELINE_TABLE -->
@@ -1346,7 +1349,7 @@ Several simpler alternatives score as well on TTFT. The choices were kept for re
 
 <!-- /TTFT_OVERLAP_TABLE -->
 
-With the Explorer's anchors the sum is clearly better. With the unique-prefix anchors, the sum now over-predicts at 1K and the overlapped form still under-predicts: the two bracket the truth, and part of the 1K error is the anchor's cache state. Over all lengths the sum stays the better form.
+With the Explorer's anchors the sum is clearly better. With the unique-prefix anchors, the sum falls on both sides of the measurements at 1K and the overlapped form still under-predicts, so part of the 1K error is the anchor's cache state. Over all lengths the sum stays the better form.
 
 **Across models: one factor per model.** Each left-out configuration sits on its own side of the estimate, at nearly every length:
 
@@ -1398,7 +1401,7 @@ MiniMax-M3.1-Flash takes about a quarter less time than the other models' share 
 
 <!-- /ONE_POINT_TABLE -->
 
-A 16K cell raises padded TTFT within ×1.2 from 62% to 83%. A 4K cell does not help and slightly hurts: at 4K the costs that dominate long prompts are still small. This was a simulation on the first batch. Section 10.6 repeats it on the second.
+A 16K cell raises padded TTFT within ×1.2 from 62% to 83%. A 4K cell does not help: on padded prompts it lowers the share from 71% to 54%, because at 4K the costs that dominate long prompts are still small. This was a simulation on the first batch. Section 10.6 repeats it on the second.
 
 **At long prompts: the attention share.** With cells only up to 18K tokens the fit cannot pin the attention share down, and it runs to its upper bound of 1, against 0.27 with all cells. That is one reason the length test scores TTFT lower than the full fit would. Its errors grow with length on the models whose full-attention layers carry a quadratic term, and stay flat on those with a sparse index.
 
@@ -1415,7 +1418,7 @@ Each cell gets two estimates that differ only in the anchor:
 - **From the same session.** The 128/128 value measured in the same session with the same engine. This tests the modelled increment.
 - **From the published row.** The value the Explorer showed before. This is what a reader of the Explorer has.
 
-Scored cells are padded prompts of at least 900 tokens with the row's speculation setting: 44 for TTFT and 44 for decode, 31 of them plain and 13 speculative. Every estimate uses the prompt and answer lengths the engine counted.
+Scored cells are padded prompts of at least 900 tokens with the row's speculation setting (the documents of this batch are not scored here; they enter v1.1's fit): 44 for TTFT and 44 for decode, 31 of them plain and 13 speculative. Every estimate uses the prompt and answer lengths the engine counted.
 
 ### 10.2. Two anchors, two answers {#second-batch-results}
 
@@ -1485,7 +1488,7 @@ Here the median error is the median of the per-model medians, so each model coun
 | gpt-oss-120b MXFP4 (T6), MoE | ×0.51 · 0 of 5 · 3.4 s | plain ×1.03 · 5 of 5 · 1.1 tok/s |
 | Qwen3-Coder-30B-A3B NVFP4 (T10), MoE | ×0.41 · 0 of 5 · 3.9 s | plain ×1.24 · 2 of 5 · 11.7 tok/s |
 | Qwen3.5-397B-A17B INT4, TP4 (T8), MoE | ×0.31 · 0 of 5 · 12.5 s | plain ×1.03 · 5 of 5 · 1.3 tok/s |
-| Gemma-4-26B-A4B BF16 (T4), MoE | ×0.24 · 0 of 5 · 12.1 s | speculative ×1.11 · 5 of 5 · 3.1 tok/s |
+| Gemma-4-26B-A4B FP16 (T4), MoE | ×0.24 · 0 of 5 · 12.1 s | speculative ×1.11 · 5 of 5 · 3.1 tok/s |
 
 <!-- /SECOND_BATCH_BY_MODEL -->
 
@@ -1499,16 +1502,16 @@ Appendix C lists every cell.
 ### 10.4. Understanding TTFT prediction errors {#ttft-errors}
 
 <p><img src="{{ '/papers/how-llm-inference-works/images/second-batch-ttft.svg' | relative_url }}" alt="Three panels of measured TTFT divided by v1.0's estimate on a log scale. Dense models: Gemma-4-31B rises from about 0.9 at 1K tokens to above 2 at 32K on one and two Sparks, Muse-Glimmer-30B stays near 0.8, Qwen3-4B falls from 1 to about 0.5. MoE models: most lines are nearly flat from 4K tokens on, between 0.2 and 0.6; GLM-5.3-Flash rises from 0.8 to 1.4. Cells above 20K tokens: most move into the factor-1.2 band when one own 16K measurement is added" width="880"/></p>
-<sub><i>Figure 19: The second batch. Measured TTFT ÷ v1.0's estimate from the same-session anchor, by prompt length (a, b), and the cells above 20K tokens without and with one measured 16K prompt (c).</i></sub>
+<sub><i>Figure 19: The second batch. Measured TTFT ÷ v1.0's estimate from the same-session anchor, by prompt length (a, b), and the cells above 20K tokens without and with one 16K measurement (c).</i></sub>
 
 Two patterns are visible:
 
-- **For six models the error is close to one factor.** From 4K tokens on it hardly changes with length: ×0.77–0.80 for Muse-Glimmer-30B, ×0.49–0.58 for gpt-oss-120b, ×0.52–0.58 for Qwen3.6-35B, ×0.39–0.42 for Qwen3-Coder-30B, ×0.30–0.34 for Qwen3.5-397B and ×0.21–0.29 for Gemma-4-26B. The estimator captured how TTFT scales with the prompt for these models and missed its absolute level.
+- **For five models the error is close to one factor.** From 4K tokens on it hardly changes with length: ×0.77–0.80 for Muse-Glimmer-30B, ×0.49–0.58 for gpt-oss-120b, ×0.52–0.58 for Qwen3.6-35B, ×0.39–0.42 for Qwen3-Coder-30B and ×0.30–0.34 for Qwen3.5-397B. The estimator captured how TTFT scales with the prompt for these models and missed its absolute level. Gemma-4-26B stays between ×0.21 and ×0.29.
 - **For three it changes with length.** Qwen3-4B falls from ×0.97 at 1K to ×0.53 at 32K. Gemma-4-31B rises from ×0.89 to ×2.16 on one Spark: doubling its prompt from 16K to 32K took 3.3 times as long, where the estimate said 2.6. GLM-5.3-Flash goes from ×0.63 at 8K to ×1.42 at 32K.
 
 What lies behind them:
 
-- **The peak of the weight format was not a reliable guide to the MoE rate.** The largest errors are on the BF16 and INT4 models, which v1.0 gave the lowest peak and which prefilled three to four times faster than it expected. Section 11.2 follows this up; it is the one equation v1.1 changes.
+- **The peak of the weight format was not a reliable guide to the MoE rate.** The largest errors are on the 16-bit and INT4 models, which v1.0 gave the lowest peak and which prefilled three to four times faster than it expected. Section 11.2 follows this up; it is the one equation v1.1 changes.
 - **Dense models differ in both directions.** Of the three, one was slower than estimated and two were faster. A dense share fitted on one model did not describe these three.
 - **Gemma-4-31B bends more than its arithmetic explains.** Its attention is counted from its own layer shapes; the rest may lie in the kernel, which we did not profile. A repeat on another Spark gave the same times within 2%.
 
@@ -1535,16 +1538,16 @@ On the same cells, with every constant taken from the first batch (share within 
 
 The measured anchor does most of the work for decode. For TTFT, no predictor fitted on other models took the place of a longer measurement.
 
-### 10.6. One measured 16K prompt {#one-cell}
+### 10.6. One 16K measurement {#one-cell}
 
-Section 9.9 suggested adding one long TTFT measurement to each row. Here each configuration's own 16K cell scales its modelled prefill increment, and the cells above 20K tokens are estimated from it. 11 of 14 fall within ×1.2, with a median error of ×1.10. Without it, the same fourteen cells score 0 of 14 and ×2.27 (Figure 19, panel c). T9 has no 16K cell and is left out. The three misses are the Gemma models, whose error changes with length. This was the best single addition we tested, and it costs one prompt per configuration.
+Section 9.9 suggested adding one long TTFT measurement to each row. Here each configuration's own 16K cell scales its modelled prefill increment, and the cells above 20K tokens are estimated from it. 11 of 14 fall within ×1.2, with a median error of ×1.10. Without it, the same fourteen cells score 0 of 14 and ×2.27 (Figure 19, panel c). T9 has no 16K cell and is left out. The three misses are the Gemma models, whose error changes with length. This was the best single addition we tested, and it costs one more measurement per configuration: a 16K cell of three requests.
 
 ### 10.7. Other checks
 
 - **Without speculation,** T4 and T5 were also estimated closely from their own 1K cell: within 15% from 16K to 64K tokens, and within 5% for T4. On the same padded prompts, speculation made decode 1.24 to 1.55 times faster.
 - **One and two Sparks behave alike.** For Gemma-4-31B the plain-decode ratios stay within 1% of each other at every length on one and two Sparks, and TTFT shows the same upward curve.
-- **Repeatability.** T1 measured again on another Spark on another day matched within 2% in TTFT and time per token at every long-prompt length.
-- **The bridges** took 0.96 to 1.11 times as long as the same-session anchors.
+- **Repeatability.** T1 measured again on another Spark on another day matched within 2% in TTFT and 2.2% in time per token at every long-prompt length.
+- **The bridges** took 0.96 to 1.14 times as long as the same-session anchors.
 
 ---
 
@@ -1575,14 +1578,14 @@ v1.0 charged an MoE model's matrix multiplies at a share of its weight format's 
 | Qwen3.8-Flash-Next NVFP4 | NVFP4 | 26 TFLOP/s | 5% |
 | MiMo-V2.6-Flash-RL FP4, TP2 | FP4 | 28 TFLOP/s | 6% |
 | Qwen3.5-397B-A17B INT4, TP4 | INT4 | 31 TFLOP/s | 25% |
-| Gemma-4-26B-A4B BF16 | BF16 | 36 TFLOP/s | 29% |
+| Gemma-4-26B-A4B FP16 | FP16 | 36 TFLOP/s | 29% |
 | MiniMax-M3.1-Flash NVFP4, TP4 | NVFP4 | 41 TFLOP/s | 8% |
 | gpt-oss-120b MXFP4 | MXFP4 | 53 TFLOP/s | 11% |
 | Qwen3-Coder-30B-A3B NVFP4 | NVFP4 | 58 TFLOP/s | 12% |
 
 <!-- /MOE_RATE_TABLE -->
 
-Eight of the twelve lie between 25 and 41 TFLOP/s, with FP4, FP8, INT4 and BF16 weights all among them, while their shares of the format's peak run from 5% to 29%. Across these configurations, the weight format says little about the effective rate. They also differ in architecture, engine and number of Sparks, so the table does not isolate the effect of the format. A plausible reason is that many small multiplies on unpacked weights spend their time elsewhere than in the arithmetic units, but we did not profile it.
+Eight of the twelve lie between 25 and 41 TFLOP/s, with FP4, FP8, INT4 and 16-bit weights all among them, while their shares of the format's peak run from 5% to 29%. Across these configurations, the weight format says little about the effective rate. They also differ in architecture, engine and number of Sparks, so the table does not isolate the effect of the format. A plausible reason is that many small multiplies on unpacked weights spend their time elsewhere than in the arithmetic units, but we did not profile it.
 
 v1.1 therefore uses one effective rate for every format, 0.240 of the BF16 peak or 30 TFLOP/s per Spark. Both forms, fitted on both batches and with each MoE model left out in turn:
 
@@ -1620,7 +1623,7 @@ No measurements are left over to test v1.1 on, because it uses all of them. It i
 - **Speculative decode** is within ×1.2 for about four cells in five.
 - **MoE TTFT** for a left-out model is within ×1.2 in half the cells, with a median error of ×1.19.
 - **Dense TTFT** is within ×1.2 in 16% of the cells, with a median error of ×1.50. The four dense models reach effective rates too different for one shared value.
-- **One measured 16K prompt helps v1.1 as well.** Scaling each left-out model's estimate with its own 16K cell, as in Section 10.6, raises the cells above 20K tokens from 45% to 69% within ×1.2 (29 cells, 13 models), and the largest error falls from a factor of 2.7 to 1.5.
+- **One 16K measurement helps v1.1 as well.** Scaling each left-out model's estimate with its own 16K cell, as in Section 10.6, raises the cells above 20K tokens from 45% to 69% within ×1.2 (29 cells, 13 models), and the largest error falls from a factor of 2.7 to 1.5.
 
 The Explorer's ranges come from these errors (Section 7.5).
 
@@ -1662,14 +1665,14 @@ Note for each input whether it was measured, read from a file, fitted or assumed
 | You need | Use | Measure yourself when |
 | --- | --- | --- |
 | Short-prompt TTFT and TPS | The Explorer's measurement | Your engine build or recipe differs from the row's |
-| Plain decode speed at long context | The estimate with its range | The row is months old, or the cache will run in BF16. One 128/128 run on your build is enough to anchor it again |
+| Plain decode speed at long context | The estimate with its range | The row is months old: one 128/128 run on your build resets the anchor. With a BF16 cache, double the modelled cache growth |
 | Speculative decode speed | The estimate as a rough guide for prompts like the benchmark's | Always for documents, code or conversation, with your own prompts |
 | TTFT at long prompts | The estimate as an approximate guide to latency and its scaling with prompt length, read with its error range, which records past errors and guarantees nothing | Always before committing to a latency target: one padded 16K prompt on your configuration |
-| TTFT at 32K or 64K after measuring 16K | `TTFT_128 + (TTFT_16K − TTFT_128) × [prefill_time(N) − prefill_time(128)] ÷ [prefill_time(16K) − prefill_time(128)]` | The model bends strongly upward, as Gemma-4 did: measure the longest prompt too |
+| TTFT at 32K or 64K after measuring about 16K | `TTFT_128 + (TTFT_M − TTFT_128) × [prefill_time(N) − prefill_time(128)] ÷ [prefill_time(M) − prefill_time(128)]`, with M the measured length | The model bends strongly upward, as Gemma-4 did: measure the longest prompt too |
 | Any of these on B300, RTX PRO 6000 or Thor | The estimate as a scenario | Before any decision |
 | Long prompts from many users | Neither the estimates nor the capacity columns predict it | A load test with your own arrivals |
 
-**An example from our test.** Suppose Qwen3.5-397B on four DGX Sparks must start answering 32K-token questions within 15 seconds. From its 128-token row alone, v1.0 estimated 37 s, which would have ruled it out. One 16K prompt took 5.4 s, and scaling the estimate with it gave 10.9 s. The measured value at 32K was 11.3 s. Where the result lands close to the limit, measure the full length as well.
+**An example from our test.** Suppose Qwen3.5-397B on four DGX Sparks must start answering 32K-token questions within 15 seconds. From its 128-token row alone, v1.0 estimated 37 s, which would have ruled it out. One 16K measurement took 5.4 s, and scaling the estimate with it gave 10.9 s. The measured value at 32K was 11.3 s. Where the result lands close to the limit, measure the full length as well.
 
 ### 12.3. The regime explorer {#regime-explorer}
 
@@ -1690,7 +1693,7 @@ Change one control at a time and watch what moves:
 | Try this | What to look for | Why it matters |
 | --- | --- | --- |
 | One user, moving right to longer contexts | Cache reads grow while the fixed floor stays, and some rows change colour | A configuration that is faster at short context need not stay ahead |
-| Short context, moving down to more users, dense model | Weight reads are shared, so total throughput rises before anyone's speed falls much | Better utilisation and faster answers are different goals |
+| Short context, moving up to more users, dense model | Weight reads are shared, so total throughput rises before anyone's speed falls much | Better utilisation and faster answers are different goals |
 | The same with an MoE model | The expert union widens, and weight traffic rises with the batch | Active parameters per token do not determine batched traffic |
 | The large MoE on B300 | Transitions between the floor, weight reads and cache reads | Fast memory exposes costs that slow memory hides |
 | Spark against Thor | Equal bandwidth keeps reads alike while arithmetic differs | The compute ratio does not predict the speed ratio |
@@ -1763,7 +1766,7 @@ Each will first be estimated with the current version, then measured, and only t
 
 **One more measurement helps more than anything else we tried.** A single 16K-token TTFT per configuration brought 11 of 14 longer estimates within a factor of 1.2, where none had been, and the median error from ×2.27 to ×1.10. It did not repair the two Gemma models, whose curve bends. On this evidence we recommend it wherever only short prompts are measured, and we plan to add it to the Explorer's protocol.
 
-**Speculative decoding has to be measured on the text it will write.** Corrections fitted on one kind of prompt did not carry to another.
+**Speculative decoding has to be measured on the text it will write.** On documents and code, corrections pooled from other models did not carry over, even from the same kind of prompt; with a configuration's own document ratio, 7 of 8 long-document estimates were within a factor of 1.2.
 
 The estimator is useful for what it has been shown to do: adding context to a current decode measurement, showing how TTFT grows and which cost drives it, and choosing which configuration to measure next. It does not replace the measurement.
 
@@ -1780,8 +1783,10 @@ What each model stores per token of context, computed from its published configu
 | MiniMax-M2 / M2.5 / M2.7 | GQA, full | 126,976 | 4.16 GB | 16.64 GB |
 | Qwen3-235B-A22B | GQA, full | 96,256 | 3.15 GB | 12.62 GB |
 | GLM-4.5-Air | GQA, full | 94,208 | 3.09 GB | 12.35 GB |
-| MiniMax-M3 / M3.1-Flash | hybrid | 61,440 | 2.01 GB | 8.05 GB |
-| GLM-5.x | MLA + sparse attention | 47,616 | 1.56 GB | 6.24 GB |
+| MiniMax-M3.1-Flash | hybrid, with index keys | 69,120 | 2.26 GB | 9.06 GB |
+| MiniMax-M3 | hybrid, with index keys | 68,736 | 2.25 GB | 9.01 GB |
+| GLM-5 / 5.1 | MLA + sparse attention | 54,912 | 1.80 GB | 7.20 GB |
+| GLM-5.2 / 5.3 | MLA + sparse attention | 47,616 | 1.56 GB | 6.24 GB |
 | Gemma-4-31B | GQA + sliding window | 40,960 | 1.34 GB | 5.37 GB |
 | DeepSeek-V3.1, Kimi-K2.x | MLA (copied per TP rank) | 35,136 | 1.15 GB | 4.61 GB |
 | Qwen3.6 / 3.8-27B | hybrid linear (1 in 4 layers full) | 32,768 | 1.07 GB | 4.29 GB |
@@ -1789,6 +1794,7 @@ What each model stores per token of context, computed from its published configu
 | Qwen3.5-397B-A17B | hybrid linear | 15,360 | 503 MB | 2.01 GB |
 | Kimi-K3 | MLA variant | 13,824 | 453 MB | 1.81 GB |
 | Qwen3.6-35B-A3B | hybrid linear | 10,240 | 336 MB | 1.34 GB |
+| GLM-5.3-Flash | MLA + sparse attention | 5,984 | 196 MB | 784 MB |
 | Nemotron-3.5 (Mamba hybrid) | hybrid state-space | 4,096 | 134 MB | 537 MB |
 | DeepSeek-V4-Flash | compressed | 3,440 | 113 MB | 451 MB |
 | DeepSeek-V4.1-Flash | compressed | 1,600 | 52 MB | 210 MB |
@@ -2273,16 +2279,16 @@ Estimates are v1.0's, from the same-session anchor and at the measured prompt le
 | T3, Muse-Glimmer-30B BF16 | TPS, plain | 4,034 | 4.3 | 4.3 | ×1.00 | ×0.17 |
 | T3, Muse-Glimmer-30B BF16 | TPS, plain | 16,367 | 4.3 | 4.3 | ×1.00 | ×0.17 |
 | T3, Muse-Glimmer-30B BF16 | TPS, plain | 32,803 | 4.3 | 4.2 | ×1.00 | ×0.17 |
-| T4, Gemma-4-26B-A4B BF16 | TTFT (ms) | 1,030 | 994 | 352 | ×0.35 | ×0.34 |
-| T4, Gemma-4-26B-A4B BF16 | TTFT (ms) | 4,056 | 3,673 | 767 | ×0.21 | ×0.21 |
-| T4, Gemma-4-26B-A4B BF16 | TTFT (ms) | 16,384 | 15,280 | 3,222 | ×0.21 | ×0.21 |
-| T4, Gemma-4-26B-A4B BF16 | TTFT (ms) | 32,796 | 32,263 | 7,863 | ×0.24 | ×0.24 |
-| T4, Gemma-4-26B-A4B BF16 | TTFT (ms) | 65,505 | 69,306 | 20,185 | ×0.29 | ×0.29 |
-| T4, Gemma-4-26B-A4B BF16 | TPS, speculative | 1,030 | 30.8 | 36.6 | ×1.19 | ×1.37 |
-| T4, Gemma-4-26B-A4B BF16 | TPS, speculative | 4,056 | 30.7 | 32.2 | ×1.05 | ×1.21 |
-| T4, Gemma-4-26B-A4B BF16 | TPS, speculative | 16,384 | 29.2 | 32.3 | ×1.11 | ×1.28 |
-| T4, Gemma-4-26B-A4B BF16 | TPS, speculative | 32,796 | 28.4 | 32.0 | ×1.12 | ×1.29 |
-| T4, Gemma-4-26B-A4B BF16 | TPS, speculative | 65,505 | 28.0 | 30.1 | ×1.08 | ×1.23 |
+| T4, Gemma-4-26B-A4B FP16 | TTFT (ms) | 1,030 | 994 | 352 | ×0.35 | ×0.34 |
+| T4, Gemma-4-26B-A4B FP16 | TTFT (ms) | 4,056 | 3,673 | 767 | ×0.21 | ×0.21 |
+| T4, Gemma-4-26B-A4B FP16 | TTFT (ms) | 16,384 | 15,280 | 3,222 | ×0.21 | ×0.21 |
+| T4, Gemma-4-26B-A4B FP16 | TTFT (ms) | 32,796 | 32,263 | 7,863 | ×0.24 | ×0.24 |
+| T4, Gemma-4-26B-A4B FP16 | TTFT (ms) | 65,505 | 69,306 | 20,185 | ×0.29 | ×0.29 |
+| T4, Gemma-4-26B-A4B FP16 | TPS, speculative | 1,030 | 30.8 | 36.6 | ×1.19 | ×1.37 |
+| T4, Gemma-4-26B-A4B FP16 | TPS, speculative | 4,056 | 30.7 | 32.2 | ×1.05 | ×1.21 |
+| T4, Gemma-4-26B-A4B FP16 | TPS, speculative | 16,384 | 29.2 | 32.3 | ×1.11 | ×1.28 |
+| T4, Gemma-4-26B-A4B FP16 | TPS, speculative | 32,796 | 28.4 | 32.0 | ×1.12 | ×1.29 |
+| T4, Gemma-4-26B-A4B FP16 | TPS, speculative | 65,505 | 28.0 | 30.1 | ×1.08 | ×1.23 |
 | T5, Qwen3.6-35B-A3B FP8 | TTFT (ms) | 1,037 | 474 | 333 | ×0.70 | ×0.75 |
 | T5, Qwen3.6-35B-A3B FP8 | TTFT (ms) | 4,041 | 1,496 | 851 | ×0.57 | ×0.58 |
 | T5, Qwen3.6-35B-A3B FP8 | TTFT (ms) | 16,381 | 6,315 | 3,351 | ×0.53 | ×0.53 |
@@ -2414,7 +2420,7 @@ Every choice that changes an estimate is recorded with its reason in `_tools/est
 | D2 | Datasheet peaks; no device is marked down for its software | The estimate describes the hardware at the reference builds' efficiency (Section 3.4) |
 | D3, D36 | Accuracy reported as a factor of 1.2, the same in both directions | A reporting convention |
 | D5 | Prefill communication as an exposed share of all-reduce time | Overlap is not measured; the share is fitted |
-| D8, D9, D17 | TTFT fitted on padded prompts, on increments within one configuration, prompt kind and speculation setting | Like is compared with like |
+| D8, D9, D17 | TTFT fitted on padded prompts, each cell predicted from the shortest cell of its configuration, prompt kind and speculation setting | Like is compared with like |
 | D11 | A result more than 10% slower than expected needs a recorded cause; valid slow results stay | Deleting only slow points biases the estimates |
 | D12 | Dense prefill fitted on the fastest build of a model on a device | Reference-build calibration |
 | D13 | One user | The multi-user cells are data for a later model |
@@ -2436,22 +2442,21 @@ Every choice that changes an estimate is recorded with its reason in `_tools/est
 | D43 | A configuration is anchored on the 128/128 run of its own session where one exists | An older anchor mixes engine changes into the fit |
 | D45 | One prediction function and one range function for the Explorer and the scores | What is scored is what is shown |
 | D46 | The measured 1K speculative ratio holds the cache growth up to 1K | Only growth beyond it is added |
+| D47 | The Explorer's calculator interpolates between estimates computed every 2,048 tokens and at the first token of each new prefill chunk | Any length can be asked for, within 1% of the equations |
 
 ---
 
 ## Appendix F. The Estimates in the Explorer {#explorer}
 
-- **Prompt length.** The buttons **128 · measured, 1K, 4K, 16K, 32K, 64K** switch the TPS and TTFT columns between the 128-token measurements and the estimates. At longer lengths a note above the table says that the figures are one-user estimates (≈) with an FP8 cache, and that B300, RTX PRO 6000 and Thor rows are scenarios. Max C and the capacity columns do not change (Section 6.5).
+- **Prompt length.** The buttons **128 · measured, 1K, 4K, 16K, 32K, 64K** switch the TPS and TTFT columns between the 128-token measurements and the estimates. At longer lengths the two columns are tinted and their headers marked as estimates, and a note above the table says that the figures are one-user estimates (≈) with an FP8 cache, and that B300, RTX PRO 6000 and Thor rows are scenarios. Max C and the capacity columns do not change (Section 6.5).
 - **Estimated cells** show the value marked ≈ with its error range beneath it.
-- **The opened row** has two tables of the same form side by side, each with the reader's targets and a speed preview that plays text at the TPS of the selected row:
-  - **Measured — TPS and TTFT by concurrency,** the 128-token sweep;
-  - **Estimated — TPS and TTFT by prompt length,** the measured 128-token value first, then one row per length. The hover text gives the error range and, where documents were measured, that workload's speed.
+- **The opened row** is one box. On the left is the 128-token sweep, **TPS and TTFT measurements by concurrency,** with the reader's targets. Under it, the calculator **Estimate performance for longer prompts** opens with the 1K estimate; it takes any prompt length from 1K to 64K tokens (20000, or 20K) and gives one user's TTFT and TPS with their error ranges. Where the configuration's own document ratio was measured near 1K, it also gives that workload's speed. Between the five lengths of the buttons it interpolates estimates computed every 2,048 tokens and at the first token of each new prefill chunk (D47). On the right, a speed preview plays text at the TPS of the selected sweep row or estimate.
 
-  The information mark beside the estimates gives the device's status, any condition the estimate rests on, and the assumptions. Below are the measured chart of per-user and total TPS, the capacity summary and a written explanation.
+  The information mark beside the calculator gives the device's status, any condition the estimate rests on, and the assumptions. Below are the measured chart of per-user and total TPS, the capacity summary and a written explanation.
 - **Rows without an estimate** say why in its place (Section 7.7).
 - **Run pages.** Each run has a permanent page with the same opened row.
 
-An estimate pair gives the time for a whole answer: TTFT + (answer length − 1) ÷ TPS.
+For the 256-token answer the estimates assume, the whole answer takes about TTFT + 255 ÷ TPS.
 
 ---
 

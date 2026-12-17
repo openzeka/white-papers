@@ -64,7 +64,7 @@
     whyCm: "Bu modelde ağ iletişimi baskın: daha az TP rank'ı, daha hızlı bir ara bağlantı veya TP yerine model kopyaları (DP) yardımcı olur.",
     queueNote: " Bu C değerinde KV havuzu yalnızca {n} oturum tutabildiğinden diğer kullanıcılar kuyrukta bekler: TTFT, yer açılmasını beklerken geçen süreyi de içerir.",
     specNote: " MTP ile burada adım başına beklenen token sayısı: {t}.",
-    toolNote: "Bu bir ölçüm değil, kuramsal bir modeldir. Kaynakları: her cihaz için üretici verileri (B300 için seyrek olmayan FP4 13.5 PFLOPS; Thor T5000 teknik belgesi); DGX Spark'taki ilk ölçüm grubunda kalibre edilen verimlilikler (tahmin modelinin v1.0 sürümü, Bölüm 7.3): prefill hesaplama verimliliği yoğun modelde {dense}, MoE'de {moe}; attention verimliliği {attn}; KV okuma verimliliği yoğun modelde {kv}, MoE'de {kvm}; prefill'de örtüşmeyen iletişim payı {net}; ve modellerin herkese açık yapılandırmaları. Kalibre edilmeyip varsayılanlar: adım süresinin alt sınırı, ağırlık okuma verimliliği, decode hesaplama verimliliği (0.5), prefill'in sabit ek yükü, MTP kabul oranı (taslak token başına 0.8) ve diğer kullanıcıların prefill'inin decode'u kesintiye uğratan payı (0.7). Her örnek mimari belirli bir model değil, bir model sınıfıdır: toplam ve etkin parametreleri, katman sayısı, attention yerleşimi ve token başına KV baytı, o sınıftaki modellerin herkese açık yapılandırmalarından yuvarlanmıştır.",
+    toolNote: "Bu bir ölçüm değil, kuramsal bir modeldir. Kaynakları: her cihaz için üretici verileri (B300 için seyrek olmayan FP4 13.5 PFLOPS; Thor T5000 teknik belgesi); DGX Spark'taki ilk ölçüm grubunda kalibre edilen verimlilikler (tahmin modelinin v1.0 sürümü, Bölüm 7.3): prefill hesaplama verimliliği FP4 ağırlıklı yoğun modelde {dense}, diğer ağırlıklı yoğun modelde {dense8}, MoE'de {moe}; attention verimliliği {attn}; KV okuma verimliliği yoğun modelde {kv}, MoE'de {kvm}; prefill'de örtüşmeyen iletişim payı {net}; ve modellerin herkese açık yapılandırmaları. Kalibre edilmeyip varsayılanlar: adım süresinin alt sınırı, ağırlık okuma verimliliği, decode hesaplama verimliliği (0.5), prefill'in sabit ek yükü, MTP kabul oranı (taslak token başına 0.8) ve diğer kullanıcıların prefill'inin decode'u kesintiye uğratan payı (0.7). Her örnek mimari belirli bir model değil, bir model sınıfıdır: toplam ve etkin parametreleri, katman sayısı, attention yerleşimi ve token başına KV baytı, o sınıftaki modellerin herkese açık yapılandırmalarından yuvarlanmıştır.",
     selLine: "Ayarlar: {dev}{tp} · {mod} · {q}{spec} · C {c} · bağlam {l}",
     selLink: "gezginde değiştirin",
     ax_ctx: "kullanıcı başına bağlam uzunluğu (token)",
@@ -144,9 +144,10 @@
     m120: { name: S.modM120, sh: S.shM120, P: 117e9, D: 1.49e9, E: 128, k: 4, e: 0.902e9, layers: 36, hid: 2880, A: 73728, kv: 18432, kvh: 8, win: 128, kvw: 18432, Aw: 73728, moe: true },
     m229: { name: S.modM229, sh: S.shM229, P: 229e9, D: 2.94e9, E: 256, k: 8, e: 0.883e9, layers: 62, hid: 3072, A: 380928, kv: 126976, kvh: 8, win: 0, kvw: 0, Aw: 0, moe: true }
   };
-  /* Fitted on DGX Spark (assets/data/llm-estimates.json, "fitted"); the file
-     is read at start-up and overrides these defaults when it loads. */
-  var FIT = { dense: 0.374, dense8: 0.484, moe: 0.057, attn: 0.281, kv: 0.886, kvm: 0.389, net: 0.029 };
+  /* Fitted on DGX Spark, v1.0 (assets/data/llm-estimates.json,
+     "fitted_development"); the file is read at start-up and overrides these
+     defaults when it loads, so they only matter if it does not. */
+  var FIT = { dense: 0.379, dense8: 0.487, moe: 0.057, attn: 0.271, kv: 0.886, kvm: 0.392, net: 0.008 };
   var BPP = { bf16: 2, fp8: 1, fp4: 0.56 };
   var CTX = [128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072];
   var CS = [1, 2, 4, 8, 16, 32, 64];
@@ -468,7 +469,7 @@
   }
   function toolNote() {
     var n = root && root.querySelector(".ir-toolnote");
-    if (n) n.textContent = T("toolNote", { dense: FIT.dense, moe: FIT.moe, attn: FIT.attn, kv: FIT.kv, kvm: FIT.kvm, net: FIT.net });
+    if (n) n.textContent = T("toolNote", { dense: FIT.dense, dense8: FIT.dense8, moe: FIT.moe, attn: FIT.attn, kv: FIT.kv, kvm: FIT.kvm, net: FIT.net });
   }
 
   function init() {

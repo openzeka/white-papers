@@ -143,16 +143,17 @@
     previewSubtitle: function (n) { return "voorbeeldtekst bij ongeveer " + n + " tokens/s"; },
     previewStopped: "gestopt — het TPS-doel is 0",
     previewRowHeading: "Hoe deze snelheid eruitziet",
-    previewRowSub: function (c, n) { return "▶ C=" + c + " · " + n + " tok/s"; },
-    previewPick: "De tekst verschijnt met de TPS van de omkaderde rij. Klik op een andere rij om de snelheid te vergelijken.",
+    previewRowSub: function (c, n) { return "▶ C=" + c + " · 128 tokens · " + n + " tok/s"; },
+    previewPick: "De tekst verschijnt met de TPS van de omkaderde rij of schatting. Klik op een andere rij, of schat een langere prompt, om de snelheid te vergelijken.",
     previewRowLabel: function (c) { return "Bekijk de snelheid gemeten bij C=" + c; },
     previewDisclaimer: "Dit is een benaderende simulatie die de gekozen TPS-waarde zichtbaar maakt. De werkelijke responservaring kan verschillen, afhankelijk van TTFT, uitvoerlengte en het gedrag van de applicatie.",
-    sampleText: "Wie een groot taalmodel op eigen hardware draait, merkt dat de responssnelheid afhangt van de accelerator, het kwantisatieformaat en het aantal mensen dat het systeem tegelijk gebruikt. Bij lage tokensnelheden verschijnt de tekst woord voor woord en wordt het wachten merkbaar, zodat de interface lijkt hardop na te denken. Naarmate de snelheid toeneemt, komt het antwoord sneller binnen dan de meeste mensen kunnen lezen, en verandert de ervaring volledig van karakter: in plaats van toe te kijken hoe het antwoord wordt opgebouwd, leest u het gewoon. Ergens tussen die twee uitersten ligt het punt waarop een chatassistent niet langer aanvoelt als een machine waarop u wacht, maar als een hulpmiddel dat u bijhoudt. Waar dat punt precies ligt, hangt af van de taak. Het doorlezen van een kort antwoord verdraagt veel minder snelheid dan het lezen van een lange technische uitleg, en een achtergrondtaak waar niemand naar kijkt verdraagt nog minder.",
+    sampleText: "Wie een groot taalmodel op eigen hardware draait, merkt dat de responssnelheid afhangt van de accelerator, het kwantisatieformaat en het aantal mensen dat het systeem tegelijk gebruikt. Bij lage tokensnelheden verschijnt de tekst woord voor woord en wordt het wachten merkbaar, zodat de interface lijkt hardop na te denken. Naarmate de snelheid toeneemt, komt het antwoord sneller binnen dan de meeste mensen kunnen lezen, en verandert de ervaring volledig van karakter: in plaats van toe te kijken hoe het antwoord wordt opgebouwd, leest u het gewoon. Ergens tussen die twee uitersten ligt het punt waarop een chatassistent niet langer aanvoelt als een machine waarop u wacht, maar als een hulpmiddel dat u bijhoudt. Waar dat punt precies ligt, hangt af van de taak. Het doorlezen van een kort antwoord verdraagt veel minder snelheid dan het lezen van een lange technische uitleg, en een achtergrondtaak waar niemand naar kijkt verdraagt nog minder.\n\nDe tijd tot het eerste token telt even zwaar als de snelheid die volgt. Een antwoord dat meteen begint en daarna gelijkmatig binnenkomt, voelt zelfs bij een bescheiden snelheid vlot aan, terwijl een lange pauze vóór het eerste woord zelfs een snelle stroom traag doet lijken. Lange prompts verlengen die pauze, omdat de hele prompt verwerkt moet zijn voordat het antwoord kan beginnen: een document van vele duizenden tokens begint merkbaar later dan een korte vraag. Gelijktijdigheid verandert het beeld opnieuw. Als meerdere mensen hetzelfde systeem tegelijk gebruiken, krijgt ieder een deel van de capaciteit, zodat de snelheid die één persoon ziet daalt naarmate meer verzoeken samen lopen, ook al stijgt de totale hoeveelheid tekst die het systeem produceert. Een configuratie kiezen betekent daarom beslissen hoe snel elk antwoord moet zijn, hoe lang mensen willen wachten tot het begint, en hoeveel van hen het tegelijk gebruiken.",
 
     /* Estimates at longer prompts */
     promptLength: "Promptlengte",
     lengthMeasured: "128 · gemeten",
     estColSuffix: function (len) { return " · " + len; },
+    estBadge: "schatting",
     estModeNote: function (len) { return "Promptlengte " + len + ", één gebruiker: TPS en TTFT zijn schattingen (≈) met hun foutbereik, uitgaande van een FP8-KV-cache. Rijen voor B300, RTX PRO 6000 en Thor zijn scenario's: ze gebruiken efficiënties die op DGX Spark zijn gekalibreerd, dus hun bereiken zijn ruimer. Max C en capaciteit veranderen niet met deze instelling: capaciteit is al een schatting voor chat- en agentische sessies bij de contextlengtes uit de aannames."; },
     concDisabled: "Schattingen gelden voor één gebruiker (C = 1). Kies 128 om gelijktijdigheidsniveaus te vergelijken.",
     at128: "128",
@@ -165,20 +166,27 @@
     estWhy: { precision_conflict: "De gemeten snelheid past niet bij het vastgelegde gewichtsformaat; de schatting zou van een verkeerde modelgrootte uitgaan.", offload: "Een deel van het model wordt uit hostgeheugen gelezen; dat modelleert de schatter niet.", expert_parallel: "De experts staan in hun geheel op verschillende apparaten (expertparallellisme); dat modelleert de schatter niet.", layout: "De schatter kan de attentionindeling van dit model niet lezen." },
     estIf: { replica: "Aangenomen wordt dat één van de dataparallelle replica’s het verzoek alleen afhandelt.", precision: "Aangenomen worden BF16-gewichten: de run legde het gewichtsformaat niet vast.", lookup: "Dit model raadpleegt ook grote embeddingtabellen; de leestijd daarvan is niet meegerekend.", sparse: "De sparse attention van dit model is gemodelleerd op basis van de configuratie, niet van een kerneltrace." },
     estNote: function (out) { return "Geschat vanuit de gemeten 128-tokenwaarden van deze rij, datasheetpieken en op DGX Spark gekalibreerde efficiënties voor goed geoptimaliseerde software: één gebruiker, de prompts van de benchmark verlengd, " + out + " uitvoertokens en een FP8-KV-cache, zoals in de capaciteitsberekening (met een BF16-cache daalt de decodesnelheid bij lange contexten ongeveer twee keer zo snel). Max C en capaciteit veranderen niet met de promptlengte: capaciteit is al een schatting voor chat- en agentische sessies bij de contextlengtes uit de aannames (standaard 16K en 64K), op basis van het KV-geheugen dat die contexten nodig hebben en van Max C, waarvan de snelheidsdoelen worden opgevat als bruikbaarheidsgrenzen die ook bij langere prompts gelden."; },
-    estPaperLink: "Hoe de schattingen worden gemaakt",
+    estPaperLink: "Hoe het geschat wordt",
     estSpecNote: function (ratio, own) { var p = Math.round(Math.abs(1 - 1 / ratio) * 100); return "Bij benchmarkprompts met opvultekst is speculatieve decodering rond 1K tokens " + p + "% " + (ratio >= 1 ? "langzamer" : "sneller") + (own ? " op deze configuratie" : " volgens de mediaan van de gemeten configuraties") + " dan bij 128 tokens. De lengtecorrectie is empirisch; zij onderscheidt acceptatie niet van verificatie- en conceptkosten."; },
-    estDocsNote: function (ratio) { var p = ratio >= 1 ? Math.round((1 - 1 / ratio) * 100) : Math.round((1 / ratio - 1) * 100); return "De hovertekst van elke TPS-schatting geeft ook onze werklast met technische documenten, gemeten op deze configuratie: samenvattingen per sectie van lange technische artikelen en handleidingen, ongeveer " + p + "% " + (ratio >= 1 ? "langzamer" : "sneller") + " dan bij 128 tokens. Inhoud verandert de snelheid in beide richtingen, afhankelijk van het model en zijn concept.";},
-    sweepCaption: "Gemeten — TPS en TTFT naar gelijktijdigheid",
+    estDocsNote: function (ratio) { var p = ratio >= 1 ? Math.round((1 - 1 / ratio) * 100) : Math.round((1 / ratio - 1) * 100); return "De schatting geeft ook de snelheid voor onze werklast met technische documenten, gemeten op deze configuratie: samenvattingen per sectie van lange technische artikelen en handleidingen, ongeveer " + p + "% " + (ratio >= 1 ? "langzamer" : "sneller") + " dan bij 128 tokens. Inhoud verandert de snelheid in beide richtingen, afhankelijk van het model en zijn concept.";},
+    sweepCaption: "TPS- en TTFT-metingen naar gelijktijdigheid",
     sweepSub: "Vaste prompts van 128 tokens · 128 in, 128 uit",
-    concChartTitle: "Gemeten — TPS en geaggregeerde TPS naar gelijktijdigheid",
+    concChartTitle: "Metingen van TPS per gebruiker en geaggregeerde TPS naar gelijktijdigheid",
     concChartSub: "Vaste prompts van 128 tokens · 128 in, 128 uit",
-    estTableTitle: "Geschat — TPS en TTFT naar promptlengte",
-    estTableSub: function (out) { return "Eén gebruiker (C = 1) · langere prompts · " + out + " uit"; },
-    estColLength: "Prompt (tokens)",
-    estRowMeasured: "gemeten",
+    calcTitle: "Prestaties schatten voor langere prompts",
+    calcSub: function (out) { return "Eén gebruiker · " + out + " uitvoertokens"; },
+    calcLabel: "Promptlengte",
+    calcUnit: "tokens",
+    calcPlaceholder: "bijv. 20000",
+    calcGo: "Schatten",
+    calcEmpty: "Voer een promptlengte in, of kies er een, om TTFT en TPS voor één gebruiker te schatten.",
+    calcInvalid: "Voer een aantal tokens in, zoals 20000 of 20K (1K = 1\u202f024).",
+    calcTooShort: function (min) { return "Schattingen beginnen bij " + min + " tokens. De meting met 128 tokens staat in de tabel hierboven."; },
+    calcTooLong: function (max, ctx) { return ctx ? "Het contextvenster van dit model laat met het antwoord ruimte voor prompts tot " + max + " tokens." : "Schattingen gaan tot " + max + " tokens."; },
+    calcResult: function (len) { return len + " tokens"; },
     estCellTip: function (lo, hi, unit) { return "Schatting · foutbereik " + lo + "–" + hi + " " + unit; },
     estDocsTip: function (v) { return "technische documenten ≈ " + v + " tok/s"; },
-    previewEstSub: function (len, n) { return "▶ " + len + " · " + n + " tok/s"; },
+    previewEstSub: function (len, n) { return "▶ C=1 · " + len + " tokens · " + n + " tok/s"; },
     previewEstLabel: function (len) { return "Speel de snelheid bij een prompt van " + len + " tokens af"; },
     tipConc: function (c) { return "C = " + c + " · prompt van 128 tokens"; },
 
@@ -190,7 +198,7 @@
       device: "<strong>Apparaat</strong><p>De hardware die de run gebruikte, en hoeveel eenheden het model samen serveerden.</p><p>4× DGX Spark betekent vier machines die één model als één systeem serveren.</p>",
       quant: "<strong>Kwantisatie</strong><p>Het getalformaat waarin de gewichten zijn opgeslagen.</p><p>Minder bits per gewicht betekent minder geheugen en meestal meer snelheid, met enig risico voor de kwaliteit. BF16 en FP16 zijn volledige precisie, FP8 en MXFP8 gebruiken 8 bits, en NVFP4, MXFP4, FP4, INT4 en AWQ gebruiken er 4.</p>",
       tps: "<strong>TPS — tokens per seconde</strong><p>Hoe snel het antwoord op één verzoek wordt geproduceerd bij de gekozen gelijktijdigheid. Een token is ongeveer driekwart woord.</p><p>Per verzoek, niet in totaal: bij C=8 krijgt elk van de acht verzoeken deze snelheid. Gemiddelde van tien rondes met prompts en antwoorden van 128 tokens. Hoger is beter.</p>",
-      ttft: "<strong>TTFT — time to first token</strong><p>Hoe lang een verzoek bij de gekozen gelijktijdigheid op zijn eerste token wacht, in milliseconden.</p><p>Gemiddelde van tien rondes met prompts van 128 tokens. Langere prompts duren langer; de knoppen Promptlengte tonen schattingen. Lager is beter.</p>",
+      ttft: "<strong>TTFT — time to first token</strong><p>Hoe lang een verzoek bij de gekozen gelijktijdigheid op zijn eerste token wacht, in milliseconden.</p><p>Gemiddelde van tien rondes met prompts van 128 tokens. Langere prompts duren langer; de knoppen Promptlengte en de calculator in een geopende rij tonen schattingen. Lager is beter.</p>",
       maxc: "<strong>Max C — maximaal ondersteunde gelijktijdigheid</strong><p>De hoogste gemeten gelijktijdigheid waarbij zowel uw TTFT-doel als uw TPS-doel wordt gehaald. Het telt gelijktijdige verzoeken, geen personen.</p><p>Het volgt uw doelen: maak er één strenger en Max C kan dalen. 0 betekent dat geen enkel gemeten niveau slaagt.</p><p>Een plus (64+) betekent dat zelfs het hoogste geteste niveau slaagde, dus het werkelijke maximum ligt hoger dan gemeten.</p>",
       chat: "<strong>Chatcapaciteit</strong><p>Ongeveer hoeveel personen deze configuratie tegelijk voor chat kunnen gebruiken — de kleinste van twee schattingen:</p><p><strong>Snelheid:</strong> Max C × Gebruiksfactor chat, omdat chatgebruikers het grootste deel van hun tijd lezen en typen.<br><strong>Geheugen:</strong> hoeveel sessies van de Contextlengte chat in de KV-cache passen.</p><p>Een plus (256+) markeert een snelheidscijfer van een run die uw doelen nooit miste: het is een minimum, omdat de snelheidslimiet niet werd bereikt.</p><p>Het pictogram toont welke van de twee het cijfer bepaalde. Een schatting, geen gemeten aantal gebruikers.</p>",
       agentic: "<strong>Agentische capaciteit</strong><p>Ongeveer hoeveel personen deze configuratie tegelijk kunnen gebruiken voor agentisch werk, waarbij het model taken in meerdere stappen en tool calls uitvoert — de kleinste van twee schattingen:</p><p><strong>Snelheid:</strong> Max C × Gebruiksfactor agentisch, lager dan voor chat omdat een agent verzoeken blijft sturen zolang hij werkt.<br><strong>Geheugen:</strong> hoeveel sessies van de Contextlengte agentisch in de KV-cache passen.</p><p>Een plus (256+) markeert een snelheidscijfer van een run die uw doelen nooit miste: het is een minimum, omdat de snelheidslimiet niet werd bereikt.</p><p>Het pictogram toont welke van de twee het cijfer bepaalde. Een schatting, geen gemeten aantal gebruikers.</p>",
@@ -223,7 +231,7 @@
       reset: "<strong>Alle filters resetten</strong><p>Wist elk filter en zet de doelen en aannames terug op hun standaardwaarden.</p>",
 
       fLength: "<strong>Promptlengte</strong><p>De promptlengte waarvoor de kolommen TPS en TTFT worden getoond. 128 toont onze metingen.</p><p>De langere lengtes tonen schattingen voor één gebruiker, gemarkeerd met ≈. Elke schatting begint bij de eigen meting met 128 tokens van de rij en telt het extra werk van een langere prompt erbij op, berekend uit de datasheetwaarden van de hardware en de architectuur van het model.</p><p>Max C blijft de meting met 128 tokens. De capaciteitskolommen zijn een dimensioneringsberekening en veranderen niet met deze instelling.</p>",
-      estTps: "<strong>TPS — geschat</strong><p>Geschatte decodeersnelheid voor één gebruiker, de gekozen promptlengte en 256 output-tokens, voor opgevulde prompts zoals die van de benchmark zelf. Cachegroei en een empirische speculatieve correctie bepalen hoe zij met de lengte verandert.</p><p>Acceptatie hangt af van het concept–doelmodelpaar, de specifieke context en de samplinginstellingen; zij hoeft niet af te nemen met de lengte. Deze schatter voorspelt geen acceptatie voor willekeurige prompts. Is een configuratie ook met documenten gemeten, dan toont de hovertekst van een waarde ook die snelheid. Het bereik beschrijft de referentiewerklast, niet alle contexten.</p><p>Zonder speculatie kan de bovengrens van het bereik rond 1K boven de 128-token-TPS liggen, omdat dezelfde foutfactoren bij elke lengte gelden: decoderen wordt bij een langere prompt zelf niet sneller, en die kant weerspiegelt verschillen tussen meetsessies. Met speculatieve decodering kan een hogere TPS echt zijn, omdat de acceptatie van de inhoud afhangt.</p>",
+      estTps: "<strong>TPS — geschat</strong><p>Geschatte decodeersnelheid voor één gebruiker, de gekozen promptlengte en 256 output-tokens, voor opgevulde prompts zoals die van de benchmark zelf. Cachegroei en een empirische speculatieve correctie bepalen hoe zij met de lengte verandert.</p><p>Acceptatie hangt af van het concept–doelmodelpaar, de specifieke context en de samplinginstellingen; zij hoeft niet af te nemen met de lengte. Deze schatter voorspelt geen acceptatie voor willekeurige prompts. Is een configuratie ook met documenten gemeten, dan geeft de calculator in haar geopende rij ook die snelheid. Het bereik beschrijft de referentiewerklast, niet alle contexten.</p><p>Zonder speculatie kan de bovengrens van het bereik rond 1K boven de 128-token-TPS liggen, omdat dezelfde foutfactoren bij elke lengte gelden: decoderen wordt bij een langere prompt zelf niet sneller, en die kant weerspiegelt verschillen tussen meetsessies. Met speculatieve decodering kan een hogere TPS echt zijn, omdat de acceptatie van de inhoud afhangt.</p>",
       estTtft: "<strong>TTFT — geschat</strong><p>De geschatte wachttijd op het eerste token wanneer de prompt de gekozen lengte heeft, in milliseconden. Eerst moet de hele prompt worden verwerkt, dus TTFT groeit met de lengte, en sneller dan evenredig zodra attention de overhand krijgt.</p><p>Een schatting, geen meting: één gebruiker, een prompt van dezelfde soort als de test met 128 tokens, alleen langer, en 256 output-tokens. Beweeg over een waarde voor het waarschijnlijke bereik.</p>"
     }
   };
@@ -256,7 +264,10 @@
     concurrency: 1,
     /* Prompt length the TPS and TTFT columns show: 128 is the measurement,
        anything else an estimate for one user (see estMode). */
-    length: 128
+    length: 128,
+    /* The opened row's calculator: the prompt length the reader asked for,
+       or null (it then follows the Prompt length buttons). */
+    calcLen: null
   };
   var sortCol = "tps";
   var sortDir = "desc";
@@ -512,7 +523,8 @@
      The opened row's measured chart is drawn by chartCard() + chartOptions():
      card, title block, legend, axis styling, tooltip and download button.
      Colours keep one meaning: TPS blue, TTFT purple, aggregate TPS orange.
-     Long-prompt estimates are shown as a table (estBox), not as a chart. */
+     Long-prompt estimates are not charted: the opened row's calculator
+     (calcBox) gives them one length at a time. */
   var BT_COLORS = {
     tps: "#2196F3", ttft: "#7E57C2", agg: "#FF6D00", target: "#555555",
     grid: "#eef0f3", axis: "#525f7a", meets: "#2e7d32", misses: "#d32f2f"
@@ -636,57 +648,119 @@
       (passes ? "✓ " + escapeHTML(S.statusMet) + (tag || "") : "✗ " + why.join(" + ")) + "</td>";
   }
 
-  /* The estimates by prompt length, in exactly the measured sweep's form
-     the same heading style, the same targets row, the
-     same columns with the status last, and its own speed preview. The
-     measured 128-token row comes first; every estimate is marked ≈ and
-     carries its error range in its hover text. The basis and the notes
-     live in the heading's ⓘ. */
-  function estBox(entry) {
+  /* A length as the site writes it: 16K where it is a whole number of K
+     (1K = 1,024), otherwise the digits. */
+  function lenLabel(n) {
+    return n >= 1024 && n % 1024 === 0 ? fmtTokens(n) : fmtInt(n);
+  }
+
+  /* What the reader typed, as a token count: 20000, 20 000, 20,000 or 20K
+     (K = 1,024, as on the length buttons). null when empty, NaN when it is
+     not a number. */
+  function parseLen(v) {
+    v = String(v == null ? "" : v).replace(/[\s,_\u202f]/g, "").toLowerCase();
+    if (!v) return null;
+    var k = /k$/.test(v);
+    if (k) v = v.slice(0, -1);
+    if (!k && /^\d{1,3}(\.\d{3})+$/.test(v)) v = v.replace(/\./g, "");
+    if (!/^\d+(\.\d+)?$/.test(v)) return NaN;
+    return Math.round(parseFloat(v) * (k ? 1024 : 1));
+  }
+
+  /* The estimate at any length (D47 in the estimator's decisions): the
+     listed point where the length is one of the Prompt length buttons'
+     lengths, otherwise linear interpolation of TTFT and of 1/TPS between
+     the estimates written every 2,048 tokens, with the row's range factors
+     and the lower TTFT edge never below the measured 128-token TTFT. */
+  function estimateAt(entry, n) {
     var r = estimates && estimates.rows[entry.id];
-    if (r && r.status === "withheld") {
-      return '<div class="bt-box bt-od-box bt-od-est">' + boxHead(S.estTableTitle, S.estTableSub(estimates.output_tokens || 256)) +
-        '<div class="bt-od-body"><p class="bt-est-withheld"><strong>' + escapeHTML(S.estWithheld) + ".</strong> " +
-        escapeHTML(S.estWhy[r.reason] || "") + "</p></div></div>";
+    if (!r || !r.curve) return null;
+    var p = estPoint(entry, n);
+    if (p) return p;
+    var L = estimates.curve_lengths, c = r.curve, last = c.ttft.length - 1;
+    if (last < 1 || n < L[0] || n > L[last]) return null;
+    var i = 0;
+    while (i < last - 1 && L[i + 1] < n) i++;
+    var t = (n - L[i]) / (L[i + 1] - L[i]);
+    function lin(a) { return a[i] + (a[i + 1] - a[i]) * t; }
+    function inv(a) { return 1 / (1 / a[i] + (1 / a[i + 1] - 1 / a[i]) * t); }
+    var ttft = lin(c.ttft), tps = inv(c.tps), g = r.range;
+    var out = { n: n, ttft_ms: ttft, ttft_lo: Math.max(ttft * g.ttft[0], g.ttft_min), ttft_hi: ttft * g.ttft[1],
+      tps: tps, tps_lo: tps * g.tps[0], tps_hi: tps * g.tps[1] };
+    if (c.tps_docs) out.tps_docs = inv(c.tps_docs);
+    return out;
+  }
+
+  /* The length the calculator shows: the reader's own, else the length the
+     table is set to, else the shortest estimated length, so an opened row
+     starts with an estimate on screen. */
+  function calcLen() {
+    if (state.calcLen != null) return state.calcLen;
+    if (!estimates) return null;
+    return state.length > 128 ? state.length : estimates.lengths[0];
+  }
+
+  /* The calculator's answer for one length: one line with both estimates
+     and their error ranges, pickable for the speed preview like a row of
+     the sweep. The targets judge measured levels only, so an estimate is
+     neither coloured nor marked against them. */
+  function calcResult(entry, n) {
+    function msg(t) { return '<p class="bt-calc-msg">' + escapeHTML(t) + "</p>"; }
+    if (n == null) return msg(S.calcEmpty);
+    if (isNaN(n)) return msg(S.calcInvalid);
+    var r = estimates.rows[entry.id], L = estimates.curve_lengths, max = L[r.curve.ttft.length - 1];
+    if (n < L[0]) return msg(S.calcTooShort(fmtInt(L[0])));
+    if (n > max) return msg(S.calcTooLong(fmtInt(max), max < L[L.length - 1]));
+    var p = estimateAt(entry, n);
+    if (!p) return msg(S.estNone);
+    var docs = entry.mtp && r.docs && p.tps_docs != null;
+    function val(k, v, unit, lo, hi, extra) {
+      return '<span class="bt-calc-val"><span class="bt-calc-k">' + k + '</span> <strong>≈\u202f' + v + " " + unit +
+        '</strong> <small class="bt-calc-range" title="' + escapeHTML(S.estCellTip(lo, hi, unit)) + '">' + lo + "–" + hi + "</small>" + (extra || "") + "</span>";
     }
-    if (!r || !r.points || !r.points.length) return "";
+    return '<div class="bt-calc-res" role="button" tabindex="0" data-tps="' + p.tps + '" data-est-len="' + n +
+      '" aria-label="' + escapeHTML(S.previewEstLabel(lenLabel(n))) + '">' +
+      '<span class="bt-calc-len">' + escapeHTML(S.calcResult(lenLabel(n))) + "</span>" +
+      val("TTFT", fmtInt(p.ttft_ms), "ms", fmtInt(p.ttft_lo), fmtInt(p.ttft_hi)) +
+      val("TPS", fmt(p.tps, 1), "tok/s", fmt(p.tps_lo, 1), fmt(p.tps_hi, 1),
+        docs ? '<small class="bt-calc-docs">' + escapeHTML(S.estDocsTip(fmt(p.tps_docs, 1))) + "</small>" : "") + "</div>";
+  }
+
+  /* The estimate calculator under the measured sweep: the reader asks for a
+     prompt length and gets one estimate, instead of a second table. The
+     basis and the notes live in the heading's ⓘ; a row the estimator does
+     not cover says why in its place. */
+  function calcBox(entry) {
+    var r = estimates && estimates.rows[entry.id];
+    if (!r) return "";
     var out = estimates.output_tokens || 256;
-    var docs = entry.mtp && r.docs ? r.docs : null;
-    var c1 = null;
-    entry.data_points.forEach(function (p) { if (p.c === 1) c1 = p; });
+    var head = '<div class="bt-calc-head"><span class="bt-calc-title">' + escapeHTML(S.calcTitle) + "</span>";
+    if (r.status === "withheld") {
+      return '<div class="bt-calc">' + head + '</div><p class="bt-est-withheld"><strong>' + escapeHTML(S.estWithheld) + ".</strong> " +
+        escapeHTML(S.estWhy[r.reason] || "") + "</p></div>";
+    }
+    if (!r.curve) return "";
     var url = paperUrl();
     var notes = "<p>" + escapeHTML(estBasis(entry)) + "</p>";
     (r.conditions || []).forEach(function (c) { if (S.estIf[c]) notes += "<p>" + escapeHTML(S.estIf[c]) + "</p>"; });
     if (entry.mtp && r.main) notes += "<p>" + escapeHTML(S.estSpecNote(r.main.ratio, r.main.basis === "own") +
-      (docs ? " " + S.estDocsNote(docs.ratio) : "")) + "</p>";
+      (r.docs ? " " + S.estDocsNote(r.docs.ratio) : "")) + "</p>";
     notes += "<p>" + escapeHTML(S.estNote(out)) + "</p>";
-    var sub = S.estTableSub(out);
-    var h = '<div class="bt-box bt-od-box bt-od-est">' + boxHead(S.estTableTitle, sub, notes,
-      url ? '<a class="bt-box-link" href="' + escapeHTML(url) + '">' + escapeHTML(S.estPaperLink) + "</a>" : "");
-    h += '<div class="bt-od-body"><div class="bt-sweep" data-row="' + escapeHTML(entry.id) + '">';
-    h += '<table class="bt-detail-table bt-od-table bt-est-table"><thead><tr><th>' + escapeHTML(S.estColLength) + "</th><th>" +
-      escapeHTML(S.detailTtft) + "</th><th>" + escapeHTML(S.detailTps) + '</th><th class="bt-sweep-status">' +
-      escapeHTML(S.detailStatus) + "</th></tr>" + sweepTargets() + "</thead><tbody>";
-    function row(len, ttft, tps, cells, tipT, tipP, measured) {
-      var ttftOk = ttftMeets(ttft), tpsOk = tpsMeets(tps);
-      return '<tr class="bt-dp-row' + (measured ? " bt-est-measured" : "") + '" data-tps="' + tps + '" data-len="' + len +
-        '" data-est="' + (measured ? "" : "1") + '" tabindex="0" role="button" aria-label="' + escapeHTML(S.previewEstLabel(fmtTokens(len))) + '">' +
-        "<td>" + escapeHTML(fmtTokens(len)) + (measured ? ' <span class="bt-est-tag">' + escapeHTML(S.estRowMeasured) + "</span>" : "") + "</td>" +
-        '<td class="' + (ttftOk ? "bt-dp-good" : "bt-dp-miss") + '" title="' + escapeHTML(tipT) + '">' + cells[0] + "</td>" +
-        '<td class="bt-dp-tps ' + (tpsOk ? "bt-dp-good" : "bt-dp-miss") + '" title="' + escapeHTML(tipP) + '">' + cells[1] + "</td>" +
-        statusCell(ttftOk, tpsOk) + "</tr>";
-    }
-    if (c1) {
-      h += row(128, c1.ttft_ms, c1.tps, [fmt(c1.ttft_ms, 0), fmt(c1.tps, 2)],
-        ttftMeets(c1.ttft_ms) ? S.targetMet : S.targetNotMet, tpsMeets(c1.tps) ? S.targetMet : S.targetNotMet, true);
-    }
-    r.points.slice().sort(function (a, b) { return a.n - b.n; }).forEach(function (p) {
-      h += row(p.n, p.ttft_ms, p.tps, ["≈ " + fmtInt(p.ttft_ms), "≈ " + fmt(p.tps, 1)],
-        S.estCellTip(fmtInt(p.ttft_lo), fmtInt(p.ttft_hi), "ms"),
-        S.estCellTip(fmt(p.tps_lo, 1), fmt(p.tps_hi, 1), "tok/s") +
-          (docs && p.tps_docs != null ? " · " + S.estDocsTip(fmt(p.tps_docs, 1)) : ""));
-    });
-    h += "</tbody></table></div>" + previewBox() + "</div></div>";
+    head += " " + tip(notes) + '<span class="bt-calc-sub">' + escapeHTML(S.calcSub(out)) +
+      (url ? ' · <a class="bt-box-link" href="' + escapeHTML(url) + '">' + escapeHTML(S.estPaperLink) + "</a>" : "") + "</span></div>";
+    var max = estimates.curve_lengths[r.curve.ttft.length - 1];
+    var v = calcLen();
+    var id = "bt-calc-" + entry.id.replace(/[^A-Za-z0-9_-]/g, "-");
+    var h = '<div class="bt-calc">' + head;
+    h += '<form class="bt-calc-form" novalidate><label for="' + id + '">' + escapeHTML(S.calcLabel) + "</label>" +
+      '<input id="' + id + '" class="bt-calc-input" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="' +
+      escapeHTML(S.calcPlaceholder) + '" value="' + (v != null && !isNaN(v) ? escapeHTML(lenLabel(v)) : "") + '">' +
+      '<span class="bt-calc-unit">' + escapeHTML(S.calcUnit) + "</span>" +
+      '<button type="submit" class="bt-btn bt-calc-go">' + escapeHTML(S.calcGo) + "</button>" +
+      '<span class="bt-calc-picks">' + estimates.lengths.filter(function (n) { return n <= max; }).map(function (n) {
+        return '<button type="button" class="bt-btn' + (n === v ? " bt-active" : "") + '" data-calc-len="' + n + '">' + escapeHTML(fmtTokens(n)) + "</button>";
+      }).join("") + "</span></form>";
+    h += '<div class="bt-calc-result" aria-live="polite">' + calcResult(entry, v) + "</div></div>";
     return h;
   }
 
@@ -1566,6 +1640,8 @@
     container.querySelectorAll("[data-len]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         state.length = parseInt(btn.getAttribute("data-len"), 10);
+        /* the opened row's calculator follows the length chosen here */
+        state.calcLen = null;
         paintLength(container);
         syncSliderLabels(container);
         renderTable(container);
@@ -1781,51 +1857,73 @@
     el.classList.remove("bt-streaming");
   }
 
-  /* Speed preview inside an expanded row. Defaults to the concurrency the
-     table is currently showing, so it opens on the number the reader was
-     already looking at. */
+  /* Speed preview inside an expanded row. It plays the picked sweep row or
+     the calculator's estimate; it opens on an estimate the reader asked
+     for, else on the concurrency the table is showing. */
   function wireRowPreview(entry, container) {
     var any = container.querySelector('.bt-sweep[data-row="' + CSS.escape(entry.id) + '"]');
     if (!any) return;
-    any.closest(".bt-detail-content").querySelectorAll(".bt-od-box").forEach(function (box) {
-      var textEl = box.querySelector("[data-rowtext]");
-      var subEl = box.querySelector("[data-rowsub]");
-      var dpRows = box.querySelectorAll("tr.bt-dp-row");
-      if (!textEl || !subEl || !dpRows.length) return;
+    var box = any.closest(".bt-od-box");
+    var textEl = box.querySelector("[data-rowtext]");
+    var subEl = box.querySelector("[data-rowsub]");
+    if (!textEl || !subEl) return;
 
-      function pick(tr) {
-        dpRows.forEach(function (r) { r.classList.remove("bt-dp-active"); });
-        tr.classList.add("bt-dp-active");
-        var tps = parseFloat(tr.getAttribute("data-tps"));
-        var len = tr.getAttribute("data-len");
-        /* The same figure, to the same decimals, as the framed row's TPS cell,
-           in a chip framed like that row: the link between the two is visible. */
-        subEl.textContent = len ? S.previewEstSub(fmtTokens(parseInt(len, 10)),
-          (tr.getAttribute("data-est") ? "≈ " + fmt(tps, 1) : fmt(tps, 2))) : S.previewRowSub(tr.getAttribute("data-c"), fmt(tps, 2));
-        /* Match the colour of the TPS cell it came from, so the heading does not
-           read as approval of a speed the table just marked amber. */
-        subEl.classList.toggle("bt-sub-miss", !tpsMeets(tps));
-        if (isNaN(tps) || tps <= 0) { stopStream(textEl); textEl.textContent = ""; return; }
-        stream(textEl, tps);
-      }
+    function pick(el) {
+      box.querySelectorAll("tr.bt-dp-row, .bt-calc-res").forEach(function (r) { r.classList.remove("bt-dp-active"); });
+      el.classList.add("bt-dp-active");
+      var tps = parseFloat(el.getAttribute("data-tps"));
+      var len = el.getAttribute("data-est-len");
+      /* The same figure, to the same decimals, as the picked row's TPS cell
+         or the estimate, in a chip framed like it: the link is visible. */
+      subEl.textContent = len ? S.previewEstSub(lenLabel(parseInt(len, 10)), "≈ " + fmt(tps, 1)) :
+        S.previewRowSub(el.getAttribute("data-c"), fmt(tps, 2));
+      /* Match the colour of the measured TPS it came from, so the heading
+         does not read as approval of a speed the table just marked amber.
+         An estimate is not judged against the targets. */
+      subEl.classList.toggle("bt-sub-miss", !len && !tpsMeets(tps));
+      if (isNaN(tps) || tps <= 0) { stopStream(textEl); textEl.textContent = ""; return; }
+      stream(textEl, tps);
+    }
 
-      dpRows.forEach(function (tr) {
-        tr.addEventListener("click", function () { pick(tr); });
-        tr.addEventListener("keydown", function (e) {
-          if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") { e.preventDefault(); pick(tr); }
+    function wire(el) {
+      el.addEventListener("click", function () { pick(el); });
+      el.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") { e.preventDefault(); pick(el); }
+      });
+    }
+    box.querySelectorAll("tr.bt-dp-row").forEach(wire);
+
+    var form = box.querySelector(".bt-calc-form");
+    if (form) {
+      var input = form.querySelector(".bt-calc-input");
+      var res = box.querySelector(".bt-calc-result");
+      var run = function () {
+        var n = parseLen(input.value);
+        state.calcLen = n == null || isNaN(n) ? null : n;
+        form.querySelectorAll("[data-calc-len]").forEach(function (b) {
+          b.classList.toggle("bt-active", parseInt(b.getAttribute("data-calc-len"), 10) === n);
         });
+        res.innerHTML = calcResult(entry, n);
+        var el = res.querySelector(".bt-calc-res");
+        if (el) { wire(el); pick(el); }
+      };
+      form.addEventListener("submit", function (e) { e.preventDefault(); run(); });
+      form.querySelectorAll("[data-calc-len]").forEach(function (b) {
+        b.addEventListener("click", function () { input.value = b.textContent; run(); });
       });
+    }
 
-      /* Opens on what the reader was looking at: the table's concurrency, or
-         the chosen prompt length (the first estimate at 128). */
-      var start = null;
-      dpRows.forEach(function (tr) {
-        if (tr.getAttribute("data-c") === String(state.concurrency)) start = tr;
-        if (tr.getAttribute("data-len") === String(state.length > 128 ? state.length : -1)) start = tr;
-      });
-      if (!start) start = dpRows[0].getAttribute("data-len") && dpRows.length > 1 ? dpRows[1] : dpRows[0];
-      pick(start);
+    /* The estimate shown by default (1K) is not played: the preview opens on
+       it only when the reader asked for a length, here or with the Prompt
+       length buttons. */
+    var calcEl = box.querySelector(".bt-calc-res"), start = null;
+    if (calcEl) wire(calcEl);
+    if (calcEl && (state.calcLen != null || estMode())) start = calcEl;
+    else box.querySelectorAll("tr.bt-dp-row").forEach(function (tr) {
+      if (tr.getAttribute("data-c") === String(state.concurrency)) start = tr;
     });
+    if (!start) start = box.querySelector("tr.bt-dp-row");
+    if (start) pick(start);
   }
 
 
@@ -1835,8 +1933,10 @@
   var WORDS_PER_TOKEN = 0.75;
 
   /* Approximate token streaming: chop the sample into word-sized pieces and
-     reveal them at the selected rate. Not a real tokenizer — but the average
-     rate it plays at is the rate on the label. */
+     reveal them at the selected rate, in an endless loop: at its end the
+     sample starts again as the next paragraph, so the box never empties.
+     Not a real tokenizer — but the average rate it plays at is the rate on
+     the label. */
   function stream(el, tps) {
     stopStream(el);
     /* Every filter, sort or target change rebuilds the table markup, which
@@ -1865,19 +1965,24 @@
          fixed count per tick. A whole number of words against a 16 ms floor
          snapped the rate to multiples of 62.5/s — 70 tok/s played at 125.
          Reading the clock also self-corrects when the browser throttles
-         timers, and the cap stops a backgrounded tab dumping its backlog in
-         one frame. */
+         timers, and the cap drops the backlog of a backgrounded tab instead
+         of dumping it. */
       var due = base + Math.floor((Date.now() - t0) / 1000 * wordsPerSec);
-      if (due > i + 240) due = i + 240;
-      while (i < due && i < pieces.length) el.textContent += pieces[i++];
+      if (due > i + 240) { base -= due - i - 240; due = i + 240; }
+      while (i < due) {
+        var k = i % pieces.length;
+        if (k === 0) {
+          /* The sample starts again as a new paragraph. The node keeps at
+             most about two rounds: the box only shows the tail. */
+          if (el.textContent.length > 2 * S.sampleText.length) el.textContent = el.textContent.slice(S.sampleText.length);
+          el.textContent += "\n\n";
+        }
+        el.textContent += pieces[k];
+        i++;
+      }
       /* the box is a fixed size, so follow the tail instead of growing */
       el.scrollTop = el.scrollHeight;
-      if (i < pieces.length) {
-        el.btTimer = setTimeout(step, Math.max(16, interval));
-      } else {
-        /* hold the finished text briefly, then run it again */
-        el.btTimer = setTimeout(function () { stream(el, tps); }, 1600);
-      }
+      el.btTimer = setTimeout(step, Math.max(16, interval));
     }
     el.btTimer = setTimeout(step, Math.max(16, interval));
   }
@@ -2037,7 +2142,7 @@
 
     var c = curC();
     var est = estMode();
-    var lenLabel = fmtTokens(state.length);
+    var lenTxt = fmtTokens(state.length);
     var cols = [
       { key: "measured",     label: S.colDate,    t: S.tip.date,    sortable: true,  num: true },
       { key: "model",        label: S.colModel,   t: S.tip.model,   sortable: true,  num: false, left: true },
@@ -2045,8 +2150,8 @@
       { key: "intelligence_index", label: S.colIntel, t: S.tip.intel, sortable: true, num: true },
       { key: "device",       label: S.colDevice,  t: S.tip.device,  sortable: true,  num: false, left: true },
       { key: "quantization", label: S.colQuant,   t: S.tip.quant,   sortable: true,  num: false },
-      { key: "tps",          label: S.colTps + (est ? S.estColSuffix(lenLabel) : " @ C=" + c),  t: est ? S.tip.estTps : S.tip.tps,  sortable: true, num: true },
-      { key: "ttft",         label: S.colTtft + (est ? S.estColSuffix(lenLabel) : " @ C=" + c), t: est ? S.tip.estTtft : S.tip.ttft, sortable: true, num: true },
+      { key: "tps",          label: S.colTps + (est ? S.estColSuffix(lenTxt) : " @ C=" + c),  t: est ? S.tip.estTps : S.tip.tps,  sortable: true, num: true, est: est },
+      { key: "ttft",         label: S.colTtft + (est ? S.estColSuffix(lenTxt) : " @ C=" + c), t: est ? S.tip.estTtft : S.tip.ttft, sortable: true, num: true, est: est },
       { key: "maxc",         label: S.colMaxC,    t: S.tip.maxc,    sortable: true,  num: true, at128: est },
       { key: "chat",         label: S.colChat,    t: S.tip.chat,    sortable: true,  num: true, at128: est },
       { key: "agentic",      label: S.colAgentic, t: S.tip.agentic, sortable: true,  num: true, at128: est },
@@ -2072,8 +2177,10 @@
          column definition rather than matched by position, so reordering the
          table cannot silently re-align the wrong column. */
       if (col.left) classes.push("bt-th-left");
+      if (col.est) classes.push("bt-th-est");
       html += '<th class="' + classes.join(" ") + '" data-col="' + col.key + '">' +
         escapeHTML(col.label) +
+        (col.est ? ' <span class="bt-est-badge">≈ ' + escapeHTML(S.estBadge) + "</span>" : "") +
         (col.at128 ? ' <span class="bt-at128" title="' + escapeHTML(S.at128Title) + '">' + escapeHTML(S.at128) + "</span>" : "") +
         (col.t ? tip(col.t) : "") + "</th>";
     });
@@ -2140,13 +2247,13 @@
         html += '<div class="bt-detail-content bt-visible">';
         /* Opened row: every element in a box of one style
            with one heading style that says what it shows and whether it is
-           measured or estimated. Top: the measured sweep with the speed
-           preview of its framed row, beside the estimates by prompt length
-           and their explanation. Bottom: the measured chart beside capacity
-           and the results explained. */
+           measured or estimated. Top: one box, the measured sweep with the
+           estimate calculator under it on the left, and the speed preview of
+           the framed row or estimate on the right. Bottom: the measured
+           chart beside capacity and the results explained. */
         html += '<div class="bt-od-top">';
         html += '<div class="bt-box bt-od-box">' + boxHead(S.sweepCaption, S.sweepSub, "<p>" + escapeHTML(S.sweepNote) + "</p>");
-        html += '<div class="bt-od-body"><div class="bt-sweep" data-row="' + escapeHTML(entry.id) + '">';
+        html += '<div class="bt-od-split"><div class="bt-od-left"><div class="bt-sweep" data-row="' + escapeHTML(entry.id) + '">';
         html += '<table class="bt-detail-table bt-od-table"><thead><tr>';
         html += "<th>" + escapeHTML(S.detailC) + "</th><th>" + escapeHTML(S.detailTtft) +
                 "</th><th>" + escapeHTML(S.detailTps) + '</th><th class="bt-sweep-status">' + escapeHTML(S.detailStatus) + "</th>";
@@ -2176,11 +2283,11 @@
         });
 
         html += "</tbody></table></div>";
-        /* The speed preview plays the framed row of the table above it, in
+        html += calcBox(entry) + "</div>";
+        /* The speed preview plays the framed row or estimate beside it, in
            the same box, so the number turns into something the reader can
            feel and the link to that row is visible. */
         html += previewBox() + "</div></div>";
-        html += estBox(entry);
         html += "</div>";
 
         /* Bottom: the measured chart on the left, filling the height of the
@@ -2463,7 +2570,7 @@
     for (var id in expanded) if (expanded.hasOwnProperty(id) && expanded[id]) open.push(id);
     return {
       devices: state.devices.slice(), quants: state.quants.slice(), mtp: state.mtp, measured: state.measured,
-      concurrency: state.concurrency, length: state.length, sortCol: sortCol, sortDir: sortDir, expanded: open,
+      concurrency: state.concurrency, length: state.length, calcLen: state.calcLen, sortCol: sortCol, sortDir: sortDir, expanded: open,
       config: JSON.parse(JSON.stringify(config)), sliders: sliders, models: models,
       search: container.querySelector("#bt-model-search").value,
       targetsOpen: !container.querySelector("#bt-targets-body").hidden
@@ -2478,6 +2585,7 @@
       paintMeasured(container);
       state.length = estimates && s.length && estimates.lengths.indexOf(s.length) > -1 ? s.length : 128;
       paintLength(container);
+      state.calcLen = typeof s.calcLen === "number" && s.calcLen > 0 ? s.calcLen : null;
       if (s.sortCol) { sortCol = s.sortCol; sortDir = s.sortDir || "desc"; }
       repaint.device(); repaint.quant();
       container.querySelectorAll("[data-mtp]").forEach(function (b) {

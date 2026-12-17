@@ -565,7 +565,7 @@ def appendices(x, text):
 import estimator_validation as ev  # noqa: E402
 
 TEST_NAME = {'T1': ('Gemma-4-31B NVFP4', 'dense'), 'T2': ('Qwen3-4B NVFP4', 'dense'), 'T3': ('Muse-Glimmer-30B BF16', 'dense'),
-             'T4': ('Gemma-4-26B-A4B BF16', 'MoE'), 'T5': ('Qwen3.6-35B-A3B FP8', 'MoE'), 'T6': ('gpt-oss-120b MXFP4', 'MoE'),
+             'T4': ('Gemma-4-26B-A4B FP16', 'MoE'), 'T5': ('Qwen3.6-35B-A3B FP8', 'MoE'), 'T6': ('gpt-oss-120b MXFP4', 'MoE'),
              'T7': ('Gemma-4-31B NVFP4, TP2', 'dense'), 'T8': ('Qwen3.5-397B-A17B INT4, TP4', 'MoE'),
              'T9': ('GLM-5.3-Flash FP8, TP4', 'MoE'), 'T10': ('Qwen3-Coder-30B-A3B NVFP4', 'MoE')}
 LR = math.log(1.2)
@@ -711,7 +711,7 @@ def second_batch_tables(x, text):
             grid = [0.02 * 1.01 ** i for i in range(460)]
             e = min(grid, key=lambda v: sum(q * q for q in le.ttft_residuals([c], dict(s['eff'], moe=v))))
             rate = e * m.dev['peak']['bf16']
-            alone.append((rate, f"| {name(c['key'])} | {m.q.replace('FP16', 'BF16') if m.q == 'FP16' else m.q} | {rate / 1e12:.0f} TFLOP/s | {rate / m.dev['peak'][le.dtype_of(m.q)]:.0%} |"))
+            alone.append((rate, f"| {name(c['key'])} | {m.q} | {rate / 1e12:.0f} TFLOP/s | {rate / m.dev['peak'][le.dtype_of(m.q)]:.0%} |"))
     text = _put(text, 'MOE_RATE_TABLE', rows + [r for _, r in sorted(alone)])
     rows = ['| MoE compute rate | Share of cells within ×1.2 | Median error | Middle 80% of measured ÷ predicted |', '| --- | ---: | ---: | --- |']
     for one, label in ((False, "a share of each format's own peak (as v1.0)"), (True, 'one rate for every format (v1.1)')):
@@ -751,7 +751,7 @@ def worked_example(x, text):
     held = sum(K * b for K, b in m.kv_held) - 192 * sum(b for _, b in m.kv_held)
     rows = ['| Step | At 128 tokens | At 16,384 tokens |', '| --- | ---: | ---: |'] + [f"| {l} | {ms(g(128))} | {ms(g(n))} |" for l, g in parts]
     rows += [f"| **Modelled prefill** | **{ms(tot[0])}** | **{ms(tot[1])}** |",
-             f"| **TTFT** = measured {a['ttft_ms']:.0f} ms + ({tot[1] * 1e3:,.0f} − {tot[0] * 1e3:,.0f}) ms | {a['ttft_ms']:.0f} ms (measured) | **{ttft:,.0f} ms** (range {q['ttft_lo'] / 1e3:.1f} to {q['ttft_hi'] / 1e3:.1f} s) |",
+             f"| **TTFT** = measured {a['ttft_ms']:.1f} ms + ({tot[1] * 1e3:,.1f} − {tot[0] * 1e3:,.1f}) ms | {a['ttft_ms']:.0f} ms (measured) | **{ttft:,.0f} ms** (range {q['ttft_lo'] / 1e3:.1f} to {q['ttft_hi'] / 1e3:.1f} s) |",
              f"| Cache read added per token: {m.kv_traffic_per_token * (n + 128 - 192) / 1e9:.2f} GB on full layers and {held / 1e9:.2f} GB until the windows are full ÷ (273 GB/s × {S['eff_kv']['dense']:.3f}) | — | {dkv:.2f} ms |",
              f"| **TPS** = 1 ÷ (measured {a['itl_ms']:.2f} ms + {dkv:.2f} ms) | {1000 / a['itl_ms']:.1f} tok/s (measured) | **{q['tps']} tok/s** (range {q['tps_lo']} to {q['tps_hi']}) |"]
     return _put(text, 'WORKED_EXAMPLE', rows)

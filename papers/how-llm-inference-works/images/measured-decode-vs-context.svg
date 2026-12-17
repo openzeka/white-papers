@@ -903,7 +903,7 @@ L 566.795136 188.803404
     </g>
    </g>
    <g id="text_17">
-    <text style="font-size: 7.6px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(452.751341 55.372547)" font-size="7.6" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">NVFP4 · SGLang + DFlash2</text>
+    <text style="font-size: 7.6px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(452.751341 55.372547)" font-size="7.6" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">NVFP4 · SGLang, DFlash2 off</text>
     <text style="font-size: 7.6px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(452.751341 64.494625)" font-size="7.6" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">1 Spark</text>
    </g>
    <g id="text_18">
@@ -1100,7 +1100,7 @@ L 694.524187 188.803404
     </g>
    </g>
    <g id="text_20">
-    <text style="font-size: 7.6px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(580.480392 55.372547)" font-size="7.6" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">NVFP4 · SGLang + MTP</text>
+    <text style="font-size: 7.6px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(580.480392 55.372547)" font-size="7.6" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">NVFP4 · SGLang, MTP off</text>
     <text style="font-size: 7.6px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(580.480392 64.494625)" font-size="7.6" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">1 Spark</text>
    </g>
    <g id="text_21">
@@ -1318,7 +1318,7 @@ L 183.607983 407.064
     </g>
    </g>
    <g id="text_35">
-    <text style="font-size: 7.6px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(69.564187 273.633143)" font-size="7.6" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">MXFP8 · vLLM + DSpark</text>
+    <text style="font-size: 7.6px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(69.564187 273.633143)" font-size="7.6" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">MXFP8 · vLLM, DSpark off</text>
     <text style="font-size: 7.6px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(69.564187 282.755221)" font-size="7.6" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">1 Spark</text>
    </g>
    <g id="text_36">
@@ -1530,7 +1530,7 @@ L 311.337034 407.064
     </g>
    </g>
    <g id="text_43">
-    <text style="font-size: 7.6px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(197.293239 273.633143)" font-size="7.6" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">FP4 · vLLM + DFlash</text>
+    <text style="font-size: 7.6px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(197.293239 273.633143)" font-size="7.6" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">FP4 · vLLM, DFlash off</text>
     <text style="font-size: 7.6px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(197.293239 282.755221)" font-size="7.6" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">2 Sparks, TP2</text>
    </g>
    <g id="text_44">
@@ -1732,7 +1732,7 @@ L 439.066085 407.064
     </g>
    </g>
    <g id="text_51">
-    <text style="font-size: 7.6px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(325.02229 273.633143)" font-size="7.6" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">FP4 · vLLM + DFlash</text>
+    <text style="font-size: 7.6px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(325.02229 273.633143)" font-size="7.6" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">FP4 · vLLM, DFlash off</text>
     <text style="font-size: 7.6px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(325.02229 282.755221)" font-size="7.6" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">4 Sparks, TP4</text>
    </g>
    <g id="text_52">
@@ -1929,7 +1929,7 @@ L 566.795136 407.064
     </g>
    </g>
    <g id="text_59">
-    <text style="font-size: 7.6px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(452.751341 273.633143)" font-size="7.6" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">NVFP4 · vLLM + DSpark</text>
+    <text style="font-size: 7.6px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(452.751341 273.633143)" font-size="7.6" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">NVFP4 · vLLM, DSpark off</text>
     <text style="font-size: 7.6px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(452.751341 282.755221)" font-size="7.6" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">4 Sparks, TP4</text>
    </g>
    <g id="text_60">
@@ -2126,7 +2126,7 @@ L 694.524187 407.064
     </g>
    </g>
    <g id="text_67">
-    <text style="font-size: 7.6px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(580.480392 273.633143)" font-size="7.6" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">FP8 · vLLM + DSpark</text>
+    <text style="font-size: 7.6px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(580.480392 273.633143)" font-size="7.6" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">FP8 · vLLM, DSpark off</text>
     <text style="font-size: 7.6px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(580.480392 282.755221)" font-size="7.6" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">4 Sparks, TP4</text>
    </g>
    <g id="text_68">
