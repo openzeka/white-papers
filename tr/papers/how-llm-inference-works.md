@@ -1880,7 +1880,7 @@ Model boyutları ve katman türleri, model yayıncılarının bu yapılandırma 
 <!-- APPENDIX_B -->
 
 
-Tahmin modelinin kullandığı bütün hücreler, tekrarlar dahil, kaynaktaki sırasıyla. Koşu kayıtlarında kullanılmayan hücreler de var: 2 Aralık'ta farklı uzunluklarda kabulü ölçen ve prompt token'larının %7–27'si önbellekten karşılanan seri (Bölüm 8.3), bir belge hücresi daha ve birkaç 128 token tekrarı. Tek kullanıcı; her değer iki veya üç isteğin ortalaması (aralarındaki fark Bölüm 8.4'te ve koşu kayıtlarında). Dolgulu, gerçek belgeli ve kodlu prompt'ları Bölüm 8.2'de anlatıyoruz; 128 token'lık köprü ölçümü, satırın kendi derlemesinde benzersiz ön ekle alınan ölçümdür (Bölüm 8.5). Çizgi, değerin ölçülmediğini veya nedeni kaynak kaydında tutularak dışarıda bırakıldığını gösterir. Decode hızı, 1000 ÷ milisaniye cinsinden kayıtlı ITL'dir.
+Tahmin modelinin kullandığı bütün hücreler, tekrarlar dahil, kaynaktaki sırasıyla. Koşu kayıtlarında kullanılmayan hücreler de var: 2 Aralık'ta farklı uzunluklarda kabulü ölçen ve prompt token'larının %6–27'si önbellekten karşılanan seri (Bölüm 8.3), bir belge hücresi daha ve birkaç 128 token tekrarı. Tek kullanıcı; her değer iki veya üç isteğin ortalaması (aralarındaki fark Bölüm 8.4'te ve koşu kayıtlarında). Dolgulu, gerçek belgeli ve kodlu prompt'ları Bölüm 8.2'de anlatıyoruz; 128 token'lık köprü ölçümü, satırın kendi derlemesinde benzersiz ön ekle alınan ölçümdür (Bölüm 8.5). Çizgi, değerin ölçülmediğini veya nedeni kaynak kaydında tutularak dışarıda bırakıldığını gösterir. Decode hızı, 1000 ÷ milisaniye cinsinden kayıtlı ITL'dir.
 
 | Yapılandırma | Prompt token sayısı | Yanıt token sayısı | Spekülasyon | Prompt | KV cache | TTFT (ms) | Decode (tok/s) |
 | --- | ---: | ---: | --- | --- | --- | ---: | ---: |
