@@ -108,9 +108,13 @@ def label(c, rec):
                 short=f"{c['model']} · {c['quantization']} · {eng} · {dev}")
 
 
-def panel_title(ax, c, extra=""):
+def panel_title(ax, c, extra="", draft_off=False):
     ax.set_title(c["label"]["model"], fontsize=9.6, pad=27, loc="left")
-    ax.text(0, 1.015, c["label"]["detail"] + extra, transform=ax.transAxes, fontsize=7.6,
+    detail = c["label"]["detail"]
+    if draft_off and c.get("spec_method"):
+        # the panel plots speculation-off cells only: name the draft as off
+        detail = detail.replace(f" + {c['spec_method']}", f", {c['spec_method']} off")
+    ax.text(0, 1.015, detail + extra, transform=ax.transAxes, fontsize=7.6,
             color=INK2, va="bottom", ha="left")
 
 
@@ -204,7 +208,7 @@ def fig_decode(cfgs):
         ax.set_yticks([0, 10, 20, 30, 40, 50])
         ax.set_yticklabels(["0", "+10%", "+20%", "+30%", "+40%", "+50%"])
         kv = c.get("kv_cache_dtype", "").upper()
-        panel_title(ax, c)
+        panel_title(ax, c, draft_off=True)
         ax.text(0.03, 0.95, f"KV cache {kv}\nbase {b['itl']:.1f} ms at {k_tokens(b['n'] + b['out'] / 2)}",
                 transform=ax.transAxes, fontsize=7.6, color=INK, va="top", ha="left")
     fig.supxlabel("context: prompt + half the answer (engine-counted tokens)", fontsize=8.8, color=INK2, y=0.03)
@@ -369,7 +373,8 @@ def fig_validation_by_config(cfgs, checks):
     n = len(cfgs)
     lo_all, hi_all = 1, 1
     for ax, (metric, title) in zip(axes, panels):
-        ax.axvspan(1 / 1.2, 1.2, color=GREY, alpha=0.15, lw=0, zorder=0)
+        # above the row stripes (zorder 0), below the unity line and the points
+        ax.axvspan(1 / 1.2, 1.2, color=GREY, alpha=0.15, lw=0, zorder=0.5)
         ax.axvline(1, color=INK2, lw=0.9, zorder=1)
         for i in range(n):
             if i % 2:

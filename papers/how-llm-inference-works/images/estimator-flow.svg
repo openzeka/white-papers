@@ -29,284 +29,281 @@ z
   </g>
   <g id="axes_1">
    <g id="patch_2">
-    <path d="M 18.918 90.36 
-L 129.402 90.36 
-Q 135.54 90.36 135.54 84.2616 
-L 135.54 24.3864 
-Q 135.54 18.288 129.402 18.288 
-L 18.918 18.288 
-Q 12.78 18.288 12.78 24.3864 
-L 12.78 84.2616 
-Q 12.78 90.36 18.918 90.36 
+    <path d="M 18.918 95.904 
+L 129.402 95.904 
+Q 135.54 95.904 135.54 89.8056 
+L 135.54 18.8424 
+Q 135.54 12.744 129.402 12.744 
+L 18.918 12.744 
+Q 12.78 12.744 12.78 18.8424 
+L 12.78 89.8056 
+Q 12.78 95.904 18.918 95.904 
 z
 " clip-path="url(#p2cd1a91f79)" style="fill: #eef5fd; stroke: #257de0; stroke-width: 1.5; stroke-linejoin: miter" fill="#eef5fd" stroke="#257de0" stroke-width="1.5" stroke-linejoin="miter"/>
    </g>
    <g id="patch_3">
-    <path d="M 18.918 181.836 
-L 129.402 181.836 
-Q 135.54 181.836 135.54 175.7376 
-L 135.54 115.8624 
-Q 135.54 109.764 129.402 109.764 
-L 18.918 109.764 
-Q 12.78 109.764 12.78 115.8624 
-L 12.78 175.7376 
-Q 12.78 181.836 18.918 181.836 
+    <path d="M 18.918 179.064 
+L 129.402 179.064 
+Q 135.54 179.064 135.54 172.9656 
+L 135.54 118.6344 
+Q 135.54 112.536 129.402 112.536 
+L 18.918 112.536 
+Q 12.78 112.536 12.78 118.6344 
+L 12.78 172.9656 
+Q 12.78 179.064 18.918 179.064 
 z
 " clip-path="url(#p2cd1a91f79)" style="fill: #ffffff; stroke: #9a9a9a; stroke-width: 1.5; stroke-linejoin: miter" fill="#ffffff" stroke="#9a9a9a" stroke-width="1.5" stroke-linejoin="miter"/>
    </g>
    <g id="patch_4">
-    <path d="M 18.918 273.312 
-L 129.402 273.312 
-Q 135.54 273.312 135.54 267.2136 
-L 135.54 207.3384 
-Q 135.54 201.24 129.402 201.24 
-L 18.918 201.24 
-Q 12.78 201.24 12.78 207.3384 
-L 12.78 267.2136 
-Q 12.78 273.312 18.918 273.312 
+    <path d="M 18.918 262.224 
+L 129.402 262.224 
+Q 135.54 262.224 135.54 256.1256 
+L 135.54 201.7944 
+Q 135.54 195.696 129.402 195.696 
+L 18.918 195.696 
+Q 12.78 195.696 12.78 201.7944 
+L 12.78 256.1256 
+Q 12.78 262.224 18.918 262.224 
 z
 " clip-path="url(#p2cd1a91f79)" style="fill: #ffffff; stroke: #9a9a9a; stroke-width: 1.5; stroke-linejoin: miter" fill="#ffffff" stroke="#9a9a9a" stroke-width="1.5" stroke-linejoin="miter"/>
    </g>
    <g id="patch_5">
-    <path d="M 169.578 187.38 
-L 288.432 187.38 
-Q 294.57 187.38 294.57 181.2816 
-L 294.57 110.3184 
-Q 294.57 104.22 288.432 104.22 
-L 169.578 104.22 
-Q 163.44 104.22 163.44 110.3184 
-L 163.44 181.2816 
-Q 163.44 187.38 169.578 187.38 
+    <path d="M 163.998 206.784 
+L 274.482 206.784 
+Q 280.62 206.784 280.62 200.6856 
+L 280.62 90.9144 
+Q 280.62 84.816 274.482 84.816 
+L 163.998 84.816 
+Q 157.86 84.816 157.86 90.9144 
+L 157.86 200.6856 
+Q 157.86 206.784 163.998 206.784 
 z
 " clip-path="url(#p2cd1a91f79)" style="fill: #ffffff; stroke: #ec4647; stroke-width: 1.5; stroke-linejoin: miter" fill="#ffffff" stroke="#ec4647" stroke-width="1.5" stroke-linejoin="miter"/>
    </g>
    <g id="patch_6">
-    <path d="M 325.818 101.448 
-L 441.882 101.448 
-Q 448.02 101.448 448.02 95.3496 
-L 448.02 24.3864 
-Q 448.02 18.288 441.882 18.288 
-L 325.818 18.288 
-Q 319.68 18.288 319.68 24.3864 
-L 319.68 95.3496 
-Q 319.68 101.448 325.818 101.448 
+    <path d="M 309.078 79.272 
+L 464.202 79.272 
+Q 470.34 79.272 470.34 73.1736 
+L 470.34 18.8424 
+Q 470.34 12.744 464.202 12.744 
+L 309.078 12.744 
+Q 302.94 12.744 302.94 18.8424 
+L 302.94 73.1736 
+Q 302.94 79.272 309.078 79.272 
 z
 " clip-path="url(#p2cd1a91f79)" style="fill: #ffffff; stroke: #f47230; stroke-width: 1.5; stroke-linejoin: miter" fill="#ffffff" stroke="#f47230" stroke-width="1.5" stroke-linejoin="miter"/>
    </g>
    <g id="patch_7">
-    <path d="M 325.818 273.312 
-L 441.882 273.312 
-Q 448.02 273.312 448.02 267.2136 
-L 448.02 196.2504 
-Q 448.02 190.152 441.882 190.152 
-L 325.818 190.152 
-Q 319.68 190.152 319.68 196.2504 
-L 319.68 267.2136 
-Q 319.68 273.312 325.818 273.312 
+    <path d="M 309.078 162.432 
+L 464.202 162.432 
+Q 470.34 162.432 470.34 156.3336 
+L 470.34 102.0024 
+Q 470.34 95.904 464.202 95.904 
+L 309.078 95.904 
+Q 302.94 95.904 302.94 102.0024 
+L 302.94 156.3336 
+Q 302.94 162.432 309.078 162.432 
 z
 " clip-path="url(#p2cd1a91f79)" style="fill: #ffffff; stroke: #00b894; stroke-width: 1.5; stroke-linejoin: miter" fill="#ffffff" stroke="#00b894" stroke-width="1.5" stroke-linejoin="miter"/>
    </g>
    <g id="patch_8">
-    <path d="M 482.058 101.448 
-L 586.962 101.448 
-Q 593.1 101.448 593.1 95.3496 
-L 593.1 24.3864 
-Q 593.1 18.288 586.962 18.288 
-L 482.058 18.288 
-Q 475.92 18.288 475.92 24.3864 
-L 475.92 95.3496 
-Q 475.92 101.448 482.058 101.448 
+    <path d="M 309.078 262.224 
+L 464.202 262.224 
+Q 470.34 262.224 470.34 256.1256 
+L 470.34 185.1624 
+Q 470.34 179.064 464.202 179.064 
+L 309.078 179.064 
+Q 302.94 179.064 302.94 185.1624 
+L 302.94 256.1256 
+Q 302.94 262.224 309.078 262.224 
 z
-" clip-path="url(#p2cd1a91f79)" style="fill: #eef5fd; stroke: #257de0; stroke-width: 1.5; stroke-linejoin: miter" fill="#eef5fd" stroke="#257de0" stroke-width="1.5" stroke-linejoin="miter"/>
+" clip-path="url(#p2cd1a91f79)" style="fill: #ffffff; stroke: #6a4ce2; stroke-width: 1.5; stroke-linejoin: miter" fill="#ffffff" stroke="#6a4ce2" stroke-width="1.5" stroke-linejoin="miter"/>
    </g>
    <g id="patch_9">
-    <path d="M 482.058 273.312 
-L 586.962 273.312 
-Q 593.1 273.312 593.1 267.2136 
-L 593.1 196.2504 
-Q 593.1 190.152 586.962 190.152 
-L 482.058 190.152 
-Q 475.92 190.152 475.92 196.2504 
-L 475.92 267.2136 
-Q 475.92 273.312 482.058 273.312 
+    <path d="M 498.798 79.272 
+L 586.962 79.272 
+Q 593.1 79.272 593.1 73.1736 
+L 593.1 18.8424 
+Q 593.1 12.744 586.962 12.744 
+L 498.798 12.744 
+Q 492.66 12.744 492.66 18.8424 
+L 492.66 73.1736 
+Q 492.66 79.272 498.798 79.272 
 z
 " clip-path="url(#p2cd1a91f79)" style="fill: #eef5fd; stroke: #257de0; stroke-width: 1.5; stroke-linejoin: miter" fill="#eef5fd" stroke="#257de0" stroke-width="1.5" stroke-linejoin="miter"/>
    </g>
    <g id="patch_10">
-    <path d="M 325.818 177.9552 
-L 441.882 177.9552 
-Q 448.02 177.9552 448.02 171.8568 
-L 448.02 119.7432 
-Q 448.02 113.6448 441.882 113.6448 
-L 325.818 113.6448 
-Q 319.68 113.6448 319.68 119.7432 
-L 319.68 171.8568 
-Q 319.68 177.9552 325.818 177.9552 
+    <path d="M 498.798 206.784 
+L 586.962 206.784 
+Q 593.1 206.784 593.1 200.6856 
+L 593.1 146.3544 
+Q 593.1 140.256 586.962 140.256 
+L 498.798 140.256 
+Q 492.66 140.256 492.66 146.3544 
+L 492.66 200.6856 
+Q 492.66 206.784 498.798 206.784 
 z
-" clip-path="url(#p2cd1a91f79)" style="fill: #ffffff; stroke: #6a4ce2; stroke-width: 1.5; stroke-linejoin: miter" fill="#ffffff" stroke="#6a4ce2" stroke-width="1.5" stroke-linejoin="miter"/>
+" clip-path="url(#p2cd1a91f79)" style="fill: #eef5fd; stroke: #257de0; stroke-width: 1.5; stroke-linejoin: miter" fill="#eef5fd" stroke="#257de0" stroke-width="1.5" stroke-linejoin="miter"/>
    </g>
    <g id="text_1">
-    <text style="font-weight: 700; font-size: 9.8px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="74.16" y="34.694086" transform="rotate(-0 74.16 34.694086)" font-weight="700" font-size="9.8" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" text-anchor="middle" fill="#191919">Measured row</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="74.16" y="28.647647" transform="rotate(-0 74.16 28.647647)" font-weight="700" font-size="10" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" text-anchor="middle" fill="#191919">Measured row</text>
    </g>
    <g id="text_2">
-    <text style="font-size: 8.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(22.642031 56.255906)" font-size="8.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">128-token TTFT and TPS</text>
-    <text style="font-size: 8.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(30.065586 67.757469)" font-size="8.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">of this configuration,</text>
-    <text style="font-size: 8.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(55.630664 80.05657)" font-size="8.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">one user</text>
+    <text style="font-size: 9.2px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(31.264281 55.316912)" font-size="9.2" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">One user, 128/128</text>
+    <text style="font-size: 9.2px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(32.09875 68.287475)" font-size="9.2" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">TTFT₁₂₈ and TPS₁₂₈</text>
+    <text style="font-size: 9.2px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(40.438406 80.626256)" font-size="9.2" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">I₀ = 1 ÷ TPS₁₂₈</text>
    </g>
    <g id="text_3">
-    <text style="font-weight: 700; font-size: 9.8px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="74.16" y="126.170086" transform="rotate(-0 74.16 126.170086)" font-weight="700" font-size="9.8" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" text-anchor="middle" fill="#191919">Model files</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="74.16" y="128.439647" transform="rotate(-0 74.16 128.439647)" font-weight="700" font-size="10" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" text-anchor="middle" fill="#191919">Model files</text>
    </g>
    <g id="text_4">
-    <text style="font-size: 8.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(27.058711 146.908469)" font-size="8.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">layer shapes, experts,</text>
-    <text style="font-size: 8.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(38.274727 159.233469)" font-size="8.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">cache geometry,</text>
-    <text style="font-size: 8.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(41.286914 171.558469)" font-size="8.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">checkpoint size</text>
+    <text style="font-size: 9.2px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(22.152688 152.662225)" font-size="9.2" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">Layers, experts, cache</text>
+    <text style="font-size: 9.2px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(28.463313 165.082225)" font-size="9.2" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">and checkpoint size</text>
    </g>
    <g id="text_5">
-    <text style="font-weight: 700; font-size: 9.8px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="74.16" y="217.646086" transform="rotate(-0 74.16 217.646086)" font-weight="700" font-size="9.8" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" text-anchor="middle" fill="#191919">Datasheet</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="74.16" y="211.599647" transform="rotate(-0 74.16 211.599647)" font-weight="700" font-size="10" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" text-anchor="middle" fill="#191919">Datasheet</text>
    </g>
    <g id="text_6">
-    <text style="font-size: 8.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(20.551563 244.546969)" font-size="8.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">peak per number format,</text>
-    <text style="font-size: 8.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(14.430234 256.871969)" font-size="8.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">memory and link bandwidth</text>
+    <text style="font-size: 9.2px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(20.922906 235.822225)" font-size="9.2" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">Compute, memory and</text>
+    <text style="font-size: 9.2px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(40.30975 249.133475)" font-size="9.2" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">link bandwidth</text>
    </g>
    <g id="text_7">
-    <text style="font-weight: 700; font-size: 9.8px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="229.005" y="120.626086" transform="rotate(-0 229.005 120.626086)" font-weight="700" font-size="9.8" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" text-anchor="middle" fill="#191919">Does the model apply?</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="219.24" y="100.719647" transform="rotate(-0 219.24 100.719647)" font-weight="700" font-size="10" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" text-anchor="middle" fill="#191919">Deployment check</text>
    </g>
    <g id="text_8">
-    <text style="font-size: 8.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(183.353359 141.135773)" font-size="8.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">Not with host offload,</text>
-    <text style="font-size: 8.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(178.178984 153.070969)" font-size="8.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">expert parallelism or an</text>
-    <text style="font-size: 8.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(171.242188 165.395969)" font-size="8.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">unreadable layout: then no</text>
-    <text style="font-size: 8.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(174.555195 177.720969)" font-size="8.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">estimate, only the reason</text>
+    <text style="font-size: 9.2px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(170.863094 127.822225)" font-size="9.2" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">Stop for host offload,</text>
+    <text style="font-size: 9.2px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(176.130094 140.242225)" font-size="9.2" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">expert parallelism,</text>
+    <text style="font-size: 9.2px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(177.387906 152.662225)" font-size="9.2" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">unreadable layout</text>
+    <text style="font-size: 9.2px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(178.034063 165.973475)" font-size="9.2" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">or format conflict.</text>
+    <text style="font-size: 9.2px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(173.824344 178.393475)" font-size="9.2" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">Check that N + 256</text>
+    <text style="font-size: 9.2px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(167.083906 190.813475)" font-size="9.2" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">fits the model context.</text>
    </g>
    <g id="text_9">
-    <text style="font-weight: 700; font-size: 9.8px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="383.85" y="34.694086" transform="rotate(-0 383.85 34.694086)" font-weight="700" font-size="9.8" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" text-anchor="middle" fill="#191919">Added prefill time</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="386.64" y="28.647647" transform="rotate(-0 386.64 28.647647)" font-weight="700" font-size="10" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" text-anchor="middle" fill="#191919">Prefill change</text>
    </g>
    <g id="text_10">
-    <text style="font-size: 8.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(334.761836 54.813969)" font-size="8.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">projections + attention</text>
-    <text style="font-size: 8.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(347.426172 67.138969)" font-size="8.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">+ weight sweeps</text>
-    <text style="font-size: 8.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(344.720781 79.853773)" font-size="8.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">+ communication,</text>
-    <text style="font-size: 8.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(345.692969 92.612406)" font-size="8.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">at N minus at 128</text>
+    <text style="font-size: 9.2px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(342.214781 53.215225)" font-size="9.2" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">ΔP = P(N) − P(128)</text>
+    <text style="font-size: 9.2px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(332.717219 65.290225)" font-size="9.2" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">Five fitted prefill shares</text>
    </g>
    <g id="text_11">
-    <text style="font-weight: 700; font-size: 9.8px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="383.85" y="206.558086" transform="rotate(-0 383.85 206.558086)" font-weight="700" font-size="9.8" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" text-anchor="middle" fill="#191919">Added time per token</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="386.64" y="111.807647" transform="rotate(-0 386.64 111.807647)" font-weight="700" font-size="10" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" text-anchor="middle" fill="#191919">Plain ITL</text>
    </g>
    <g id="text_12">
-    <text style="font-size: 8.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(350.19 227.501406)" font-size="8.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">cache read at N</text>
-    <text style="font-size: 8.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(339.523828 239.392773)" font-size="8.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">minus at the anchor;</text>
-    <text style="font-size: 8.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(334.330195 251.327969)" font-size="8.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">speculative rows also a</text>
-    <text style="font-size: 8.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(330.748242 264.476406)" font-size="8.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">measured workload ratio</text>
+    <text style="font-size: 9.2px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(349.527344 136.375225)" font-size="9.2" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">I₀ + ΔKV(192, c)</text>
+    <text style="font-size: 9.2px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(332.968062 149.341475)" font-size="9.2" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">Dense or MoE KV share</text>
    </g>
    <g id="text_13">
-    <text style="font-weight: 700; font-size: 9.8px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="534.51" y="34.693703" transform="rotate(-0 534.51 34.693703)" font-weight="700" font-size="9.8" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" text-anchor="middle" fill="#191919">TTFT(N)</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="386.64" y="194.967647" transform="rotate(-0 386.64 194.967647)" font-weight="700" font-size="10" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" text-anchor="middle" fill="#191919">Speculative ITL</text>
    </g>
    <g id="text_14">
-    <text style="font-size: 8.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(501.842773 61.799906)" font-size="8.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">measured TTFT</text>
-    <text style="font-size: 8.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(490.62543 73.301469)" font-size="8.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">+ added prefill time,</text>
-    <text style="font-size: 8.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(493.733906 85.626469)" font-size="8.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">with its error range</text>
+    <text style="font-size: 9.2px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(319.641 221.291194)" font-size="9.2" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">I₀ × r ÷ ρ(N) + ΔKV(cᵣ, c) ÷ τ</text>
+    <text style="font-size: 9.2px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(332.968062 234.607475)" font-size="9.2" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">Dense or MoE KV share</text>
+    <text style="font-size: 9.2px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(342.144344 246.136225)" font-size="9.2" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">Inputs r, ρ, cᵣ and τ</text>
    </g>
    <g id="text_15">
-    <text style="font-weight: 700; font-size: 9.8px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="534.51" y="206.557703" transform="rotate(-0 534.51 206.557703)" font-weight="700" font-size="9.8" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" text-anchor="middle" fill="#191919">TPS(N)</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="542.88" y="28.647256" transform="rotate(-0 542.88 28.647256)" font-weight="700" font-size="10" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" text-anchor="middle" fill="#191919">TTFT(N)</text>
    </g>
    <g id="text_16">
-    <text style="font-size: 8.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(491.699219 233.163867)" font-size="8.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">1 ÷ (measured time</text>
-    <text style="font-size: 8.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(480.676445 245.165469)" font-size="8.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">per token + added time),</text>
-    <text style="font-size: 8.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(493.733906 257.490469)" font-size="8.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">with its error range</text>
+    <text style="font-size: 9.2px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="542.88" y="59.861506" transform="rotate(-0 542.88 59.861506)" font-size="9.2" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" text-anchor="middle" fill="#666666">TTFT₁₂₈ + ΔP</text>
    </g>
    <g id="text_17">
-    <text style="font-weight: 700; font-size: 9.8px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="383.85" y="130.050886" transform="rotate(-0 383.85 130.050886)" font-weight="700" font-size="9.8" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" text-anchor="middle" fill="#191919">Fitted on DGX Spark</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #191919" x="542.88" y="156.159256" transform="rotate(-0 542.88 156.159256)" font-weight="700" font-size="10" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" text-anchor="middle" fill="#191919">TPS(N)</text>
    </g>
    <g id="text_18">
-    <text style="font-size: 8.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(324.775664 153.460773)" font-size="8.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">seven effective efficiencies,</text>
-    <text style="font-size: 8.5px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; fill: #666666" transform="translate(346.166445 165.395969)" font-size="8.5" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" fill="#666666">speculative ratios</text>
+    <text style="font-size: 9.2px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="542.88" y="187.407287" transform="rotate(-0 542.88 187.407287)" font-size="9.2" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" text-anchor="middle" fill="#666666">1 ÷ ITL</text>
    </g>
    <g id="patch_11">
-    <path d="M 135.54 54.324 
-Q 163.44 78.7176 190.245805 102.15452 
+    <path d="M 136.395187 54.843242 
+Q 160.651255 69.570762 183.664952 83.543953 
 " style="fill: none; stroke: #666666; stroke-width: 1.3; stroke-linecap: round" fill="none" stroke="#666666" stroke-width="1.3" stroke-linecap="round"/>
-    <path d="M 188.466174 97.809072 
-L 190.245805 102.15452 
-L 185.701668 100.970956 
+    <path d="M 181.164773 79.569144 
+L 183.664952 83.543953 
+L 178.984998 83.159211 
 z
 " style="fill: #666666; stroke: #666666; stroke-width: 1.3; stroke-linecap: round" fill="#666666" stroke="#666666" stroke-width="1.3" stroke-linecap="round"/>
    </g>
    <g id="patch_12">
-    <path d="M 135.54 145.8 
-Q 148.932 145.8 160.870556 145.8 
+    <path d="M 136.539932 145.8 
+Q 146.698975 145.8 155.404575 145.8 
 " style="fill: none; stroke: #666666; stroke-width: 1.3; stroke-linecap: round" fill="none" stroke="#666666" stroke-width="1.3" stroke-linecap="round"/>
-    <path d="M 156.670556 143.7 
-L 160.870556 145.8 
-L 156.670556 147.9 
+    <path d="M 151.204575 143.7 
+L 155.404575 145.8 
+L 151.204575 147.9 
 z
 " style="fill: #666666; stroke: #666666; stroke-width: 1.3; stroke-linecap: round" fill="#666666" stroke="#666666" stroke-width="1.3" stroke-linecap="round"/>
    </g>
    <g id="patch_13">
-    <path d="M 135.54 237.276 
-Q 163.44 212.8824 190.245805 189.44548 
+    <path d="M 136.45649 228.555299 
+Q 160.652344 217.870965 183.518613 207.773745 
 " style="fill: none; stroke: #666666; stroke-width: 1.3; stroke-linecap: round" fill="none" stroke="#666666" stroke-width="1.3" stroke-linecap="round"/>
-    <path d="M 185.701668 190.629044 
-L 190.245805 189.44548 
-L 188.466174 193.790928 
+    <path d="M 178.828238 207.549279 
+L 183.518613 207.773745 
+L 180.524815 211.391365 
 z
 " style="fill: #666666; stroke: #666666; stroke-width: 1.3; stroke-linecap: round" fill="#666666" stroke="#666666" stroke-width="1.3" stroke-linecap="round"/>
    </g>
    <g id="patch_14">
-    <path d="M 294.57 123.624 
-Q 306.567 106.992 317.713721 91.538781 
+    <path d="M 280.994634 100.517458 
+Q 291.780465 73.726845 302.023483 48.284509 
 " style="fill: none; stroke: #666666; stroke-width: 1.3; stroke-linecap: round" fill="none" stroke="#666666" stroke-width="1.3" stroke-linecap="round"/>
-    <path d="M 313.553525 93.716571 
-L 317.713721 91.538781 
-L 316.959835 96.173612 
+    <path d="M 298.506871 51.396332 
+L 302.023483 48.284509 
+L 302.402974 52.964892 
 z
 " style="fill: #666666; stroke: #666666; stroke-width: 1.3; stroke-linecap: round" fill="#666666" stroke="#666666" stroke-width="1.3" stroke-linecap="round"/>
    </g>
    <g id="patch_15">
-    <path d="M 294.57 167.976 
-Q 306.567 184.608 317.713721 200.061219 
+    <path d="M 281.516396 139.810693 
+Q 291.779694 134.712152 300.741316 130.260249 
 " style="fill: none; stroke: #666666; stroke-width: 1.3; stroke-linecap: round" fill="none" stroke="#666666" stroke-width="1.3" stroke-linecap="round"/>
-    <path d="M 316.959835 195.426388 
-L 317.713721 200.061219 
-L 313.553525 197.883429 
+    <path d="M 296.045589 130.248116 
+L 300.741316 130.260249 
+L 297.914173 134.009551 
 z
 " style="fill: #666666; stroke: #666666; stroke-width: 1.3; stroke-linecap: round" fill="#666666" stroke="#666666" stroke-width="1.3" stroke-linecap="round"/>
    </g>
    <g id="patch_16">
-    <path d="M 383.85 113.0904 
-Q 383.85 107.8236 383.85 104.010244 
+    <path d="M 281.21124 190.95971 
+Q 291.779873 205.397827 301.490013 218.663131 
 " style="fill: none; stroke: #666666; stroke-width: 1.3; stroke-linecap: round" fill="none" stroke="#666666" stroke-width="1.3" stroke-linecap="round"/>
-    <path d="M 381.75 108.210244 
-L 383.85 104.010244 
-L 385.95 108.210244 
+    <path d="M 300.703767 214.03368 
+L 301.490013 218.663131 
+L 297.314705 216.514458 
 z
 " style="fill: #666666; stroke: #666666; stroke-width: 1.3; stroke-linecap: round" fill="#666666" stroke="#666666" stroke-width="1.3" stroke-linecap="round"/>
    </g>
    <g id="patch_17">
-    <path d="M 383.85 178.5096 
-Q 383.85 183.7764 383.85 187.589756 
+    <path d="M 471.339932 46.008 
+Q 481.498975 46.008 490.204575 46.008 
 " style="fill: none; stroke: #666666; stroke-width: 1.3; stroke-linecap: round" fill="none" stroke="#666666" stroke-width="1.3" stroke-linecap="round"/>
-    <path d="M 385.95 183.389756 
-L 383.85 187.589756 
-L 381.75 183.389756 
+    <path d="M 486.004575 43.908 
+L 490.204575 46.008 
+L 486.004575 48.108 
 z
 " style="fill: #666666; stroke: #666666; stroke-width: 1.3; stroke-linecap: round" fill="#666666" stroke="#666666" stroke-width="1.3" stroke-linecap="round"/>
    </g>
    <g id="patch_18">
-    <path d="M 448.02 59.868 
-Q 461.412 59.868 473.350556 59.868 
+    <path d="M 471.051123 129.874535 
+Q 481.500777 140.256772 490.91937 149.6146 
 " style="fill: none; stroke: #666666; stroke-width: 1.3; stroke-linecap: round" fill="none" stroke="#666666" stroke-width="1.3" stroke-linecap="round"/>
-    <path d="M 469.150556 57.768 
-L 473.350556 59.868 
-L 469.150556 61.968 
+    <path d="M 489.420037 145.164656 
+L 490.91937 149.6146 
+L 486.459815 148.1441 
 z
 " style="fill: #666666; stroke: #666666; stroke-width: 1.3; stroke-linecap: round" fill="#666666" stroke="#666666" stroke-width="1.3" stroke-linecap="round"/>
    </g>
    <g id="patch_19">
-    <path d="M 448.02 231.732 
-Q 461.412 231.732 473.350556 231.732 
+    <path d="M 471.007529 219.897875 
+Q 481.499409 208.17066 491.022186 197.526653 
 " style="fill: none; stroke: #666666; stroke-width: 1.3; stroke-linecap: round" fill="none" stroke="#666666" stroke-width="1.3" stroke-linecap="round"/>
-    <path d="M 469.150556 229.632 
-L 473.350556 231.732 
-L 469.150556 233.832 
+    <path d="M 486.656714 199.256582 
+L 491.022186 197.526653 
+L 489.786846 202.056988 
 z
 " style="fill: #666666; stroke: #666666; stroke-width: 1.3; stroke-linecap: round" fill="#666666" stroke="#666666" stroke-width="1.3" stroke-linecap="round"/>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 9.1px; font-family: 'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #666666" x="302.94" y="281.220223" transform="rotate(-0 302.94 281.220223)" font-size="9.1" font-family="'Inter', 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif" text-anchor="middle" fill="#666666">For a 256-token answer, c = N + 128. ΔKV counts only growth in cache read time. Apply error factors to the results.</text>
    </g>
   </g>
  </g>

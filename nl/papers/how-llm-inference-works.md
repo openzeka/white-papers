@@ -12,7 +12,7 @@ description: >-
   uit de LLM Inference Benchmark Explorer doortrekt naar prompts tot 64K tokens, met metingen met lange prompts
   op DGX Spark en een test op modellen waarop het schattingsmodel niet is gefit.
 permalink: /papers/how-llm-inference-works/
-last_modified_date: 2026-12-15
+last_modified_date: 2026-12-16
 toc: true
 ---
 
@@ -37,7 +37,7 @@ toc: true
 
 ## Managementsamenvatting
 
-De [LLM Inference Benchmark Explorer]({{ '/llm-inference-benchmarks/' | relative_url }}) meet meer dan 150 configuraties met één korte workload: nominale prompts van 128 tokens en antwoorden van 128 tokens, bij 1 tot 64 gebruikers. In productie komen er documenten van 16K tokens, codebases van 32K tokens en agentgeschiedenissen van 64K tokens binnen. Hoe lang duurt het dan voordat een configuratie begint te antwoorden, hoe snel antwoordt ze, en hoeveel daarvan kan een korte benchmark vertellen?
+De [LLM Inference Benchmark Explorer]({{ '/llm-inference-benchmarks/' | relative_url }}) meet meer dan 150 configuraties met één korte workload: nominale prompts van 128 tokens en antwoorden van 128 tokens, bij één gebruiker en bij telkens verdubbelde aantallen gebruikers, tot 64 in de standaardreeks. In productie komen er documenten van 16K tokens, codebases van 32K tokens en agentgeschiedenissen van 64K tokens binnen. Hoe lang duurt het dan voordat een configuratie begint te antwoorden, hoe snel antwoordt ze, en hoeveel daarvan kan een korte benchmark vertellen?
 
 **Het antwoord in één alinea.** Een korte benchmark is een sterk vertrekpunt om de gewone decodesnelheid bij een langere context te schatten, vooral wanneer de benchmark en de deployment dezelfde build van de engine gebruiken. De tijd tot het eerste token is moeilijker te schatten, omdat prefill bij lange prompts afhangt van effectieve rekensnelheden die een korte prompt slecht in beeld brengt. Het schattingsmodel volgt voor verscheidene modellen hoe de TTFT met de promptlengte schaalt, en één extra meting bij 16K tokens maakt het bij langere prompts een stuk nauwkeuriger.
 
@@ -54,14 +54,14 @@ Zo deed v1.0 het op de negen nieuwe modellen. "Binnen ×1.2" betekent dat meting
 | Gewone decodesnelheid | 28 van 31 binnen ×1.2 | 16 van 31 |
 | Speculatieve decodesnelheid | 11 van 13 | 3 van 13 |
 | TTFT, 1K tot 64K tokens | 5 van 44 | 4 van 44 |
-| TTFT boven 20K tokens, plus één gemeten prompt van 16K | 11 van 14 (0 van 14 zonder) | — |
+| TTFT boven 20K tokens, plus één meting bij 16K | 11 van 14 (0 van 14 zonder) | — |
 
 - **De gewone decodesnelheid laat zich overdragen vanuit een korte benchmark onder dezelfde omstandigheden.** De gemeten rij doet het meeste werk, en haar leeftijd doet ertoe: met de huidige builds van de engines decodeerde het ene model 31% sneller dan zijn gepubliceerde rij en een ander 1.7 keer zo traag.
-- **De TTFT is minder voorspelbaar dan de decodesnelheid.** Het schattingsmodel gaf bij zes van de negen modellen bij benadering weer hoe de TTFT met de promptlengte schaalt, maar verschillen in effectieve prefillprestaties beperkten de nauwkeurigheid van de absolute waarden: bij acht modellen was de schatting meestal te lang, tot vijf keer, en bij één te kort, tot 2.4 keer. Een vaste tijd per prompttoken kwam op een vergelijkbare nauwkeurigheid uit.
+- **De TTFT is minder voorspelbaar dan de decodesnelheid.** Het schattingsmodel gaf bij vijf van de negen modellen bij benadering weer hoe de TTFT met de promptlengte schaalt, maar verschillen in effectieve prefillprestaties beperkten de nauwkeurigheid van de absolute waarden: bij acht modellen was de schatting meestal te lang, tot vijf keer, en bij één te kort, tot 2.4 keer. Een vaste tijd per prompttoken kwam op een vergelijkbare nauwkeurigheid uit.
 - **Eén meting bij 16K tokens is de beste verbetering die we hebben getest.** Ze verlaagde de mediane voorspellingsfout bij langere prompts van ×2.27 naar ×1.10.
-- **Speculatieve decodering hangt af van de tekst.** Een correctie die op opgevulde prompts was gemeten, werkte op opgevulde prompts. Toegepast op documenten en code van een model dat buiten de fit was gehouden, deed ze het slechter dan helemaal geen correctie.
+- **Speculatieve decodering hangt af van de tekst.** Een correctie die uit andere modellen was gepoold, werkte op opgevulde prompts. Op documenten en code van een model dat buiten de fit was gehouden, deed dezelfde soort correctie, gepoold uit de documenten en code van andere modellen, het slechter dan helemaal geen correctie.
 
-**Wat er in v1.1 is veranderd.** v1.0 schaalde de prefillsnelheid van mixture-of-experts-modellen (MoE) met de hardwarepiek van hun gewichtsformaat, waardoor een FP4-model vier keer zoveel rekenkracht kreeg als een BF16-model. Over de configuraties die we hebben getest, bleek dat geen betrouwbare benadering. v1.1 gebruikt in plaats daarvan één effectieve snelheid voor alle formaten. Als elk model om de beurt buiten de fit blijft, komt daarmee 50% van de MoE-schattingen van de TTFT binnen ×1.2, in plaats van 23%. Voor dense modellen is dat aandeel 16%.
+**Wat er in v1.1 is veranderd.** v1.0 schaalde de prefillsnelheid van mixture-of-experts-modellen (MoE) met de hardwarepiek van hun gewichtsformaat, waardoor een FP4-model op DGX Spark vier keer zoveel rekenkracht kreeg als een BF16-model. Over de configuraties die we hebben getest, bleek dat geen betrouwbare benadering. v1.1 gebruikt in plaats daarvan één effectieve snelheid voor alle formaten. Als elk model om de beurt buiten de fit blijft, komt daarmee 50% van de MoE-schattingen van de TTFT binnen ×1.2, in plaats van 23%. Voor dense modellen is dat aandeel 16%.
 
 **Wat de metingen over DGX Spark laten zien** (eerste meetreeks, 1–7 december 2026):
 
@@ -78,7 +78,7 @@ Zo deed v1.0 het op de negen nieuwe modellen. "Binnen ×1.2" betekent dat meting
 
 ## 1. De vraag en de reikwijdte {#introduction}
 
-Elke rij van de Explorer is met hetzelfde protocol gemeten: nominale prompts van 128 tokens en antwoorden van 128 tokens, bij 1 tot 64 gelijktijdige gebruikers. Voor dat protocol is gekozen omdat het kort en herhaalbaar genoeg is om op elke combinatie van model, apparaat, gewichtsformaat, engine, parallellisme en speculatieve decodering te draaien. Het is niet gekozen om lange prompts te voorspellen.
+Elke rij van de Explorer is met hetzelfde protocol gemeten: nominale prompts van 128 tokens en antwoorden van 128 tokens, bij één gebruiker en bij telkens verdubbelde aantallen gelijktijdige gebruikers, tot 64 in de standaardreeks. Voor dat protocol is gekozen omdat het kort en herhaalbaar genoeg is om op elke combinatie van model, apparaat, gewichtsformaat, engine, parallellisme en speculatieve decodering te draaien. Het is niet gekozen om lange prompts te voorspellen.
 
 Een volledige reeks promptlengtes voor elke configuratie is niet haalbaar. Elke rij bevat echter al de werkelijke aanlooptijd van de configuratie en haar werkelijke tijd per token, met de engine, de kernels, de kwantisatie (quantisation) en de parallelle indeling inbegrepen. Deze studie onderzoekt hoe ver die twee getallen reiken: wat een benchmark van 128 tokens zegt over een contract van 16K tokens of een agentgeschiedenis van 64K tokens, wat hij niet kan zeggen, en wat de goedkoopste aanvullende meting zou zijn.
 
@@ -86,7 +86,7 @@ Een volledige reeks promptlengtes voor elke configuratie is niet haalbaar. Elke 
 
 | Product | Waarvoor het dient | Waarop het berust |
 | --- | --- | --- |
-| De metingen van de Explorer | Hoe snel een configuratie korte prompts beantwoordt, bij 1 tot 64 gebruikers | Meting |
+| De metingen van de Explorer | Hoe snel een configuratie korte prompts beantwoordt, vanaf één gebruiker en meer | Meting |
 | Het schattingsmodel voor lange prompts (sectie 7) | TTFT en decodesnelheid voor één gebruiker van een gemeten rij bij prompts van 1K tot 64K tokens | De eigen meting van de rij, de modelgeometrie, datasheets en efficiënties die op DGX Spark zijn gefit; getest op nieuwe modellen (sectie 10) |
 | De regime explorer (sectie 12.3) | Zien welke kostenpost domineert wanneer apparaat, model, gebruikers en context veranderen | Datasheets, afgeronde modelarchetypen en vermelde aannames; theoretisch |
 
@@ -161,10 +161,10 @@ Andere bronnen publiceren twee verschillende soorten snelheid, en alleen de eers
 
 ### 2.2. Wat een 128/128-rij meet
 
-De LLM Benchmark Tool werkt met een **gesloten lus**: C gebruikers die elk een nieuw verzoek sturen zodra het vorige klaar is. Op elk niveau van 1 tot 64 gebruikers voert de tool tien rondes uit met korte prompts over verschillende onderwerpen, en de Explorer toont de gemiddelden. Drie eigenschappen spelen verderop een rol:
+De LLM Benchmark Tool werkt met een **gesloten lus**: C gebruikers die elk een nieuw verzoek sturen zodra het vorige klaar is. De tool verdubbelt het aantal gebruikers vanaf één, tot 64 in de standaardreeks (sommige rijen stoppen eerder, een paar gaan door tot 256), voert op elk niveau tien rondes uit met korte prompts over verschillende onderwerpen, en de Explorer toont de gemiddelden. Drie eigenschappen spelen verderop een rol:
 
-- **De 128 tokens zijn nominaal.** Toen we het protocol op DGX Spark herhaalden, telde de engine 61–74 prompttokens (sectie 8.5).
-- **Verzoeken komen tegelijk binnen.** Gelijke verzoeken die op hetzelfde moment worden gestart, doorlopen prefill en decode meestal in de pas, wat echt verkeer niet doet.
+- **De 128 tokens zijn nominaal.** Toen we het protocol op DGX Spark herhaalden, telde de engine 61–74 prompttokens in de eerste meetreeks en 86–140 in de tweede, waarvan de versie van de tool een unieke tag toevoegt (secties 8.5 en 8.6).
+- **Verzoeken starten tegelijk.** Elk niveau start zijn gebruikers op hetzelfde moment, en elke gebruiker stuurt zijn volgende verzoek zodra het vorige klaar is. Gelijke verzoeken die tegelijk worden gestart, doorlopen prefill en decode meestal in de pas, wat echt verkeer niet doet.
 - **Sommige prompts treffen de prefix-cache.** De opwarmprompts van de tool maken deel uit van de gemeten set, zodat sommige prompts van één gebruiker deels uit de cache worden bediend. Hoeveel, hangt af van de engine en haar instellingen.
 
 Een rij legt dus het werkelijke werkpunt van een configuratie vast bij één korte lengte. Ze kan niet zeggen aan welke kostenpost de tijd is besteed, of hoe elke kostenpost verandert met lengte, inhoud of belasting. Zelfs onder een eenvoudig model, `time(N) = a + b × N + c × N²`, kan één waarde bij N = 128 a, b en c niet van elkaar scheiden: veel combinaties passen erbij en lopen bij 64K vervolgens uiteen.
@@ -244,11 +244,11 @@ De pieken per formaat die uit een opgegeven sparse FP4-cijfer zijn afgeleid, zij
 
 Decode vermenigvuldigt per gebruiker één nieuw token met elk gewicht dat het gebruikt. Met FP8-gewichten levert elke byte 2 FLOPs per gebruiker, dus de intensiteit van een dense laag is ongeveer **2 × gebruikers** FLOPs per byte. Om het FP8-ridge point van een B300 te halen, zijn ongeveer 280 gebruikers in één stap nodig; voor dat van een Spark ongeveer 460. Decode met kleine batches wacht dus op het geheugen.
 
-Onder het ridge point betekent niet altijd begrensd door de bandbreedte. MiniMax-M2.5 op twee B300-GPU's met één gebruiker leest zijn actieve gewichten in ongeveer 0.6 ms van een stap van 13.7 ms. De rest is overhead, kernels en 124 uitwisselingen tussen de twee GPU's (secties 4.7 en 5.4).
+Onder het ridge point betekent niet altijd begrensd door de bandbreedte. MiniMax-M2.5 op twee B300-GPU's met één gebruiker zou zijn actieve gewichten bij datasheetbandbreedte in ongeveer 0.7 ms lezen, tegenover een stap van 13.7 ms. De rest is overhead, kernels en 124 uitwisselingen tussen de twee GPU's (secties 4.7 en 5.4).
 
 ### 3.3. Prefill komt erboven
 
-Prefill stuurt een hele chunk tokens door elk gewicht, dus de intensiteit is ongeveer 2 × tokens in de chunk ÷ bytes per gewicht. Bij dense lagen ligt een chunk van duizend tokens of meer voorbij het ridge point en wacht hij op het rekenwerk. Een expertlaag ziet alleen de tokens die naar elke expert worden gerouteerd, en komt er dus veel later overheen (sectie 4.4).
+Prefill stuurt een hele chunk tokens door elk gewicht, dus de intensiteit is ongeveer 2 × tokens in de chunk ÷ bytes per gewicht. Bij dense lagen ligt een chunk van ongeveer tweeduizend tokens op elk apparaat uit sectie 3.1 voorbij het ridge point en wacht hij op het rekenwerk. Een expertlaag ziet alleen de tokens die naar elke expert worden gerouteerd, en komt er dus veel later overheen (sectie 4.4).
 
 Dat is de structurele reden waarom de twee getallen zich zo verschillend gedragen. Een rij bij 128 tokens van een configuratie op DGX Spark meet vooral geheugenlezingen en vaste kosten. Daaruit bestaat decode bij elke lengte, en een lange prefill niet.
 
@@ -286,7 +286,7 @@ Prefill stuurt de hele prompt door het model voordat het eerste token kan versch
 >
 > Sliding-window-, lineaire en sparse attention nemen het grootste deel van het derde regime weg.
 
-<p><img src="{{ '/papers/how-llm-inference-works/images/ttft-three-regions.svg' | relative_url }}" alt="TTFT tegen promptlengte op logaritmische assen: vlak bij korte prompts, waar de TTFT bij 128 tokens ligt, daarna stijgend met helling 1 voorbij het omslagpunt waar rekenwerk gelijk is aan één keer de gewichten lezen, en bij volledige attention ombuigend naar helling 2 voorbij het omslagpunt waar attention gelijk is aan de matrixvermenigvuldigingen; sliding-window- en lineaire attention blijven dicht bij helling 1; sparse indexers houden een kleinere kwadratische term over" width="820"/></p>
+<p><img src="{{ '/papers/how-llm-inference-works/images/ttft-three-regions.svg' | relative_url }}" alt="TTFT tegen promptlengte op logaritmische assen: vlak bij korte prompts, waar de TTFT bij 128 tokens ligt, daarna stijgend met helling 1 zodra de projectietijd groter wordt dan één keer de gewichten lezen, bij ongeveer 600 tokens; volledige attention buigt naar helling 2 af nadat attention gelijk wordt aan de projectietijd, bij ongeveer 24,000 tokens, terwijl window- en sparse ontwerpen dicht bij de lijn van de projecties blijven zodra hun window of selectie vol is" width="820"/></p>
 <sub><i>Figuur 4. TTFT tegen promptlengte. Illustratief.</i></sub>
 
 **Telconventie.** Eén vermenigvuldig-en-optelbewerking telt als twee FLOPs, zoals in [Kaplan et al., 2020](https://arxiv.org/abs/2001.08361) en [Hoffmann et al., 2022](https://arxiv.org/abs/2203.15556). **active_params** zijn de projectieparameters waarmee één token wordt vermenigvuldigd: allemaal in een dense model, de gekozen experts plus de gedeelde projecties in een mixture-of-experts-model (MoE). Het opzoeken van een embedding is geen vermenigvuldiging en telt niet mee. De telling voor attention omvat de query–key- en de kans–value-producten en laat softmax en normalisaties weg. [FlashAttention](https://proceedings.neurips.cc/paper_files/paper/2022/hash/67d57c32e20fd0a7a302cb81d36e40d5-Abstract-Conference.html) beperkt het geheugenverkeer van attention, maar het kwadratische rekenwerk blijft.
@@ -299,7 +299,7 @@ Prefill stuurt de hele prompt door het model voordat het eerste token kan versch
 | --- | --- | --- | --- | --- |
 | Rekenwerk gelijk aan één keer de gewichten lezen (FP8 tot FP4) | 280–475 tokens | 280–315 | 460–515 | 950–1,070 |
 
-FP8-gewichten nemen één byte in; NVFP4 neemt 0.5625 bytes (vier bits plus één schaalfactor van 8 bits per 16 waarden) en MXFP4 0.53125 (één schaalfactor per 32 waarden). Een dense prompt van meer dan ongeveer duizend tokens ligt op elk apparaat voorbij dit punt. In de expertlagen van een mixture-of-experts-model (MoE) komt het omslagpunt ongeveer een factor n_experts ÷ experts_per_token later, omdat elke expert maar het deel experts_per_token ÷ n_experts van de prompt ziet (sectie 4.4). Met 256 experts, 8 per token en FP8-gewichten is dat 32 keer later: bij ongeveer 9K tokens op een B300 en 15K op een Spark, voor alleen die lagen.
+FP8-gewichten nemen één byte in; NVFP4 neemt 0.5625 bytes (vier bits plus één schaalfactor van 8 bits per 16 waarden) en MXFP4 0.53125 (één schaalfactor per 32 waarden). Een dense prompt van meer dan ongeveer duizend tokens ligt op elk apparaat voorbij dit punt. In de expertlagen van een mixture-of-experts-model (MoE) komt het omslagpunt ongeveer een factor n_experts ÷ experts_per_token later, omdat elke expert maar het deel experts_per_token ÷ n_experts van de prompt ziet (sectie 4.4). Met 256 experts, 8 per token en FP8-gewichten is dat 32 keer later: bij ongeveer 9K tokens in één chunk op een B300 en 15K op een Spark, voor alleen die lagen. Met de chunks van 8,192 tokens van de schattingen bereiken de expertlagen van een Spark het niet.
 
 **Van lineair naar kwadratisch.** Geteld in FLOPs haalt attention de matrixvermenigvuldigingen in bij ongeveer `active_params ÷ attn_width` tokens: rond 100K voor een dense model van 70B, maar ongeveer 26K voor een MoE-model met 10B actieve parameters en brede volledige attention. In tijd hangt het tweede omslagpunt af van de snelheden die elk soort werk haalt. In de versie van het schattingsmodel in de Explorer draait attention op een Spark op ongeveer 120 TFLOP/s en draaien de MoE-matrixvermenigvuldigingen op 30, zodat het tweede omslagpunt van een MoE-model op de klok bij een ongeveer vier keer zo lange prompt ligt als de FLOP-telling doet vermoeden.
 
@@ -334,7 +334,7 @@ Volgens het gefitte model is rekenwerk op onze Spark-configuraties maar 10–30%
 >
 > Met 256 experts en 8 per token raakt 1 token 3% van de laag, raken 8 tokens 22% en 64 tokens 87%. Een prefill-chunk van duizenden tokens raakt in wezen de hele laag.
 
-<p><img src="{{ '/papers/how-llm-inference-works/images/expert-union.svg' | relative_url }}" alt="Aandeel van de experts dat een stap leest, tegen het aantal tokens dat in één stap wordt verwerkt, voor drie expertindelingen: stijgend van een paar procent bij één token tot 100% bij een paar honderd tokens, S-vormig op de logaritmische tokenas; bij 256 experts met 8 per token leest 1 token 3%, lezen 8 tokens 22%, 32 tokens 64% en 64 tokens 87%; een dense model leest op elk punt 100%" width="820"/></p>
+<p><img src="{{ '/papers/how-llm-inference-works/images/expert-union.svg' | relative_url }}" alt="Verwacht aandeel van de geraakte experts tegen het aantal posities dat samen wordt verwerkt, voor drie expertindelingen: stijgend van een paar procent bij één positie tot 100% bij een paar honderd, S-vormig op de logaritmische as; bij 256 experts met 8 per token raakt 1 positie 3%, raken 8 posities 22%, 32 posities 64% en 64 posities 87%; dense projectiegewichten zijn altijd 100%" width="820"/></p>
 <sub><i>Figuur 5. Aandeel van de experts dat een stap raakt, bij uniforme routering. Berekend met de formule hierboven.</i></sub>
 
 In woorden: experts_per_token ÷ n_experts is de kans dat één token een bepaalde expert kiest; één min die kans, tot de macht n, is de kans dat geen van n tokens dat doet. De formule telt verschillende experts onder die aannames over de routering. Ze is geen meting van fysieke lezingen. Ongelijke routering verlaagt de verwachte vereniging, en gecorreleerde tokens veranderen haar verder; [MoESD](https://arxiv.org/abs/2505.19645) en [XShare](https://arxiv.org/abs/2602.07265) onderzoeken beide effecten.
@@ -392,11 +392,11 @@ De meeste modellen uit 2026 mengen deze ontwerpen, en de lagen van één model h
 
 ### 4.7. Communicatie tussen apparaten {#prefill-communication}
 
-> **Mechanisme.** Tensorparallellisme (TP) verdeelt elke gewichtsmatrix over de apparaten, zodat elk apparaat 1/TP van het rekenwerk doet en 1/TP van de gewichten leest. In de standaardindeling ([Megatron-LM](https://arxiv.org/abs/1909.08053)) voegen de apparaten daarna hun deelresultaten samen in twee **all-reduces per laag**. In een ring met een gegeven latentie per hop kost één all-reduce van een bericht ongeveer
+> **Mechanisme.** Tensorparallellisme (TP) verdeelt de grote gewichtsmatrices over de apparaten, zodat elk apparaat 1/TP van het rekenwerk doet en 1/TP van de gewichten leest. In de standaardindeling ([Megatron-LM](https://arxiv.org/abs/1909.08053)) voegen de apparaten daarna hun deelresultaten samen in twee **all-reduces per laag**. In een ring met een gegeven latentie per hop kost één all-reduce van een bericht ongeveer
 >
 > `2 × (TP − 1) × hop_latency + 2 × (TP − 1) ÷ TP × message_bytes ÷ link_bandwidth`
 >
-> volgens de analyse van [Rabenseifner en Adamidis](https://www.cug.org/5-publications/proceedings_attendee_lists/2004CD/S04_Proceedings/pages/Authors/Rabenseifner/Rabenseifner.pdf). Bij prefill zijn de berichten groot, prompttokens × verborgen dimensie × 2 bytes: 200 MB per all-reduce voor een prompt van 32K tokens en een verborgen dimensie van 3,072. De tweede term domineert dan. Bij decode zijn ze een paar kilobyte groot en domineert de eerste term (sectie 5.4).
+> volgens de analyse van [Rabenseifner en Adamidis](https://www.cug.org/5-publications/proceedings_attendee_lists/2004CD/S04_Proceedings/pages/Authors/Rabenseifner/Rabenseifner.pdf). Bij prefill zijn de berichten groot, tokens × verborgen dimensie × 2 bytes: voor een prompt van 32K tokens en een verborgen dimensie van 3,072 ongeveer 200 MB per all-reduce in elke laag, verstuurd als één bericht van ongeveer 50 MB per chunk van 8,192 tokens. De tweede term domineert dan. Bij decode zijn ze een paar kilobyte groot en domineert de eerste term (sectie 5.4).
 
 De overdrachtstijd per token is constant, net als het meeste rekenwerk per token. De TTFT bij lange prompts daalt dus tot ongeveer 1/TP van de waarde op één apparaat wanneer de overdracht klein is of wegvalt onder het rekenwerk, en vlakt af wanneer dat niet zo is.
 
@@ -466,20 +466,22 @@ Dezelfde rekensom is een nuttige controle op een benchmarkrij. Eén gepubliceerd
 
 ### 5.3. Meer gebruikers: de expertvereniging groeit {#expert-union}
 
-In een dense model bedienen dezelfde gewichten één gebruiker of veel, dus de ITL blijft bijna vlak zolang de batch klein is. In een MoE-model leest een stap de vereniging van de experts van al zijn tokens (sectie 4.4), en die vereniging groeit met de batch.
+Elke gebruiker wacht één decodestap op het volgende token. Een dense model leest dezelfde gewichten één keer per stap, hoeveel gebruikers er ook samen decoderen, dus de ITL blijft bijna vlak zolang die lezing domineert. Een MoE-model leest zijn gedeelde gewichten en de vereniging van de experts die zijn tokens kiezen (sectie 4.4). Zoals figuur 5 laat zien, brengt elk extra token gemiddeld minder nieuwe experts mee, en nadert de lezing de kosten van het lezen van alle gedeelde en gerouteerde gewichten.
 
-<p><img src="{{ '/papers/how-llm-inference-works/images/batching-dense-vs-moe.svg' | relative_url }}" alt="Tijd tussen tokens per gebruiker tegen het aantal gebruikers dat samen decodeert, logaritmische assen: het dense model blijft vlak omdat zijn gewichten één keer per stap voor alle gebruikers worden gelezen, totdat het rekenwerk voorbij het ridge point het overneemt; het MoE-model begint bij één gebruiker veel lager en stijgt naarmate de vereniging groeit tot het al zijn experts leest, op weg naar zijn plateau met alle gewichten, terwijl de dense lijn uiteindelijk rekengebonden wordt" width="820"/></p>
-<sub><i>Figuur 6. Batching van een dense model en van een MoE-model met meer gewichten in totaal maar minder actieve. Illustratief.</i></sub>
+<p><img src="{{ '/papers/how-llm-inference-works/images/batching-dense-vs-moe.svg' | relative_url }}" alt="Tijd tussen tokens per gebruiker tegen het aantal gebruikers dat samen decodeert, beide op logaritmische schaal. Het MoE-model van 34B begint bij 2.5 ms en nadert bij 256 gebruikers de 18 ms van het dense model van 34B; daarna stijgt het dense model van 34B sneller. Het MoE-model doet er tussen ongeveer 9 en 1,024 gebruikers langer over dan het dense model van 10B, en buiten dat bereik korter. Gerouteerde experts bereiken het ridge point van het rekenwerk bij ongeveer 8,192 gebruikers." width="820"/></p>
+<sub><i>Figuur 6. Batching van één MoE-model en twee dense modellen. Het MoE-model heeft 2B gedeelde gewichten en 32B in experts; elk token kiest per laag 8 van de 256 experts, uniform en onafhankelijk. De tijden tellen alleen de projecties en 1 ms overhead per stap, op één apparaat met 2 TB/s en 1,024 TFLOP/s dat elk gewicht dat het gebruikt één keer per stap leest, met één byte per gewicht. Gedeelde en gerouteerde projecties nemen elk de langste van hun lees- en rekentijd. Illustratief.</i></sub>
 
-De Explorer laat beide zien. Qwen3.8-27B op een B300 vertraagt tussen 1 en 16 gebruikers maar van 88.3 naar 79.2 tok/s per gebruiker. MiniMax-M2.5 op hetzelfde apparaat vertraagt van 72.8 naar 40.4:
+Bij gelijke totale gewichten komen de twee lezingen samen: bij 256 gebruikers raakt het MoE-model bijna elke expert, en beide modellen van 34B hebben ongeveer 18 ms nodig. Voorbij dat punt begrenst het rekenwerk het dense model, dat voor elk extra token alle 34B gewichten gebruikt, terwijl het MoE-model er maar 3B gebruikt. Elke gerouteerde expert ziet gemiddeld één token op de 32, dus de experts bereiken hetzelfde ridge point pas bij ongeveer 32 × 256 = 8,192 gebruikers. Tegenover het dense model van 10B, dat in totaal minder gewichten heeft maar meer actieve, keert de volgorde twee keer om: bij ongeveer 9 gebruikers begint het MoE-model per stap meer dan 10 GB te lezen, en voorbij 1,024 gebruikers besteedt het model van 10B meer tijd aan rekenwerk dan het MoE-model aan al zijn projecties.
+
+De Explorer laat zien hoe de snelheid van elk model verandert met het aantal gebruikers. Van 1 naar 16 gebruikers op DGX B300 vertraagt Qwen3.8-27B (BF16, TP1) maar van 88.3 naar 79.2 tok/s per gebruiker, en MiniMax-M2.5 (FP8, TP2) van 72.8 naar 40.4. De tabel vergelijkt de gemeten ITL van MiniMax met de verwachte expertvereniging en het verwachte lezen van de gewichten:
 
 | MiniMax-M2.5, DGX B300, FP8, TP2, per aantal gebruikers | 1 | 2 | 4 | 8 | 16 | 32 |
 | --- | --- | --- | --- | --- | --- | --- |
 | Gemeten ITL (ms) | 13.7 | 17.3 | 17.7 | 20.5 | 24.7 | 31.3 |
 | Berekende expertvereniging, uniforme routering | 3% | 6% | 12% | 22% | 40% | 64% |
-| Berekende gewichtsbytes per GPU | 5 GB | 8 GB | 15 GB | 26 GB | 47 GB | 74 GB |
+| Berekende gewichtsbytes per GPU, FP8-projecties en output-head in BF16 | 5.5 GB | 8.9 GB | 15.3 GB | 27.1 GB | 46.5 GB | 73.3 GB |
 
-Van 1 naar 32 gebruikers voegt de vereniging bij datasheetbandbreedte ongeveer 8–9 ms aan lezen toe, tegenover een gemeten stijging van 17.6 ms. Werk per verzoek, kernels en communicatie kunnen de rest verklaren; de reeks kan ze niet van elkaar scheiden. Hetzelfde effect keert terug bij speculatieve decodering, waar de extra tokens in een stap van een draft komen en niet van meer gebruikers.
+Van 1 naar 32 gebruikers voegt de vereniging bij datasheetbandbreedte ongeveer 8.5 ms aan lezen per GPU toe, tegenover een gemeten stijging van 17.6 ms. Werk per verzoek, kernels en communicatie kunnen de rest verklaren; de reeks kan ze niet van elkaar scheiden. Hetzelfde effect keert terug bij speculatieve decodering, waar de extra tokens in een stap van een draft komen en niet van meer gebruikers.
 
 > **In het schattingsmodel.** De vereniging speelt geen rol in een schatting voor één gebruiker. Haar kosten bij één gebruiker zitten in de referentiemeting, en de schatting neemt aan dat ze niet veranderen met de promptlengte.
 {: .oz-est }
@@ -488,7 +490,7 @@ Van 1 naar 32 gebruikers voegt de vereniging bij datasheetbandbreedte ongeveer 8
 
 Bij tensorparallellisme leest elk apparaat 1/TP van de gewichten, en elk token betaalt twee all-reduces per laag. De berichten zijn klein, dus telt hun latentie en niet hun grootte. Op een Ethernet-ring groeit die latentie met het aantal apparaten: bij tientallen microseconden per hop, een aangenomen waarde, zou één all-reduce van TP2 tot TP8 ruwweg 0.03–0.2 ms kosten, en een token betaalt dat twee keer per laag.
 
-<p><img src="{{ '/papers/how-llm-inference-works/images/tensor-parallel.svg' | relative_url }}" alt="Twee panelen tegen TP-grootte 1, 2, 4, 8. Links de decodetijd tussen tokens: het lezen van de gewichten alleen daalt als 1/TP; one-shot NVLink blijft daar dicht bij; een Ethernet-ring daalt minder en stijgt weer bij TP8, omdat de latentie met elke hop groeit. Rechts de TTFT bij lange prompts: met verkeer dat wegvalt onder het rekenwerk daalt ze als 1/TP; met verkeer dat zichtbaar blijft, vlakt ze af en stijgt ze" width="900"/></p>
+<p><img src="{{ '/papers/how-llm-inference-works/images/tensor-parallel.svg' | relative_url }}" alt="Twee panelen tegen TP-grootte 1, 2, 4, 8. Links de decodetijd tussen tokens: de vaste ondergrens plus het verdeelde lezen van de gewichten daalt met TP; one-shot NVLink blijft daar dicht bij; een Ethernet-ring met latentie per hop daalt minder en stijgt weer bij TP8. Rechts de prefilltijd bij lange prompts: zonder communicatiekosten daalt ze als 1/TP; met een zichtbaar blijvende overdracht daalt ze minder en vlakt ze af" width="900"/></p>
 <sub><i>Figuur 7. Tensorparallellisme bij decode en bij prefill. Illustratief.</i></sub>
 
 | Eén gebruiker, 128/128 | 1× Spark | 2× Spark | 4× Spark | Interpretatie |
@@ -544,7 +546,7 @@ Een benchmark van 128 tokens laat hier vrijwel niets van zien. Bij 192 tokens co
 > **Wat het weglaat.** Het attention-rekenwerk bij decode, het lezen van opzoektabellen en elke verandering van kernel met de diepte. Sparse selectie wordt gemodelleerd uit de configuratie, niet uit een trace van wat de kernel leest.
 {: .oz-est }
 
-De FP8-aanname geldt in de hele Explorer, omdat een FP8-cache een instelling van de engine is die niet afhangt van het gewichtsformaat. Zonder andere instructie slaan engines de cache op in BF16. Zo'n deployment leest twee keer zoveel bytes en vertraagt met de context ongeveer twee keer zo snel als de schatting.
+De FP8-aanname geldt in de hele Explorer, omdat een FP8-cache een instelling van de engine is die niet afhangt van het gewichtsformaat. Met hun standaardinstellingen sloegen de engines die we hebben gedraaid de cache op in BF16 (sectie 8.3). Zo'n deployment leest twee keer zoveel bytes en vertraagt met de context ongeveer twee keer zo snel als de schatting.
 
 Voor Gemma-4-31B op één Spark voegt de stap van 192 naar 16,512 tokens context per stap 0.67 GB toe op de tien globale lagen, en 0.34 GB totdat de vensters van de andere vijftig vol zijn. Samen is dat 4.3 ms op een stap van 87 ms. De grootte van de correctie verklaart waarom gewone decode voorspelbaar is: het grootste deel van het antwoord is gemeten.
 
@@ -556,7 +558,7 @@ Voor Gemma-4-31B op één Spark voegt de stap van 192 naar 16,512 tokens context
 >
 > waarbij een cyclus het drafting, de verificatie en de overhead omvat, en de opgeleverde tokens ook het token bevatten dat het model zelf toevoegt. Hoeveel voorgestelde tokens worden geaccepteerd, hangt af van de tekst. [Leviathan et al., ICML 2023](https://proceedings.mlr.press/v202/leviathan23a.html) geven de analyse van exacte speculatieve sampling.
 
-<p><img src="{{ '/papers/how-llm-inference-works/images/spec-speedup-theory.svg' | relative_url }}" alt="Versnelling van decode door speculatie tegen het aantal gebruikers dat samen decodeert: het dense model houdt een versnelling vast in de buurt van het aantal opgeleverde tokens per stap, totdat de drafts de stap voorbij het ridge point duwen, en zakt dan onder 1; het MoE-model begint rond of onder 1, omdat voorgestelde tokens de expertvereniging verbreden, en stijgt zodra alle experts toch al worden gelezen" width="820"/></p>
+<p><img src="{{ '/papers/how-llm-inference-works/images/spec-speedup-theory.svg' | relative_url }}" alt="Speculatieve gedeeld door gewone TPS tegen het aantal gebruikers dat samen decodeert: het dense model houdt ongeveer 3 keer vast totdat de verificatie bij ongeveer 19 gebruikers het ridge point bereikt, en zakt dan bij ongeveer 62 gebruikers onder 1; het MoE-model begint net onder 1, zakt bij een paar gebruikers verder doordat acht geverifieerde posities de expertvereniging verbreden, komt bij ongeveer 14 gebruikers boven 1 en stijgt terwijl de gewone stap zelf met de vereniging groeit" width="820"/></p>
 <sub><i>Figuur 9. Berekende versnelling bij vaste aantallen opgeleverde tokens (3.2 voor dense, 2.4 voor MoE), draftkosten en archetypegeometrie. Dit zijn illustratieve invoerwaarden, geen tellerwaarden.</i></sub>
 
 **Waarom de tekst ertoe doet.** Bij exacte sampling is de kans dat een token na een prefix h wordt geaccepteerd
@@ -567,7 +569,7 @@ acceptance(h) = Σ_x min( p(x | h), q(x | h) ) = 1 − ½ Σ_x | p(x | h) − q(
 
 waarbij p de verdeling van het model is en q die van de draft. Beide veranderen met elke prefix, dus architectuur en promptlengte kunnen de acceptatie niet op zichzelf bepalen. Greedy, boomgebaseerde of adaptieve methoden in de praktijk hoeven deze identiteit niet te volgen.
 
-Neem voor een keten van D voorgestelde tokens a_i als de kans dat token i wordt geaccepteerd wanneer alle eerdere tokens dat waren. Een cyclus levert dan gemiddeld 1 + a_1 + a_1 × a_2 + … + a_1 × … × a_D tokens op. Met één constante kans α wordt dat (1 − α^(D+1)) ÷ (1 − α). Dat is een nuttige illustratie en geen wet voor acceptatie, omdat het op een [onafhankelijkheidsaanname](https://arxiv.org/html/2211.17192#S3) berust; de regime explorer gebruikt het met α = 0.8.
+Neem voor een keten van D voorgestelde tokens a_i als de kans dat token i wordt geaccepteerd wanneer alle eerdere tokens dat waren. Een cyclus levert dan gemiddeld 1 + a_1 + a_1 × a_2 + … + a_1 × … × a_D tokens op. Met één constante kans α wordt dat (1 − α^(D+1)) ÷ (1 − α). Dat is een nuttige illustratie en geen wet voor acceptatie, omdat het op elke positie dezelfde [voorwaardelijke acceptatie](https://arxiv.org/html/2211.17192#S3) aanneemt; de regime explorer gebruikt het met α = 0.8.
 
 **Waarom het model ertoe doet.** Een dense model leest hoe dan ook al zijn gewichten, dus acht posities verifiëren kost nauwelijks meer dan één token produceren. Een MoE-model moet de vereniging van hun experts lezen, en dat kan een veelvoud zijn.
 
@@ -577,21 +579,21 @@ Neem voor een keten van D voorgestelde tokens a_i als de kans dat token i wordt 
 
 ### 5.8. Het speculatieve model {#speculative-model}
 
-Van de rijen in de Explorer gebruikt 46% speculatieve decodering. Zo'n rij meet de nettosnelheid van één draft, één model, één engine en één korte workload samen. Dezelfde ITL kan voortkomen uit een dure cyclus die veel tokens oplevert of uit een goedkope die er weinig oplevert. Het schattingsmodel probeert die niet te scheiden. Het gebruikt een empirische correctie voor de verandering van workload, van de korte prompts en antwoorden van 128 tokens van de benchmark naar opgevulde prompts en antwoorden van 256 tokens.
+Van de rijen in de Explorer gebruikt 47% speculatieve decodering. Zo'n rij meet de nettosnelheid van één draft, één model, één engine en één korte workload samen. Dezelfde ITL kan voortkomen uit een dure cyclus die veel tokens oplevert of uit een goedkope die er weinig oplevert. Het schattingsmodel probeert die niet te scheiden. Het gebruikt een empirische correctie voor de verandering van workload, van de korte prompts en antwoorden van 128 tokens van de benchmark naar opgevulde prompts en antwoorden van 256 tokens.
 
 > **In het schattingsmodel.**
 >
-> `ITL_spec(N) = ITL_128 × r ÷ ρ(N) + [ cache_read_time(N + 128) − cache_read_time(c_r) ] ÷ τ     for N from about 1K`
+> `ITL_spec(N) = ITL_128 × r ÷ ρ(N) + [ cache_read_time(max(N + 128, c_r)) − cache_read_time(c_r) ] ÷ τ     for N from about 1K`
 >
 > - **r** is de gemeten ITL bij ongeveer 1K opgevulde tokens gedeeld door de ITL bij 128 tokens, en bevat dus de hele verandering tussen die twee workloads, de kleine groei van het lezen van de cache inbegrepen. Een configuratie gebruikt haar eigen verhouding waar die is gemeten, en anders de mediaan van de gemeten verhoudingen: 1.18 in de versie in de Explorer, 1.20 in v1.0. Tussen 128 en 1K tokens wordt geïnterpoleerd op de logaritme van de lengte.
 > - **c_r** is de context waarbij r is gemeten, 1,152 tokens voor de mediaan. Alleen de cachegroei voorbij die context wordt opgeteld, zodat niets dubbel wordt geteld.
 > - **τ** is het aantal opgeleverde tokens per cyclus, uit de tellers van de engine waar die zijn vastgelegd en anders 2.5. Eén lezing van de cache bedient alle tokens van een cyclus.
-> - **ρ(N)** is wat bij langere prompts overblijft nadat de cachegroei is verwijderd, als mediaan over de configuraties: tussen 0.91 en 1 in de versie in de Explorer. Sectie 9.3 geeft de waarden van v1.0.
+> - **ρ(N)** is wat bij langere prompts overblijft nadat de cachegroei is verwijderd. Elke cel van 3,000 tokens of meer geeft de ITL van de configuratie bij ongeveer 1K gedeeld door de ITL van de cel min haar cachegroei; de mediaan daarvan bij elke vermelde lengte, begrensd op 1, wordt geïnterpoleerd op de logaritme van de lengte. Ze ligt tussen 0.91 en 1 in de versie in de Explorer. Sectie 9.3 geeft de waarden van v1.0.
 >
-> **Wat het weglaat.** De acceptatie. De verhouding beschrijft een verandering van de korte prompts van de benchmark naar zijn opgevulde prompts, en vermengt inhoud, drafting, verificatie en routering. Waar een configuratie ook op technische documenten is gemeten, geeft de Explorer een tweede cijfer met de eigen verhouding van die workload.
+> **Wat het weglaat.** De acceptatie. De verhouding beschrijft een verandering van de korte prompts van de benchmark naar zijn opgevulde prompts, en vermengt inhoud, drafting, verificatie en routering. Waar de eigen verhouding van een configuratie ook op technische documenten van ongeveer 1K tokens is gemeten, geeft de Explorer een tweede cijfer met de verhouding van die workload.
 {: .oz-est }
 
-<p><img src="{{ '/papers/how-llm-inference-works/images/spec-vs-length.svg' | relative_url }}" alt="Decodesnelheid ten opzichte van de meting bij 128 tokens, tegen de promptlengte: gewone decode blijft dicht bij 1 en daalt licht naarmate de KV-lezingen groeien; speculatieve decode daalt van 1 bij 128 tokens naar de gemeten verhouding van de configuratie bij ongeveer 1K tokens en volgt daarna een empirische residuele lengtecorrectie" width="820"/></p>
+<p><img src="{{ '/papers/how-llm-inference-works/images/spec-vs-length.svg' | relative_url }}" alt="TPS ten opzichte van de eigen 128/128-TPS van de rij, tegen de promptlengte: gewone decode blijft vanaf 1K dicht bij 1 en daalt licht naarmate de KV-lezingen groeien; speculatieve decode daalt van 1 bij 128 tokens naar de gemeten verhouding van de configuratie bij ongeveer 1K tokens en volgt daarna het empirische residu en de toegevoegde KV-kosten" width="820"/></p>
 <sub><i>Figuur 10. Decodesnelheid tegen de promptlengte, zoals het schattingsmodel die modelleert. Illustratief.</i></sub>
 
 ---
@@ -604,7 +606,7 @@ Het schattingsmodel dekt één gebruiker. Deze sectie verklaart wat bepaalt hoev
 
 > **Mechanisme.** De geheugengrootte bepaalt wat er past: de gewichten en de cache van elke gebruiker. De bandbreedte bepaalt hoe snel wat er past kan worden gebruikt. Het aantal gebruikers is het laagste van twee limieten:
 >
-> - **geheugen:** het aantal sessies waarvan de cache naast de gewichten past. Het daalt omgekeerd evenredig met de context;
+> - **geheugen:** het aantal sessies waarvan de cache naast de gewichten past. Zodra de groeiende cache domineert, daalt het ruwweg omgekeerd evenredig met de context;
 > - **snelheid:** het aantal gebruikers waarbij decode nog aan het snelheidsdoel voldoet.
 
 <p><img src="{{ '/papers/how-llm-inference-works/images/capacity-two-limits.svg' | relative_url }}" alt="Gebruikers tegen de context per gebruiker, logaritmische assen: de geheugenlimiet daalt omgekeerd evenredig met de context, de snelheidslimiet is bijna vlak en daalt langzaam; het aantal bediende gebruikers is het laagste van de twee, bij korte contexten bepaald door de snelheid en voorbij hun snijpunt door het geheugen" width="820"/></p>
@@ -634,7 +636,7 @@ De benchmark is een gesloten lus: een gebruiker stuurt het volgende verzoek zodr
 >
 > waarbij unhidden_share het deel van een andere prefill is dat echt onderbreekt. Wat gebruikers zien, hangt af van chunking, toelating en scheduling.
 
-<p><img src="{{ '/papers/how-llm-inference-works/images/load-ttft.svg' | relative_url }}" alt="Gemiddelde TTFT tegen het aantal gebruikers dat tegelijk binnenkomt: korte prompts blijven laag, lange prompts stijgen gestaag omdat elke prefill wacht op de prefills ervoor; voorbij het punt waarop elk slot bezet is, springen beide omhoog doordat nieuwe gebruikers een heel verzoek lang in de wachtrij staan" width="820"/></p>
+<p><img src="{{ '/papers/how-llm-inference-works/images/load-ttft.svg' | relative_url }}" alt="Gemiddelde TTFT over een burst tegen het aantal gebruikers dat tegelijk binnenkomt, met tien slots: lange prompts stijgen gestaag omdat elke prefill wacht op de prefills ervoor; korte prompts blijven laag tot de elfde gebruiker, die wacht tot het eerste slot weer vrijkomt, waarna hun gemiddelde TTFT steil stijgt" width="820"/></p>
 <sub><i>Figuur 12. TTFT onder belasting, korte en lange prompts. Illustratief.</i></sub>
 
 Twee ontwerpen beperken die interferentie. Chunked prefill ([Sarathi-Serve](https://arxiv.org/abs/2403.02310)) laat een deel van een prefill wegvallen onder de geheugentijd van decode. Aparte apparaten voor de twee fasen ([DistServe](https://arxiv.org/abs/2401.09670), [Splitwise](https://arxiv.org/abs/2311.18677)) nemen haar weg, ten koste van het verplaatsen van de cache. Als de TTFT omhoogspringt terwijl de ITL vlak blijft, is een limiet op lopende verzoeken een veelvoorkomende oorzaak en concurrentie tussen prefills een andere; de aantallen lopende en wachtende verzoeken van de engine onderscheiden ze.
@@ -666,13 +668,13 @@ Secties 2 tot en met 5 gaven elke term. Deze sectie voegt ze samen: wat een scha
 Vier keuzes leggen die vraag vast:
 
 - **Datasheetpieken,** voor elk apparaat (sectie 3.4).
-- **Referentiebuilds.** Waar twee builds van één model op één apparaat zijn gemeten, bepaalt de snellere het dense prefillaandeel. De fouten van de tragere worden naast de scores gerapporteerd, als de fouten die een gebruiker van die build zou tegenkomen.
+- **Referentiebuilds.** Waar twee builds van één model op één apparaat met hetzelfde parallellisme en gewichtsformaat zijn gemeten, bepaalt de build waarvan de TTFT het minst groeide tussen de lengtes die beide hebben gemeten het dense prefillaandeel. De fouten van de tragere worden naast de scores gerapporteerd, als de fouten die een gebruiker van die build zou tegenkomen.
 - **Referentiemetingen uit dezelfde sessie.** Een configuratie met metingen bij lange prompts gaat uit van de 128/128-run uit dezelfde sessie, en elke zo'n run is als eigen rij in de Explorer gepubliceerd. Waar die niet bestaat, dient de rij die met hetzelfde recipe is gemeten.
 - **Standaardinstellingen van de Explorer:** FP8-cache, chunks van 8,192 tokens, antwoorden van 256 tokens.
 
 ### 7.2. De berekening stap voor stap {#calculation}
 
-Elk getal in de schattingstabel van de Explorer is op deze manier na te rekenen.
+Elke schatting die de Explorer toont, is op deze manier na te rekenen.
 
 1. **Lees de rij.** TTFT_128 en ITL_128 = 1 ÷ TPS bij één gebruiker; TP, PP, gewichtsformaat, speculatieve methode.
 2. **Controleer of het model van de deployment klopt** (sectie 7.7). Zo niet, stop dan en geef de reden.
@@ -726,14 +728,14 @@ De twee waarden van e_moe zijn aandelen van verschillende pieken en zijn niet di
 
 Er zijn vier afzonderlijke regels en geen gezamenlijke optimalisatie:
 
-- **Prefillaandelen.** De vijf prefillaandelen minimaliseren het gemiddelde gekwadrateerde logaritme van voorspelde ÷ gemeten TTFT-toenames. De toenames worden genomen binnen één configuratie, op opgevulde prompts, bij één speculatie-instelling, zodat elke configuratie met zichzelf wordt vergeleken. Er wordt coördinaat voor coördinaat gezocht, binnen grenzen (0.02–1 voor dense en attention, 0.01–1 voor MoE, 0–1 voor communicatie). Die zoektocht bewijst niet dat het optimum uniek is.
+- **Prefillaandelen.** De vijf prefillaandelen minimaliseren het gemiddelde gekwadrateerde logaritme van voorspelde ÷ gemeten TTFT. Binnen één configuratie, op opgevulde prompts en bij één speculatie-instelling, wordt elke cel voorspeld vanuit de kortste zulke cel boven 192 tokens plus het gemodelleerde verschil in prefilltijd, zodat elke configuratie met zichzelf wordt vergeleken. Er wordt coördinaat voor coördinaat gezocht, binnen grenzen (0.02–1 voor dense en attention, 0.01–1 voor MoE, 0–1 voor communicatie). Die zoektocht bewijst niet dat het optimum uniek is.
 - **Aandelen voor het lezen van de cache.** Voor elk paar naburige promptlengtes zonder speculatie is de gemodelleerde toename bij volle bandbreedte ÷ de gemeten toename één schatting van het aandeel. De waarde is de mediaan over de paren, apart voor dense en MoE-modellen. Paren met een gemodelleerde toename onder 0.5 ms of een gemeten afname vallen af. Een mediaan voorkomt dat één afwijkend paar de waarde bepaalt.
 - **Speculatieve verhoudingen.** Het gemiddelde rond 1K ÷ de referentiemeting, per configuratie en soort prompt, met de mediaan over de configuraties als terugvaloptie.
 - **Residu ρ(N).** Medianen, in lengteklassen, van wat overblijft nadat de cachegroei is afgetrokken, begrensd op 1 en geïnterpoleerd op de logaritme van de lengte.
 
 **Waarom zo weinig parameters.** Twintig configuraties van vijftien modellen kunnen er niet veel dragen. Factoren per architectuur zijn geprobeerd en verbeterden de nauwkeurigheid op weggelaten data niet (sectie 9.9). De prijs is dat een hele klasse modellen één waarde deelt.
 
-**Een controle met de hand.** De matrixvermenigvuldigingen van Qwen3.8-27B kosten ongeveer 48 GFLOP per prompttoken. Op de snellere build kostte elk token tussen 1K en 4K 0.32 ms, ofwel 150 TFLOP/s of 30% van de dense FP4-piek van de Spark. Die toename bevat ook attention en gewichtsdoorlopen. Als die eruit worden gehaald, geeft de fit van v1.0 38%.
+**Een controle met de hand.** De matrixvermenigvuldigingen van Qwen3.8-27B kosten ongeveer 48 GFLOP per prompttoken. Op de snellere build kostte elk token tussen 1K en 4K 0.32 ms, ofwel 150 TFLOP/s of 30% van de dense FP4-piek van de Spark. Beide prompts passen in één chunk, dus er valt geen gewichtsdoorloop tussen; als de gemodelleerde attention eruit wordt gehaald, blijft over dit interval ongeveer 33% voor de projecties over. De fit van v1.0 over alle lengtes geeft 38%.
 
 ### 7.5. Foutbereiken {#error-envelopes}
 
@@ -759,7 +761,7 @@ TPS range  = [ TPS(N) × lo , TPS(N) × hi ]
 
 <!-- /RANGE_TABLE -->
 
-- **Welke fouten vergelijkbaar zijn.** Een rij zonder data bij lange prompts verkeert in de positie van een model dat buiten de fit is gehouden, dus haar bereik komt uit die test. Bij een speculatieve rij met een eigen gemeten verhouding blijft alleen de fout van het lengtemodel over. v1.0 had één dense model en dus geen zo'n test voor de dense TTFT. Het gebruikte in plaats daarvan de lengtetest, en dat bereik bleek voor andere dense modellen veel te smal (sectie 10.3).
+- **Welke fouten vergelijkbaar zijn.** Gewone TPS neemt haar bereik voor elke rij uit de lengtetest. Voor de TTFT en voor speculatieve TPS met een gepoolde verhouding verkeert een rij zonder data bij lange prompts in de positie van een model dat buiten de fit is gehouden, dus het bereik komt uit die test. Bij een speculatieve rij met een eigen gemeten verhouding blijft alleen de fout van het lengtemodel over. v1.0 had één dense model en dus geen zo'n test voor de dense TTFT. Het gebruikte in plaats daarvan de lengtetest, en dat bereik bleek voor andere dense modellen veel te smal (sectie 10.3).
 - **De bereiken zijn asymmetrisch,** omdat de fouten dat zijn.
 - **De onderrand van de TTFT ligt nooit onder de referentiemeting.** Dat is een beleidskeuze voor vergelijkbare workloads: van een langere prompt wordt niet verwacht dat hij eerder begint te antwoorden dan een korte.
 - **TPS-bereiken worden niet afgekapt op de waarde bij 128 tokens.** In de eerste meetreeks decodeerde geen enkele cel met een lange prompt zonder speculatie sneller dan haar eigen referentiemeting, maar dezelfde build kan op een andere dag tot ongeveer 4% sneller meten, en speculatieve decode kan op sommige teksten echt sneller zijn.
@@ -780,7 +782,7 @@ Gemma-4-31B in NVFP4 op één DGX Spark, met de rij die in dezelfde sessie als d
 | Attention, 50 lagen met een venster van 1,024 tokens | 0.1 ms | 221 ms |
 | Gewichtsdoorlopen: 22.4 GB per chunk ÷ (273 GB/s × 0.8) | 103 ms | 206 ms |
 | **Gemodelleerde prefill** | **187 ms** | **11,854 ms** |
-| **TTFT** = gemeten 113 ms + (11,854 − 187) ms | 113 ms (gemeten) | **11,781 ms** (bereik 6.4 tot 20.6 s) |
+| **TTFT** = gemeten 113.2 ms + (11,854.2 − 186.5) ms | 113 ms (gemeten) | **11,781 ms** (bereik 6.4 tot 20.6 s) |
 | Extra cachelezing per token: 0.67 GB op volledige lagen en 0.34 GB totdat de vensters vol zijn ÷ (273 GB/s × 0.862) | — | 4.29 ms |
 | **TPS** = 1 ÷ (gemeten 87.03 ms + 4.29 ms) | 11.5 tok/s (gemeten) | **11.0 tok/s** (bereik 10.1 tot 11.8) |
 
@@ -798,14 +800,14 @@ De vergelijkingen verdelen de gewichten en de cache van een verzoek gelijk over 
 | Hele experts staan op verschillende apparaten (expertparallellisme) | GLM-5.2 op acht Sparks met een context van 256K; Step-5-Preview op B300 met EP4; Step-5-Preview met DP4, waarvan de checkpoint van 650 GB geen vier volledige kopieën op elk één GPU kan zijn |
 | Het vastgelegde gewichtsformaat is in strijd met de gemeten snelheid | Muse-Glimmer-30B, de gepubliceerde SGLang-rij (sectie 5.2); de nieuwe BF16-rij draagt de schatting |
 
-Andere rijen worden getoond met een voorwaarde erbij, in het informatieteken naast de schattingstabel: het gewichtsformaat is als BF16 aangenomen omdat de run het niet vastlegde; er wordt aangenomen dat één replica van een dataparallelle deployment het verzoek bedient; opzoektabellen worden niet getimed; sparse attention volgt de configuratie en geen kerneltrace.
+Andere rijen worden getoond met een voorwaarde erbij, in het informatieteken naast de schattingscalculator van de Explorer: het gewichtsformaat is als BF16 aangenomen omdat de run het niet vastlegde; er wordt aangenomen dat één replica van een dataparallelle deployment het verzoek bedient; opzoektabellen worden niet getimed; sparse attention volgt de configuratie en geen kerneltrace.
 
 ### 7.8. Waarom dit soort model {#why-grey-box}
 
 In de termen van systeemidentificatie is dit een **grey-boxmodel** ([Bohlin, 2006](https://link.springer.com/10.1007/1-84628-403-1)): de structuur komt uit basisprincipes, en een paar parameters worden op metingen gekalibreerd.
 
-- **Een zuiver analytisch model** heeft alleen datasheets en vormen nodig, en beschrijft wat de hardware zou kunnen. Met elk aandeel op 1 zat ons model er op de eerste meetreeks ongeveer een factor vijf naast en op de tweede een factor 2.4 (secties 9.8 en 10.5).
-- **Een simulator op operatorniveau** is nauwkeuriger en vraagt profilering op het doelapparaat. [Vidur](https://arxiv.org/abs/2405.05465) profileert elke operator en speelt een volledige scheduler na, met latentiefouten onder 9% in zijn eigen evaluatie. [AIConfigurator](https://arxiv.org/abs/2601.06288) combineert analytische structuur met een database van gemeten operatoren. Beide vragen dat elk doelapparaat wordt geprofileerd.
+- **Een zuiver analytisch model** heeft alleen datasheets en vormen nodig, en beschrijft wat de hardware zou kunnen. Met elk aandeel op 1, met behoud van de gemeten referentiemeting, zat ons model er op de eerste meetreeks ongeveer een factor vijf naast en op de tweede een factor 2.4 (secties 9.8 en 10.5).
+- **Een simulator op operatorniveau** gebruikt fijnmaziger timingdata uit profilering van het doelapparaat. [Vidur](https://arxiv.org/abs/2405.05465) profileert elke operator en speelt een volledige scheduler na, met latentiefouten onder 9% in zijn eigen evaluatie. [AIConfigurator](https://arxiv.org/abs/2601.06288) combineert analytische structuur met een database van gemeten operatoren. Beide vragen dat elk doelapparaat wordt geprofileerd.
 - **Een regressie op alleen de metingen** geeft geen reden om te verwachten dat haar helling op een ander model klopt. De eenvoudigste, een vaste tijd per prompttoken, hoort bij onze baselines, en deed het op de TTFT even goed als het schattingsmodel.
 
 Daartussen liggen andere analytische raamwerken. [GenZ](https://arxiv.org/abs/2406.01698) modelleert inferentieplatforms en is gevalideerd tegen hardware; [LIFE](https://arxiv.org/abs/2508.00904) voorspelt op basis van hardwarespecificaties. Analytische structuur combineren met gemeten machineparameters is in performance engineering al lang gangbaar ([Hoefler et al., 2011](https://doi.org/10.1145/2063348.2063356); [Treibig en Hager](https://arxiv.org/abs/0905.0792)). Het residu van een kalibratie behandelen als modelafwijking is standaard bij de kalibratie van computermodellen ([Kennedy en O'Hagan, 2001](https://doi.org/10.1111/1467-9868.00294)). Onze foutbereiken vervullen die rol.
@@ -842,19 +844,19 @@ Alleen de datasheets, de modelbestanden en onze eigen metingen komen als getal i
 | --- | --- | --- |
 | Gemeten | 1–7 december 2026 | 9–15 december 2026; één configuratie op 30 november |
 | Configuraties | tien, van zes modellen, waarvan één dense | tien, van negen andere modellen, waarvan drie dense |
-| Prompts | opgevuld, technische documenten, code | opgevuld |
+| Prompts | opgevuld, technische documenten, code | opgevuld; één technisch document van ongeveer 16K–18K tokens per configuratie, behalve T9 |
 | Waarvoor ze dient | het schattingsmodel bouwen en v1.0 fitten | v1.0 testen op modellen waarop het niet is gefit, daarna v1.1 fitten samen met de eerste meetreeks |
 
 ### 8.2. Hoe elke meting is uitgevoerd {#measurement-method}
 
 Alle metingen zijn gedaan met de opensource [LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark) tegen het OpenAI-compatibele endpoint van de engine. De tokenaantallen zijn die van de engine zelf.
 
-**Explorer-rijen, de referentiemetingen.** Een gesloten lus bij 1, 2, 4, 8, 16, 32 en 64 gebruikers, tien rondes per niveau, korte prompts over de 100 onderwerpen van de tool, antwoorden van 128 tokens.
+**Explorer-rijen, de referentiemetingen.** Een gesloten lus bij 1, 2, 4, 8, 16, 32 en 64 gebruikers in de standaardreeks, tien rondes per niveau, korte prompts over de 100 onderwerpen van de tool, antwoorden van 128 tokens.
 
 **Cellen met lange prompts.** Eén gebruiker, twee of drie verzoeken per cel, met de gemiddelden gerapporteerd. Een cel die alleen de TTFT meet, vraagt om 16 tokens; een cel die decode meet, om 256. Er zijn drie soorten prompts:
 
 - **Opgevulde prompts.** Een van de 100 vragen van de tool, dan de regel "Background notes (for reference only):", en daarna de vragen van de tool in willekeurige volgorde totdat de doellengte is bereikt. De vragen zijn samen ongeveer 7K tokens lang, dus langere prompts herhalen ze in een nieuwe volgorde. Het model beantwoordt de eerste vraag. Dit is de referentieworkload van elke schatting: de eigen inhoud van de benchmark, langer gemaakt, geen natuurlijke tekst.
-- **Technische documenten** (alleen eerste meetreeks). Lange teksten uit de sets met lange invoer van [SPEED-Bench](https://huggingface.co/datasets/nvidia/SPEED-Bench) en uit boeken in het publieke domein, met het verzoek ze sectie voor sectie samen te vatten en elk vermeld getal te behouden.
+- **Technische documenten.** In de eerste meetreeks bij verscheidene lengtes; in de tweede één van ongeveer 16K–18K tokens per configuratie, behalve T9. Lange teksten uit de sets met lange invoer van [SPEED-Bench](https://huggingface.co/datasets/nvidia/SPEED-Bench) en uit boeken in het publieke domein, met het verzoek ze sectie voor sectie samen te vatten en elk vermeld getal te behouden.
 - **Code** (alleen eerste meetreeks). Een aanvulling midden in een bronbestand, bij ongeveer 1K tokens.
 
 **De prefix-cache buiten de deur houden.** Prefix-caching blijft aan, zoals bij serving. Elk verzoek met een lange prompt begint met een eigen unieke tag, en de opvulling wordt telkens opnieuw getrokken, zodat geen verzoek meer met een eerder verzoek deelt dan de openingstokens van het chatsjabloon. De cache- en speculatietellers van de engines worden voor en na elke cel uitgelezen.
@@ -875,7 +877,7 @@ De configuraties zijn recente Explorer-rijen die opnieuw zijn gestart met hun ge
 | MiniMax-M3.1-Flash NVFP4, 4× Spark TP4, vLLM, DSpark | MoE | sparse met index | Explorer-rij |
 | DeepSeek-V4.1-Flash-1017 FP8, 4× Spark TP4, vLLM, DSpark | MoE | gecomprimeerd en sparse | geen; telt alleen mee via verschillen tussen zijn eigen cellen |
 
-De Explorer-rijen die als referentiemeting dienen, zijn met dezelfde recipes gemeten, één tot vier maanden vóór de lange cellen. De twee MiMo-configuraties gaan uit van 128/128-runs uit de eerste meetreeks zelf, die als eigen rijen in de Explorer staan.
+De Explorer-rijen die als referentiemeting dienen, zijn met dezelfde recipes gemeten, tussen ongeveer een week en vier maanden vóór de lange cellen. De twee MiMo-configuraties gaan uit van 128/128-runs uit de eerste meetreeks zelf, die als eigen rijen in de Explorer staan.
 
 De draftmethoden (DFlash, DSpark, MTP) worden beschreven in sectie 9.3. De instellingen van elke run, uit het startrecord:
 
@@ -904,7 +906,7 @@ De draftmethoden (DFlash, DSpark, MTP) worden beschreven in sectie 9.3. De inste
 | --- | --- | --- |
 | Prefillladder | één gebruiker; 1K tot 64K tokens; antwoorden van 16 tokens | de prefillaandelen |
 | Decode op diepte | één gebruiker bij 1K en 32K; antwoorden van 256 tokens; speculatie uit | de aandelen voor het lezen van de cache |
-| Speculatie aan en uit | dezelfde start met de draft verwijderd | het nettovoordeel van de draft |
+| Speculatie aan en uit | een herstart met de draft verwijderd | het nettovoordeel van de draft |
 | Acceptatieladder | speculatie aan; 1K tot 64K; tellers uitgelezen | opgeleverde tokens per cyclus |
 | Soorten prompts bij ~1K | opgevuld, documenten, code | hoe sterk de verhouding afhangt van de inhoud |
 | TP2 tegenover TP4 | één model en recipe op twee en vier Sparks | nettoschaling |
@@ -914,7 +916,7 @@ De draftmethoden (DFlash, DSpark, MTP) worden beschreven in sectie 9.3. De inste
 <p><img src="{{ '/papers/how-llm-inference-works/images/measured-coverage.svg' | relative_url }}" alt="Een raster van tien configuraties bij twaalf kolommen met promptlengtes, dat per cel laat zien of die is gemeten met speculatie aan, uit of beide, is uitgesloten met een vastgelegde oorzaak, of geen resultaat heeft" width="820"/></p>
 <sub><i>Figuur 14. Wat de eerste meetreeks heeft gemeten, per configuratie, soort prompt en lengte.</i></sub>
 
-**Cache-hits.** Over alle cellen tonen de tellers dat 3% van de prompttokens uit de cache kwam, en in afzonderlijke cellen 0–27%. Ze omvatten niet-gemeten testverzoeken, dus ze zijn niet toe te wijzen aan afzonderlijke gemeten verzoeken. Acht cellen van een acceptatieladder van 2 december hadden 7–27%; hun tellers worden gebruikt, hun timings niet. Twee van die cellen op MiMo bij 16K, met 27% en 7% hits, duurden vrijwel even lang: 5.39 s en 5.36 s.
+**Cache-hits.** Over alle cellen tonen de tellers dat 3% van de prompttokens uit de cache kwam, en in afzonderlijke cellen 0–27%. Ze omvatten niet-gemeten testverzoeken, dus ze zijn niet toe te wijzen aan afzonderlijke gemeten verzoeken. Negen cellen van een acceptatieladder van 2 december hadden 6–27%; hun tellers worden gebruikt, hun timings niet. Op MiMo bij TP4 bij 16K deed de acceptatiecel met 27% hits er 5.39 s over tot haar eerste token, en de behouden prefillcel van dezelfde dag, met 7%, 5.36 s.
 
 **Een geheugenbewaking.** Vroege cellen met acht gebruikers bij 32K tokens hadden maar ongeveer 2 GB nodig van een cachepool van 1.2 miljoen tokens, en putten toch het geheugen van de host uit totdat de Spark niet meer reageerde. De meetopstelling leest nu de pool van de engine en het vrije host-geheugen uit, slaat lange cellen met meerdere gebruikers over onder 14 GiB vrij geheugen en stopt een cel onder 6 GiB. Gewone vLLM-builds van Qwen3.8-27B lieten een Spark ook drie keer onbereikbaar achter bij 32K–64K tokens, zonder een fout in de logs, dus voor die builds bestaat geen opgevulde cel van 64K.
 
@@ -978,7 +980,7 @@ De TTFT bij 128 tokens van een rij kan prompts bevatten die deels uit de prefix-
 
 De cellen met een unieke prefix duurden 11–54% langer, terwijl op MiMo het eigen protocol van de Explorer, opnieuw gedraaid, binnen 13% van de gepubliceerde rijen uitkwam. De promptlengte verklaart het grootste deel van het verschil op losse Sparks: de prompts van het protocol telden 61–74 tokens en die met een unieke prefix 133–140. Op MiMo blijft een groter deel over, dat hergebruik van de cache zou kunnen verklaren.
 
-Het schattingsmodel neemt elke referentiemeting zoals ze is gemeten en behandelt haar als 128 tokens. Bij de gefitte prefillsnelheden zijn de ontbrekende 60 tokens ongeveer 10–25 ms waard. Sectie 9.9 herhaalt de TTFT-scores met de cellen met een unieke prefix als referentiemeting.
+Het schattingsmodel neemt elke referentiemeting zoals ze is gemeten en behandelt haar als 128 tokens. Bij de gefitte prefillsnelheden zijn de ontbrekende 60 tokens ongeveer 15–30 ms waard. Sectie 9.9 herhaalt de TTFT-scores met de cellen met een unieke prefix als referentiemeting.
 
 ### 8.6. De tweede meetreeks {#test-set}
 
@@ -989,7 +991,7 @@ De modellen zijn gekozen volgens drie regels: geen ervan zit in de eerste meetre
 | T1 | Gemma-4-31B NVFP4, 1× Spark, vLLM | dense, sliding window van 1,024 |
 | T2 | Qwen3-4B NVFP4, 1× Spark, vLLM | dense, alleen volledige attention |
 | T3 | Muse-Glimmer-30B, 1× Spark, SGLang | dense, sliding window van 2,048, BF16 |
-| T4 | Gemma-4-26B, 1× Spark, vLLM, MTP | MoE, sliding window van 1,024, BF16, speculatief |
+| T4 | Gemma-4-26B, 1× Spark, vLLM, MTP | MoE, sliding window van 1,024, FP16, speculatief |
 | T5 | Qwen3.6-35B-A3B FP8, 1× Spark, vLLM, MTP | MoE, lineair hybride, speculatief |
 | T6 | gpt-oss-120b MXFP4, 1× Spark, vLLM | MoE, sliding window van 128 |
 | T7 | Gemma-4-31B NVFP4, 2× Spark TP2, vLLM | het model van T1 op twee Sparks |
@@ -1003,7 +1005,8 @@ T1 en T7 zijn één model en tellen in elk cijfer per model als één. De set la
 
 - **De referentiemeting:** het Explorer-protocol, gemiddelde bij één gebruiker. Elk van deze runs is nu een rij in de Explorer.
 - **Een overbruggingscel:** een prompt van 128 tokens met een unieke prefix.
-- **Opgevulde cellen** bij nominaal 1K, 4K, 16K en 32K tokens, en 64K voor MoE-modellen, met elk drie verzoeken en precies 256 output-tokens. Dense modellen stoppen bij 32K, omdat dense prefill bij 64K in de eerste meetreeks Sparks had laten vastlopen; dense schattingen voorbij 32K zijn dus extrapolatie.
+- **Opgevulde cellen** bij nominaal 1K, 4K, 16K en 32K tokens, en 64K voor MoE-modellen, met elk drie verzoeken en precies 256 output-tokens. Dense modellen stoppen bij 32K, omdat dense prefill bij 64K in de eerste meetreeks Sparks had laten vastlopen; de dense modellen van deze meetreeks hebben dus geen meting voorbij 32K.
+- **Eén technisch document** van ongeveer 16K–18K tokens, voor elke configuratie behalve T9.
 - **Voor T4 en T5** een herstart zonder speculatie en een herhaling van de cellen van 1K, 16K, 32K en 64K.
 
 T9 is op 30 november gemeten bij 1K, 8K en 32K tokens met antwoorden van 1,024 tokens; zijn schattingen gebruiken die antwoordlengte.
@@ -1054,10 +1057,10 @@ TTFT per promptlengte, gemiddelden van de herhalingen met de speculatie-instelli
 
 - **Vanaf 4K tokens groeit de TTFT grofweg evenredig met de lengte.**
 - **Het dense 27B-model buigt omhoog,** doordat zijn lagen met volledige attention hun kwadratische term toevoegen. Op de SGLang-build kostte elk extra prompttoken 0.30 ms tussen 128 en 1K tokens, 0.45 ms tussen 1K en 4K, 0.63 ms tussen 4K en 16K, 0.81 ms tussen 16K en 32K en 0.87 ms tussen 32K en 64K.
-- **MoE-modellen met sparse of venster-attention blijven bijna recht.**
+- **MiniMax-M3.1-Flash en Qwen3.8-Flash-Next blijven bijna recht,** op ongeveer 0.40–0.46 ms per prompttoken van 4K tot 64K. De MiMo-builds en Inkling-2-Mini, die naast hun lagen met venster-attention enkele lagen met volledige attention behouden, buigen ook omhoog.
 - **Geen van beide snelle benaderingen vanuit 128 tokens werkt.** Voor het dense 27B-model bij 4K geeft de TTFT bij 128 tokens evenredig met de lengte opschalen 7.4 s, vier keer te lang; haar gelijk houden geeft 0.23 s, acht keer te kort.
 
-<p><img src="{{ '/papers/how-llm-inference-works/images/measured-ttft-vs-length.svg' | relative_url }}" alt="Tien log-logpanelen van de TTFT tegen de promptlengte van 128 tot ongeveer 74K tokens; elke configuratie stijgt van minder dan een seconde bij 1K naar ongeveer 25 tot 60 seconden bij 64K" width="820"/></p>
+<p><img src="{{ '/papers/how-llm-inference-works/images/measured-ttft-vs-length.svg' | relative_url }}" alt="Tien log-logpanelen van de TTFT tegen de promptlengte van 128 tot ongeveer 74K tokens; de TTFT stijgt over de gemeten lengtes van elke configuratie, en de configuraties die bij 64K zijn gemeten, doen er daar ongeveer 25 tot 60 seconden over" width="820"/></p>
 <sub><i>Figuur 15. Gemeten TTFT bij één gebruiker tegen de promptlengte op DGX Spark, één paneel per configuratie. Gevulde markeringen zijn opgevulde prompts, open markeringen documenten en code; blauw is speculatie uit, oranje aan; grijze markeringen zijn de andere configuraties.</i></sub>
 
 **De referentiebuild voor dense prefill.** De gewone vLLM-v0.34-build van Qwen3.8-27B prefillt 1.46–1.70 keer zo snel als de speculatieve SGLang-build: 13.4 s tegenover 22.8 s bij 32K. De twee serveren verschillende NVFP4-checkpoints (26.4 en 21.9 GB), dus in het verschil lopen engine, speculatie en checkpoint door elkaar. De voorsprong houdt op documenten stand tot en met de langste prompt:
@@ -1085,11 +1088,11 @@ De twee vLLM-builds maken ook onderscheid tussen de gewichtsformaten. Als de hel
 
 <!-- /SPEC_PREFILL_TABLE -->
 
-Op MiMo bij TP2 ligt ze vanaf 16K tokens 32–40% hoger, en op Qwen3.8-27B tot 16%, wat past bij de eigen prefill van de draft. De verhoudingen onder 1 komen van cellen zonder speculatie waarin een van de twee of drie verzoeken traag was. Omdat het effect niet consistent is, wordt het niet gemodelleerd: elke schatting houdt de speculatie-instelling van haar rij aan, en de TTFT wordt alleen gescoord op cellen met die instelling.
+Op MiMo bij TP2 ligt ze vanaf 16K tokens 32–40% hoger, en op Qwen3.8-27B tot 16%, wat past bij de eigen prefill van de draft. De verhoudingen onder 1 weerspiegelen variatie tussen verzoeken, vooral in de cellen zonder speculatie. Omdat het effect niet consistent is, wordt het niet gemodelleerd: elke schatting houdt de speculatie-instelling van haar rij aan, en de TTFT wordt alleen gescoord op cellen met die instelling.
 
 ### 9.2. Decode op diepte {#decode-at-depth}
 
-Eén gebruiker decodeerde 256 tokens na een prompt van 1K tokens en na een prompt van 32K tokens, met speculatie uit:
+Eén gebruiker decodeerde 256 tokens na een prompt van ongeveer 1K en een van ongeveer 32K tokens, met speculatie uit. Voor twee vLLM-builds is de lange prompt een document van 36,889 tokens, en voor v0.32 is de korte 958 tokens code:
 
 <!-- DECODE_DEPTH_TABLE -->
 
@@ -1109,7 +1112,7 @@ Eén gebruiker decodeerde 256 tokens na een prompt van 1K tokens en na een promp
 
 - **Modellen die een kleine index lezen, worden nauwelijks trager** (Qwen3.8-Flash-Next, DeepSeek-V4.1-Flash), zoals hun geometrie voorspelt.
 - **De vertraging bij dense volgt de cacheprecisie.** De drie vLLM-builds met een BF16-cache vertraagden met 5.8–10.9 ms, de SGLang-build met een FP8-cache met 4.5 ms. Gerekend met de bytes die elke run werkelijk las, wijzen de drie builds met consistente paren op vergelijkbare aandelen van de bandbreedte, 0.79–0.85.
-- **Eén paar beslaat twee sessies.** De cellen van v0.32 zijn gemeten op 3 en 7 december, en tussen die dagen daalde de stap bij 128 tokens van dezelfde build met 3.9 ms. Zoals gemeten vertraagde het paar minder dan de volle datasheetbandbreedte toestaat; gecorrigeerd voor die verschuiving geeft het 0.93. Dat is een van de redenen waarom de fit een mediaan neemt: over alle 15 dense paren is die 89% van de datasheetbandbreedte.
+- **Eén paar beslaat twee sessies.** De cellen van v0.32 zijn gemeten op 3 en 7 december, en tussen die dagen daalde de stap bij 128 tokens van dezelfde build met 3.9 ms. Zoals gemeten vertraagde het paar minder dan de volle datasheetbandbreedte toestaat; gecorrigeerd voor die verschuiving geeft het 0.89. Dat is een van de redenen waarom de fit een mediaan neemt: over alle 15 dense paren is die 89% van de datasheetbandbreedte.
 - **MoE-decode vertraagde meer dan de cachebytes verklaren.** Over de paren die de fit gebruikt, vertraagden deze MoE-modellen 2.2–2.7 keer zoveel als het lezen van hun bytes bij volle bandbreedte zou kosten, een mediaan aandeel van 39%. Met de modellen van de tweede meetreeks wordt het aandeel 82%, dus de lage waarde hoorde bij deze modellen en niet bij MoE in het algemeen.
 
 **Een andere engine als controle.** De [gepubliceerde tabel](https://github.com/ggml-org/llama.cpp/blob/master/benches/dgx-spark/dgx-spark.md) van llama.cpp geeft gpt-oss-120b op dezelfde chip 58.7 tok/s met een lege context en 42.8 tok/s bij 32K, 6.3 ms meer per token. Met de standaard 16-bits cache komt dat overeen met een aandeel van ongeveer 0.70, tussen de twee waarden die hier voor MoE-modellen zijn gefit: 0.39 in v1.0 en 0.82 in v1.1. Een andere engine heeft andere attention-kernels, dus dit begrenst hoe ver het aandeel reikt en bevestigt het niet.
@@ -1119,7 +1122,7 @@ Eén gebruiker decodeerde 256 tokens na een prompt van 1K tokens en na een promp
 
 ### 9.3. Speculatieve decodering {#measured-speculation}
 
-**Aan tegenover uit bij 1K tokens,** uit dezelfde start. De tokens per cyclus zijn gemiddelden van de enginetellers, voor Qwen3.8-Flash-Next uit de log van de engine, en de versnelling is de verhouding tussen de twee ITL's:
+**Aan tegenover uit bij 1K tokens,** uit gepaarde runs met de draft aan en uit. De tokens per cyclus zijn gemiddelden van de enginetellers, voor Qwen3.8-Flash-Next uit de log van de engine, en de versnelling is de verhouding tussen de twee ITL's:
 
 <!-- SPEC_ONOFF_TABLE -->
 
@@ -1134,7 +1137,7 @@ Eén gebruiker decodeerde 256 tokens na een prompt van 1K tokens en na een promp
 <!-- /SPEC_ONOFF_TABLE -->
 
 - **Het dense model wint een factor drie.** Het levert 4.22 tokens per cyclus op, en een cyclus duurt 1.37 keer zo lang als een gewone stap.
-- **De MoE-modellen winnen weinig of niets.** Een cyclus controleert acht posities en leest de vereniging van hun experts. Bij uniforme routering zijn dat ongeveer 28 experts per laag in plaats van 4 op MiniMax, en 57 in plaats van 8 op MiMo. [Cascade](https://arxiv.org/abs/2506.20675) mat dat MoE-verificatie 2–3 keer zo lang duurt als een normale stap.
+- **De MoE-modellen winnen minder, en twee helemaal niets.** Qwen3.8-Flash-Next wint 53% met drie voorgestelde tokens en Inkling-2-Mini 12%; MiniMax en MiMo bij TP2 komen op 0.99× en 0.85×. Een cyclus controleert de voorgestelde posities samen en leest de vereniging van hun experts: voor zeven drafts plus één positie zijn dat bij uniforme routering ongeveer 28 van de 128 experts per laag in plaats van 4 op MiniMax, en 57 van de 256 in plaats van 8 op MiMo. [Cascade](https://arxiv.org/abs/2506.20675) mat dat MoE-verificatie 2–3 keer zo lang duurt als een normale stap.
 
 De drafts zijn DFlash en DFlash2, die met een klein diffusiemodel een blok tokens voorstellen ([DFlash](https://arxiv.org/abs/2602.06036)); [DSpark](https://arxiv.org/abs/2607.05147), dat daar scheduling op basis van zekerheid aan toevoegt; en heads voor multi-token prediction (MTP), geïntroduceerd in [DeepSeek-V3](https://arxiv.org/abs/2412.19437).
 
@@ -1189,7 +1192,7 @@ Wat bij langere prompts overblijft nadat de gemodelleerde cachegroei is verwijde
 
 Twee waarnemingen bij documenten op lengte. Met speculatie aan bleef het dense 27B-model van 1K tot 74K tokens tussen 26 en 31 tok/s, en bleef zijn TTFT binnen ongeveer 11% van die bij opgevulde prompts van dezelfde nominale lengte. Op Qwen3.8-Flash-Next duurde de prefill van documenten van 4K tot 64K 43–55% langer dan die van opgevulde prompts van dezelfde nominale lengte (zonder de trage cel van 4K uit sectie 8.4), en in één herhaling bij 16K twee keer zo lang, hoewel de documenten maar 6–14% langer waren; echte tekst raakt waarschijnlijk veel meer rijen van de embeddingtabel op schijf.
 
-<p><img src="{{ '/papers/how-llm-inference-works/images/measured-spec-ratio.svg' | relative_url }}" alt="Zes panelen van de speculatieve verhouding van de tijd per token tegen de promptlengte; opgevulde prompts liggen op 1.1 tot 1.8 keer de referentiemeting, documenten rond of onder 1 op MiMo en ruim erboven op Qwen3.8-27B met SGLang" width="820"/></p>
+<p><img src="{{ '/papers/how-llm-inference-works/images/measured-spec-ratio.svg' | relative_url }}" alt="Zes panelen van de speculatieve verhouding van de tijd per token tegen de promptlengte; opgevulde prompts liggen op 1.1 tot 1.8 keer de referentiemeting, de documenten van MiMo rond of onder 1 bij ongeveer 1K tokens en tot ongeveer 1.55 bij langere lengtes, en Qwen3.8-27B met SGLang ruim boven 1" width="820"/></p>
 <sub><i>Figuur 17. Gemeten decodetijd per token met speculatie aan ÷ de waarde van de rij bij 128 tokens, tegen de promptlengte. Opgevulde prompts gevuld, documenten en code open; de band markeert een factor 1.2.</i></sub>
 
 ### 9.4. Twee Sparks tegenover vier {#measured-tp}
@@ -1200,7 +1203,7 @@ Twee waarnemingen bij documenten op lengte. Met speculatie aan bleef het dense 2
 | TTFT bij 16K | 10.39 s | 5.48 s | 1.90× |
 | TTFT bij 64K | 54.00 s | 26.40 s | 2.05× |
 | Decode bij 1K | 22.6 tok/s | 37.5 tok/s | 1.66× |
-| Decode bij 128 tokens (Explorer) | | | 1.55× |
+| Decode bij 128 tokens (gepubliceerde Explorer-rijen) | 30.8 tok/s | 47.9 tok/s | 1.55× |
 
 De TTFT bij lange prompts halveert bijna, zoals figuur 7 laat zien voor verkeer dat wegvalt onder het rekenwerk. Decode wint minder, omdat elk token op elke laag nog steeds de latentie van het netwerk betaalt. Het paar meet de nettoschaling: rekenwerk, kernels en communicatie veranderen allemaal tegelijk.
 
@@ -1220,9 +1223,9 @@ Vier prompts van 16K die tegelijk binnenkwamen, wachtten 2.5–3.0 keer zo lang 
 Twee tests houden cellen buiten de fit en schatten ze daarna:
 
 - **Lengte.** Elke gefitte waarde komt van prompts van hoogstens 18K tokens, en prompts van nominaal 32K en meer (30,000 tokens of meer) worden voorspeld. Dit test of de eigen kortere prompts van een configuratie zich laten doortrekken naar langere.
-- **Overdracht naar een heel model, of leave-one-out.** Telkens wordt één model met al zijn builds, groottes, verhoudingen en tellers weggelaten, wordt de rest opnieuw gefit, en wordt elke cel vanaf 1K tokens voorspeld uit alleen de referentiemeting bij 128 tokens. Dit is de situatie van vrijwel elke rij in de Explorer.
+- **Overdracht naar een heel model, of leave-one-out.** Telkens wordt één model met al zijn builds, groottes, verhoudingen en tellers weggelaten, wordt de rest opnieuw gefit, en wordt elke cel van ongeveer 1K tokens en meer (900 of meer) voorspeld uit alleen de referentiemeting bij 128 tokens. Dit is de situatie van vrijwel elke rij in de Explorer.
 
-De referentiemeting is de Explorer-rij van de configuratie of, voor een build waarmee de rij niet is gemeten, de eigen cel van die build bij 128 tokens.
+De referentiemeting is de Explorer-rij van de configuratie of, voor een build waarmee de rij niet is gemeten, de eigen cel van die build bij 128 tokens. Gewone decode op een configuratie waarvan de rij met speculatie is gemeten, gaat uit van haar eigen cel zonder speculatie rond 1K, voor de schatting en voor de baselines.
 
 De fout van een punt is de factor tussen gemeten en geschat, in beide richtingen dezelfde. **Binnen ×1.2** betekent tussen 1/1.2 en 1.2 keer de schatting. Het is een rapportageconventie en geen doel. Eén model (MiMo, in twee groottes) levert ongeveer de helft van de overdrachtscellen, dus naast het aandeel over de punten staat een gemiddelde over de modellen.
 
@@ -1254,7 +1257,7 @@ Apart gerapporteerd in bijlage C, niet gescoord: 7 TTFT-punten van de tragere SG
 <sub><i>Figuur 18. Gemeten ÷ geschat voor elk punt van de twee tests, v1.0. Cirkels zijn de lengtetest, driehoeken de overdrachtstest, de kleur de soort prompt, open grijs een tragere build; de band markeert een factor 1.2.</i></sub>
 
 - **Gewone decode zit er dichtbij:** binnen ×1.2 op alle 14 punten van de lengtetest en 17 van de 18 overdrachtspunten. De overdrachtsscore berust op één model in drie builds. De ene misser (×1.25 bij 74,520 tokens) ontstaat doordat de fit zonder het enige dense model geen dense cacheaandeel heeft en het MoE-aandeel leent.
-- **Speculatieve decode houdt grotendeels stand:** 88% in de lengtetest en 75% bij overdracht op opgevulde prompts. Dat komt door de workloadverhouding: de snelheid bij 128 tokens aanhouden geeft in beide 25%.
+- **Speculatieve decode houdt grotendeels stand:** 88% in de lengtetest, op opgevulde prompts en documenten met de eigen verhouding van elke configuratie, en 75% bij overdracht op opgevulde prompts. Dat komt door de workloadverhouding: de snelheid bij 128 tokens aanhouden geeft in beide 25%.
 - **De TTFT is lastiger:** 65% en 58%, met de missers vooral aan de trage kant.
 - **Een gepoolde verhouding voor documenten en code laat zich niet overdragen:** 8% binnen ×1.2, tegen 27% als de snelheid bij 128 tokens ongewijzigd blijft, omdat de verhoudingen tussen modellen in richting verschillen. Dit is de grootste voorspellingsfout in de eerste meetreeks.
 
@@ -1265,7 +1268,7 @@ Apart gerapporteerd in bijlage C, niet gescoord: 7 TTFT-punten van de tragere SG
 **Eenvoudigere voorspellers,** op dezelfde punten:
 
 - **Constante referentiemeting:** de waarde bij 128 tokens bij elke lengte.
-- **Lineair in de lengte:** de referentiemeting plus een vaste tijd per prompttoken, uit de eigen kortere cellen van de configuratie in de lengtetest, of de mediaan van de andere modellen van haar klasse bij overdracht.
+- **Lineair in de lengte:** de referentiemeting plus een vaste tijd per prompttoken, uit de eigen kortere cellen van de configuratie in de lengtetest, of de mediaan van de hellingen van de andere configuraties in haar klasse bij overdracht.
 - **Ongekalibreerd model op piekrekenkracht:** de eigen vergelijkingen van het schattingsmodel met elk gefit aandeel op 1 en zonder communicatie. Het telt de doorlopen nog steeds bij het rekenwerk op, dus het is niet de strikte rooflinegrens.
 
 <!-- BASELINE_TABLE -->
@@ -1346,7 +1349,7 @@ Verscheidene eenvoudigere alternatieven scoren op de TTFT even goed. De keuzes z
 
 <!-- /TTFT_OVERLAP_TABLE -->
 
-Met de referentiemetingen van de Explorer is de som duidelijk beter. Met de referentiemetingen met een unieke prefix voorspelt de som bij 1K nu te hoog en de overlapvorm nog steeds te laag: de twee sluiten de werkelijkheid in, en een deel van de fout bij 1K is de cachetoestand van de referentiemeting. Over alle lengtes blijft de som de betere vorm.
+Met de referentiemetingen van de Explorer is de som duidelijk beter. Met de referentiemetingen met een unieke prefix valt de som bij 1K aan beide kanten van de metingen en voorspelt de overlapvorm nog steeds te laag, dus een deel van de fout bij 1K is de cachetoestand van de referentiemeting. Over alle lengtes blijft de som de betere vorm.
 
 **Tussen modellen: één factor per model.** Elke weggelaten configuratie ligt aan haar eigen kant van de schatting, bij bijna elke lengte:
 
@@ -1398,7 +1401,7 @@ MiniMax-M3.1-Flash heeft ongeveer een kwart minder tijd nodig dan het aandeel va
 
 <!-- /ONE_POINT_TABLE -->
 
-Een cel van 16K verhoogt het aandeel opgevulde TTFT-punten binnen ×1.2 van 62% naar 83%. Een cel van 4K helpt niet en doet zelfs iets af: bij 4K zijn de kosten die lange prompts domineren nog klein. Dit was een simulatie op de eerste meetreeks. Sectie 10.6 herhaalt haar op de tweede.
+Een cel van 16K verhoogt het aandeel opgevulde TTFT-punten binnen ×1.2 van 62% naar 83%. Een cel van 4K helpt niet: op opgevulde prompts verlaagt ze het aandeel van 71% naar 54%, omdat bij 4K de kosten die lange prompts domineren nog klein zijn. Dit was een simulatie op de eerste meetreeks. Sectie 10.6 herhaalt haar op de tweede.
 
 **Bij lange prompts: het attention-aandeel.** Met cellen tot maar 18K tokens kan de fit het attention-aandeel niet vastleggen, en loopt het op tot zijn bovengrens van 1, tegenover 0.27 met alle cellen. Dat is een van de redenen waarom de lengtetest de TTFT lager scoort dan de volledige fit zou doen. De fouten in die test groeien met de lengte bij de modellen waarvan de lagen met volledige attention een kwadratische term dragen, en blijven vlak bij de modellen met een sparse index.
 
@@ -1415,7 +1418,7 @@ Elke cel krijgt twee schattingen die alleen in de referentiemeting verschillen:
 - **Uit dezelfde sessie.** De 128/128-waarde die in dezelfde sessie met dezelfde engine is gemeten. Dit test de gemodelleerde toename.
 - **Uit de gepubliceerde rij.** De waarde die de Explorer eerder toonde. Dat is wat een lezer van de Explorer heeft.
 
-De gescoorde cellen zijn opgevulde prompts van minstens 900 tokens met de speculatie-instelling van de rij: 44 voor de TTFT en 44 voor decode, waarvan 31 gewoon en 13 speculatief. Elke schatting gebruikt de prompt- en antwoordlengtes die de engine heeft geteld.
+De gescoorde cellen zijn opgevulde prompts van minstens 900 tokens met de speculatie-instelling van de rij (de documenten van deze meetreeks worden hier niet gescoord; ze gaan de fit van v1.1 in): 44 voor de TTFT en 44 voor decode, waarvan 31 gewoon en 13 speculatief. Elke schatting gebruikt de prompt- en antwoordlengtes die de engine heeft geteld.
 
 ### 10.2. Twee referentiemetingen, twee antwoorden {#second-batch-results}
 
@@ -1485,7 +1488,7 @@ Hier is de mediane fout de mediaan van de medianen per model, zodat elk model é
 | gpt-oss-120b MXFP4 (T6), MoE | ×0.51 · 0 van 5 · 3.4 s | gewoon ×1.03 · 5 van 5 · 1.1 tok/s |
 | Qwen3-Coder-30B-A3B NVFP4 (T10), MoE | ×0.41 · 0 van 5 · 3.9 s | gewoon ×1.24 · 2 van 5 · 11.7 tok/s |
 | Qwen3.5-397B-A17B INT4, TP4 (T8), MoE | ×0.31 · 0 van 5 · 12.5 s | gewoon ×1.03 · 5 van 5 · 1.3 tok/s |
-| Gemma-4-26B-A4B BF16 (T4), MoE | ×0.24 · 0 van 5 · 12.1 s | speculatief ×1.11 · 5 van 5 · 3.1 tok/s |
+| Gemma-4-26B-A4B FP16 (T4), MoE | ×0.24 · 0 van 5 · 12.1 s | speculatief ×1.11 · 5 van 5 · 3.1 tok/s |
 
 <!-- /SECOND_BATCH_BY_MODEL -->
 
@@ -1499,16 +1502,16 @@ Bijlage C geeft elke cel.
 ### 10.4. TTFT-voorspellingsfouten begrijpen {#ttft-errors}
 
 <p><img src="{{ '/papers/how-llm-inference-works/images/second-batch-ttft.svg' | relative_url }}" alt="Drie panelen van de gemeten TTFT gedeeld door de schatting van v1.0, op een logaritmische schaal. Dense modellen: Gemma-4-31B stijgt van ongeveer 0.9 bij 1K tokens tot boven 2 bij 32K op één en twee Sparks, Muse-Glimmer-30B blijft rond 0.8, Qwen3-4B daalt van 1 naar ongeveer 0.5. MoE-modellen: de meeste lijnen zijn vanaf 4K tokens bijna vlak, tussen 0.2 en 0.6; GLM-5.3-Flash stijgt van 0.8 naar 1.4. Cellen boven 20K tokens: de meeste komen binnen de band van een factor 1.2 wanneer één eigen meting bij 16K wordt toegevoegd" width="880"/></p>
-<sub><i>Figuur 19. De tweede meetreeks. Gemeten TTFT ÷ de schatting van v1.0 vanuit de referentiemeting uit dezelfde sessie, per promptlengte (a, b), en de cellen boven 20K tokens zonder en met één gemeten prompt van 16K (c).</i></sub>
+<sub><i>Figuur 19. De tweede meetreeks. Gemeten TTFT ÷ de schatting van v1.0 vanuit de referentiemeting uit dezelfde sessie, per promptlengte (a, b), en de cellen boven 20K tokens zonder en met één meting bij 16K (c).</i></sub>
 
 Er zijn twee patronen te zien:
 
-- **Bij zes modellen ligt de fout dicht bij één factor.** Vanaf 4K tokens verandert ze nauwelijks met de lengte: ×0.77–0.80 voor Muse-Glimmer-30B, ×0.49–0.58 voor gpt-oss-120b, ×0.52–0.58 voor Qwen3.6-35B, ×0.39–0.42 voor Qwen3-Coder-30B, ×0.30–0.34 voor Qwen3.5-397B en ×0.21–0.29 voor Gemma-4-26B. Het schattingsmodel gaf voor deze modellen goed weer hoe de TTFT met de prompt schaalt, maar zat er in het absolute niveau naast.
+- **Bij vijf modellen ligt de fout dicht bij één factor.** Vanaf 4K tokens verandert ze nauwelijks met de lengte: ×0.77–0.80 voor Muse-Glimmer-30B, ×0.49–0.58 voor gpt-oss-120b, ×0.52–0.58 voor Qwen3.6-35B, ×0.39–0.42 voor Qwen3-Coder-30B en ×0.30–0.34 voor Qwen3.5-397B. Het schattingsmodel gaf voor deze modellen goed weer hoe de TTFT met de prompt schaalt, maar zat er in het absolute niveau naast. Gemma-4-26B blijft tussen ×0.21 en ×0.29.
 - **Bij drie verandert ze met de lengte.** Qwen3-4B daalt van ×0.97 bij 1K naar ×0.53 bij 32K. Gemma-4-31B stijgt op één Spark van ×0.89 naar ×2.16: een verdubbeling van zijn prompt van 16K naar 32K kostte 3.3 keer zoveel tijd, waar de schatting 2.6 zei. GLM-5.3-Flash gaat van ×0.63 bij 8K naar ×1.42 bij 32K.
 
 Wat erachter zit:
 
-- **De piek van het gewichtsformaat was geen betrouwbare leidraad voor de MoE-snelheid.** De grootste fouten zitten bij de BF16- en INT4-modellen, die v1.0 de laagste piek gaf en die drie tot vier keer zo snel prefillden als het verwachtte. Sectie 11.2 werkt dit verder uit; het is de enige vergelijking die v1.1 verandert.
+- **De piek van het gewichtsformaat was geen betrouwbare leidraad voor de MoE-snelheid.** De grootste fouten zitten bij de 16-bits- en INT4-modellen, die v1.0 de laagste piek gaf en die drie tot vier keer zo snel prefillden als het verwachtte. Sectie 11.2 werkt dit verder uit; het is de enige vergelijking die v1.1 verandert.
 - **Dense modellen wijken in beide richtingen af.** Van de drie was er één trager dan geschat en waren er twee sneller. Een dense aandeel dat op één model is gefit, beschreef deze drie niet.
 - **Gemma-4-31B buigt sterker dan zijn rekenwerk verklaart.** Zijn attention is geteld uit zijn eigen laagvormen; de rest zit mogelijk in de kernel, die we niet hebben geprofileerd. Een herhaling op een andere Spark gaf dezelfde tijden binnen 2%.
 
@@ -1535,16 +1538,16 @@ Op dezelfde cellen, met elke constante uit de eerste meetreeks (aandeel binnen �
 
 Voor decode doet de gemeten referentiemeting het meeste werk. Voor de TTFT kon geen enkele voorspeller die op andere modellen was gefit, de plaats innemen van een langere meting.
 
-### 10.6. Eén gemeten prompt van 16K {#one-cell}
+### 10.6. Eén meting bij 16K {#one-cell}
 
-Sectie 9.9 stelde voor om aan elke rij één lange TTFT-meting toe te voegen. Hier schaalt de eigen cel van 16K van elke configuratie haar gemodelleerde prefilltoename, en worden de cellen boven 20K tokens van daaruit geschat. 11 van de 14 vallen binnen ×1.2, met een mediane fout van ×1.10. Zonder die cel scoren dezelfde veertien cellen 0 van 14 en ×2.27 (figuur 19, paneel c). T9 heeft geen cel van 16K en blijft buiten beschouwing. De drie missers zijn de Gemma-modellen, waarvan de fout met de lengte verandert. Dit was de beste afzonderlijke toevoeging die we hebben getest, en ze kost één prompt per configuratie.
+Sectie 9.9 stelde voor om aan elke rij één lange TTFT-meting toe te voegen. Hier schaalt de eigen cel van 16K van elke configuratie haar gemodelleerde prefilltoename, en worden de cellen boven 20K tokens van daaruit geschat. 11 van de 14 vallen binnen ×1.2, met een mediane fout van ×1.10. Zonder die cel scoren dezelfde veertien cellen 0 van 14 en ×2.27 (figuur 19, paneel c). T9 heeft geen cel van 16K en blijft buiten beschouwing. De drie missers zijn de Gemma-modellen, waarvan de fout met de lengte verandert. Dit was de beste afzonderlijke toevoeging die we hebben getest, en ze kost één extra meting per configuratie: een cel van 16K met drie verzoeken.
 
 ### 10.7. Andere controles
 
 - **Zonder speculatie** zijn T4 en T5 ook nauwkeurig geschat vanuit hun eigen cel van 1K: binnen 15% van 16K tot 64K tokens, en binnen 5% voor T4. Op dezelfde opgevulde prompts maakte speculatie decode 1.24 tot 1.55 keer zo snel.
 - **Eén en twee Sparks gedragen zich hetzelfde.** Voor Gemma-4-31B blijven de verhoudingen voor gewone decode op één en twee Sparks bij elke lengte binnen 1% van elkaar, en de TTFT vertoont dezelfde opwaartse curve.
-- **Herhaalbaarheid.** T1, op een andere dag opnieuw gemeten op een andere Spark, kwam bij elke lengte met een lange prompt binnen 2% overeen in TTFT en tijd per token.
-- **De overbruggingscellen** duurden 0.96 tot 1.11 keer zo lang als de referentiemetingen uit dezelfde sessie.
+- **Herhaalbaarheid.** T1, op een andere dag opnieuw gemeten op een andere Spark, kwam bij elke lengte met een lange prompt binnen 2% overeen in TTFT en binnen 2.2% in tijd per token.
+- **De overbruggingscellen** duurden 0.96 tot 1.14 keer zo lang als de referentiemetingen uit dezelfde sessie.
 
 ---
 
@@ -1575,14 +1578,14 @@ v1.0 rekende de matrixvermenigvuldigingen van een MoE-model tegen een aandeel va
 | Qwen3.8-Flash-Next NVFP4 | NVFP4 | 26 TFLOP/s | 5% |
 | MiMo-V2.6-Flash-RL FP4, TP2 | FP4 | 28 TFLOP/s | 6% |
 | Qwen3.5-397B-A17B INT4, TP4 | INT4 | 31 TFLOP/s | 25% |
-| Gemma-4-26B-A4B BF16 | BF16 | 36 TFLOP/s | 29% |
+| Gemma-4-26B-A4B FP16 | FP16 | 36 TFLOP/s | 29% |
 | MiniMax-M3.1-Flash NVFP4, TP4 | NVFP4 | 41 TFLOP/s | 8% |
 | gpt-oss-120b MXFP4 | MXFP4 | 53 TFLOP/s | 11% |
 | Qwen3-Coder-30B-A3B NVFP4 | NVFP4 | 58 TFLOP/s | 12% |
 
 <!-- /MOE_RATE_TABLE -->
 
-Acht van de twaalf liggen tussen 25 en 41 TFLOP/s, met FP4-, FP8-, INT4- en BF16-gewichten allemaal daartussen, terwijl hun aandelen van de piek van het formaat uiteenlopen van 5% tot 29%. Over deze configuraties zegt het gewichtsformaat weinig over de effectieve snelheid. Ze verschillen ook in architectuur, engine en aantal Sparks, dus de tabel isoleert het effect van het formaat niet. Een aannemelijke verklaring is dat veel kleine vermenigvuldigingen op uitgepakte gewichten hun tijd elders doorbrengen dan in de rekeneenheden, maar we hebben dat niet geprofileerd.
+Acht van de twaalf liggen tussen 25 en 41 TFLOP/s, met FP4-, FP8-, INT4- en 16-bits gewichten allemaal daartussen, terwijl hun aandelen van de piek van het formaat uiteenlopen van 5% tot 29%. Over deze configuraties zegt het gewichtsformaat weinig over de effectieve snelheid. Ze verschillen ook in architectuur, engine en aantal Sparks, dus de tabel isoleert het effect van het formaat niet. Een aannemelijke verklaring is dat veel kleine vermenigvuldigingen op uitgepakte gewichten hun tijd elders doorbrengen dan in de rekeneenheden, maar we hebben dat niet geprofileerd.
 
 v1.1 gebruikt daarom één effectieve snelheid voor elk formaat, 0.240 van de BF16-piek, ofwel 30 TFLOP/s per Spark. Beide vormen, gefit op beide meetreeksen en met elk MoE-model om de beurt weggelaten:
 
@@ -1620,7 +1623,7 @@ Er blijven geen metingen over om v1.1 op te testen, omdat het ze allemaal gebrui
 - **Speculatieve decode** valt voor ongeveer vier op de vijf cellen binnen ×1.2.
 - **De MoE-TTFT** van een weggelaten model valt in de helft van de cellen binnen ×1.2, met een mediane fout van ×1.19.
 - **De dense TTFT** valt in 16% van de cellen binnen ×1.2, met een mediane fout van ×1.50. De vier dense modellen halen effectieve snelheden die te ver uiteenlopen voor één gedeelde waarde.
-- **Eén gemeten prompt van 16K helpt ook v1.1.** Als de schatting van elk weggelaten model wordt geschaald met zijn eigen cel van 16K, zoals in sectie 10.6, stijgt het aandeel cellen boven 20K tokens binnen ×1.2 van 45% naar 69% (29 cellen, 13 modellen), en daalt de grootste fout van een factor 2.7 naar 1.5.
+- **Eén meting bij 16K helpt ook v1.1.** Als de schatting van elk weggelaten model wordt geschaald met zijn eigen cel van 16K, zoals in sectie 10.6, stijgt het aandeel cellen boven 20K tokens binnen ×1.2 van 45% naar 69% (29 cellen, 13 modellen), en daalt de grootste fout van een factor 2.7 naar 1.5.
 
 De bereiken in de Explorer komen uit deze fouten (sectie 7.5).
 
@@ -1662,14 +1665,14 @@ Noteer bij elke invoer of die is gemeten, uit een bestand gelezen, gefit of aang
 | U hebt nodig | Gebruik | Meet zelf wanneer |
 | --- | --- | --- |
 | TTFT en TPS bij korte prompts | De meting van de Explorer | Uw build van de engine of uw recipe afwijkt van die van de rij |
-| Gewone decodesnelheid bij lange context | De schatting met haar bereik | De rij maanden oud is, of de cache in BF16 zal draaien. Eén 128/128-run op uw build is genoeg om opnieuw een referentiemeting te hebben |
+| Gewone decodesnelheid bij lange context | De schatting met haar bereik | De rij maanden oud is: één 128/128-run op uw build zet de referentiemeting opnieuw. Verdubbel bij een BF16-cache de gemodelleerde cachegroei |
 | Speculatieve decodesnelheid | De schatting als ruwe leidraad voor prompts zoals die van de benchmark | Altijd bij documenten, code of conversatie, met uw eigen prompts |
 | TTFT bij lange prompts | De schatting als globale indicatie van de latentie en van hoe die met de promptlengte schaalt, gelezen samen met haar foutbereik, dat eerdere fouten vastlegt en niets garandeert | Altijd voordat u zich vastlegt op een latentiedoel: één opgevulde prompt van 16K op uw configuratie |
-| TTFT bij 32K of 64K nadat u 16K hebt gemeten | `TTFT_128 + (TTFT_16K − TTFT_128) × [prefill_time(N) − prefill_time(128)] ÷ [prefill_time(16K) − prefill_time(128)]` | Het model sterk omhoog buigt, zoals Gemma-4 deed: meet dan ook de langste prompt |
+| TTFT bij 32K of 64K nadat u ongeveer 16K hebt gemeten | `TTFT_128 + (TTFT_M − TTFT_128) × [prefill_time(N) − prefill_time(128)] ÷ [prefill_time(M) − prefill_time(128)]`, met M de gemeten lengte | Het model sterk omhoog buigt, zoals Gemma-4 deed: meet dan ook de langste prompt |
 | Een van deze op B300, RTX PRO 6000 of Thor | De schatting als scenario | Vóór elke beslissing |
 | Lange prompts van veel gebruikers | Noch de schattingen, noch de capaciteitskolommen voorspellen dit | Een belastingtest met uw eigen aankomsten |
 
-**Een voorbeeld uit onze test.** Stel dat Qwen3.5-397B op vier DGX Sparks binnen 15 seconden moet beginnen met het beantwoorden van vragen van 32K tokens. Vanuit alleen zijn rij bij 128 tokens schatte v1.0 37 s, wat het model zou hebben uitgesloten. Eén prompt van 16K duurde 5.4 s, en de schatting daarmee schalen gaf 10.9 s. De gemeten waarde bij 32K was 11.3 s. Komt het resultaat dicht bij de grens uit, meet dan ook de volle lengte.
+**Een voorbeeld uit onze test.** Stel dat Qwen3.5-397B op vier DGX Sparks binnen 15 seconden moet beginnen met het beantwoorden van vragen van 32K tokens. Vanuit alleen zijn rij bij 128 tokens schatte v1.0 37 s, wat het model zou hebben uitgesloten. Eén meting bij 16K duurde 5.4 s, en de schatting daarmee schalen gaf 10.9 s. De gemeten waarde bij 32K was 11.3 s. Komt het resultaat dicht bij de grens uit, meet dan ook de volle lengte.
 
 ### 12.3. De regime explorer {#regime-explorer}
 
@@ -1690,7 +1693,7 @@ Verander telkens één instelling en kijk wat er verschuift:
 | Probeer dit | Waar u op let | Waarom het ertoe doet |
 | --- | --- | --- |
 | Eén gebruiker, naar rechts naar langere contexten | Het lezen van de cache groeit terwijl de vaste ondergrens blijft, en sommige rijen veranderen van kleur | Een configuratie die bij korte context sneller is, hoeft niet voorop te blijven |
-| Korte context, naar beneden naar meer gebruikers, dense model | Het lezen van de gewichten wordt gedeeld, dus de totale doorvoer (throughput) stijgt voordat iemands snelheid veel daalt | Betere benutting en snellere antwoorden zijn verschillende doelen |
+| Korte context, omhoog naar meer gebruikers, dense model | Het lezen van de gewichten wordt gedeeld, dus de totale doorvoer (throughput) stijgt voordat iemands snelheid veel daalt | Betere benutting en snellere antwoorden zijn verschillende doelen |
 | Hetzelfde met een MoE-model | De expertvereniging wordt breder, en het gewichtsverkeer stijgt met de batch | Actieve parameters per token bepalen het verkeer bij batching niet |
 | Het grote MoE-model op B300 | Overgangen tussen de ondergrens, het lezen van de gewichten en het lezen van de cache | Snel geheugen legt kosten bloot die traag geheugen verbergt |
 | Spark tegenover Thor | Gelijke bandbreedte houdt het lezen gelijk terwijl het rekenwerk verschilt | De verhouding in rekenkracht voorspelt de verhouding in snelheid niet |
@@ -1763,7 +1766,7 @@ Elk ervan wordt eerst met de huidige versie geschat, daarna gemeten, en pas dan 
 
 **Eén extra meting helpt meer dan al het andere dat we hebben geprobeerd.** Eén TTFT bij 16K tokens per configuratie bracht 11 van de 14 langere schattingen binnen een factor 1.2, waar dat er eerst geen waren, en de mediane fout van ×2.27 naar ×1.10. Ze herstelde de twee Gemma-modellen niet, waarvan de curve afbuigt. Op grond van dit bewijs raden we haar aan overal waar alleen korte prompts worden gemeten, en we zijn van plan haar aan het protocol van de Explorer toe te voegen.
 
-**Speculatieve decodering moet worden gemeten op de tekst die ze gaat schrijven.** Correcties die op één soort prompt zijn gefit, lieten zich niet overdragen naar een andere.
+**Speculatieve decodering moet worden gemeten op de tekst die ze gaat schrijven.** Op documenten en code lieten correcties die uit andere modellen waren gepoold zich niet overdragen, zelfs niet vanuit dezelfde soort prompt; met de eigen documentverhouding van een configuratie vielen 7 van de 8 schattingen voor lange documenten binnen een factor 1.2.
 
 Het schattingsmodel is nuttig voor wat het aantoonbaar doet: context toevoegen aan een actuele decodemeting, laten zien hoe de TTFT groeit en welke kostenpost haar bepaalt, en kiezen welke configuratie u als volgende meet. Het vervangt de meting niet.
 
@@ -1780,8 +1783,10 @@ Wat elk model per token context opslaat, berekend uit de gepubliceerde configura
 | MiniMax-M2 / M2.5 / M2.7 | GQA, volledig | 126,976 | 4.16 GB | 16.64 GB |
 | Qwen3-235B-A22B | GQA, volledig | 96,256 | 3.15 GB | 12.62 GB |
 | GLM-4.5-Air | GQA, volledig | 94,208 | 3.09 GB | 12.35 GB |
-| MiniMax-M3 / M3.1-Flash | hybride | 61,440 | 2.01 GB | 8.05 GB |
-| GLM-5.x | MLA + sparse attention | 47,616 | 1.56 GB | 6.24 GB |
+| MiniMax-M3.1-Flash | hybride, met indexkeys | 69,120 | 2.26 GB | 9.06 GB |
+| MiniMax-M3 | hybride, met indexkeys | 68,736 | 2.25 GB | 9.01 GB |
+| GLM-5 / 5.1 | MLA + sparse attention | 54,912 | 1.80 GB | 7.20 GB |
+| GLM-5.2 / 5.3 | MLA + sparse attention | 47,616 | 1.56 GB | 6.24 GB |
 | Gemma-4-31B | GQA + sliding window | 40,960 | 1.34 GB | 5.37 GB |
 | DeepSeek-V3.1, Kimi-K2.x | MLA (gekopieerd per TP-rank) | 35,136 | 1.15 GB | 4.61 GB |
 | Qwen3.6 / 3.8-27B | hybride lineair (1 op 4 lagen volledig) | 32,768 | 1.07 GB | 4.29 GB |
@@ -1789,6 +1794,7 @@ Wat elk model per token context opslaat, berekend uit de gepubliceerde configura
 | Qwen3.5-397B-A17B | hybride lineair | 15,360 | 503 MB | 2.01 GB |
 | Kimi-K3 | MLA-variant | 13,824 | 453 MB | 1.81 GB |
 | Qwen3.6-35B-A3B | hybride lineair | 10,240 | 336 MB | 1.34 GB |
+| GLM-5.3-Flash | MLA + sparse attention | 5,984 | 196 MB | 784 MB |
 | Nemotron-3.5 (Mamba-hybride) | hybride state-space | 4,096 | 134 MB | 537 MB |
 | DeepSeek-V4-Flash | gecomprimeerd | 3,440 | 113 MB | 451 MB |
 | DeepSeek-V4.1-Flash | gecomprimeerd | 1,600 | 52 MB | 210 MB |
@@ -2273,16 +2279,16 @@ De schattingen zijn die van v1.0, vanuit de referentiemeting uit dezelfde sessie
 | T3, Muse-Glimmer-30B BF16 | TPS, gewoon | 4,034 | 4.3 | 4.3 | ×1.00 | ×0.17 |
 | T3, Muse-Glimmer-30B BF16 | TPS, gewoon | 16,367 | 4.3 | 4.3 | ×1.00 | ×0.17 |
 | T3, Muse-Glimmer-30B BF16 | TPS, gewoon | 32,803 | 4.3 | 4.2 | ×1.00 | ×0.17 |
-| T4, Gemma-4-26B-A4B BF16 | TTFT (ms) | 1,030 | 994 | 352 | ×0.35 | ×0.34 |
-| T4, Gemma-4-26B-A4B BF16 | TTFT (ms) | 4,056 | 3,673 | 767 | ×0.21 | ×0.21 |
-| T4, Gemma-4-26B-A4B BF16 | TTFT (ms) | 16,384 | 15,280 | 3,222 | ×0.21 | ×0.21 |
-| T4, Gemma-4-26B-A4B BF16 | TTFT (ms) | 32,796 | 32,263 | 7,863 | ×0.24 | ×0.24 |
-| T4, Gemma-4-26B-A4B BF16 | TTFT (ms) | 65,505 | 69,306 | 20,185 | ×0.29 | ×0.29 |
-| T4, Gemma-4-26B-A4B BF16 | TPS, speculatief | 1,030 | 30.8 | 36.6 | ×1.19 | ×1.37 |
-| T4, Gemma-4-26B-A4B BF16 | TPS, speculatief | 4,056 | 30.7 | 32.2 | ×1.05 | ×1.21 |
-| T4, Gemma-4-26B-A4B BF16 | TPS, speculatief | 16,384 | 29.2 | 32.3 | ×1.11 | ×1.28 |
-| T4, Gemma-4-26B-A4B BF16 | TPS, speculatief | 32,796 | 28.4 | 32.0 | ×1.12 | ×1.29 |
-| T4, Gemma-4-26B-A4B BF16 | TPS, speculatief | 65,505 | 28.0 | 30.1 | ×1.08 | ×1.23 |
+| T4, Gemma-4-26B-A4B FP16 | TTFT (ms) | 1,030 | 994 | 352 | ×0.35 | ×0.34 |
+| T4, Gemma-4-26B-A4B FP16 | TTFT (ms) | 4,056 | 3,673 | 767 | ×0.21 | ×0.21 |
+| T4, Gemma-4-26B-A4B FP16 | TTFT (ms) | 16,384 | 15,280 | 3,222 | ×0.21 | ×0.21 |
+| T4, Gemma-4-26B-A4B FP16 | TTFT (ms) | 32,796 | 32,263 | 7,863 | ×0.24 | ×0.24 |
+| T4, Gemma-4-26B-A4B FP16 | TTFT (ms) | 65,505 | 69,306 | 20,185 | ×0.29 | ×0.29 |
+| T4, Gemma-4-26B-A4B FP16 | TPS, speculatief | 1,030 | 30.8 | 36.6 | ×1.19 | ×1.37 |
+| T4, Gemma-4-26B-A4B FP16 | TPS, speculatief | 4,056 | 30.7 | 32.2 | ×1.05 | ×1.21 |
+| T4, Gemma-4-26B-A4B FP16 | TPS, speculatief | 16,384 | 29.2 | 32.3 | ×1.11 | ×1.28 |
+| T4, Gemma-4-26B-A4B FP16 | TPS, speculatief | 32,796 | 28.4 | 32.0 | ×1.12 | ×1.29 |
+| T4, Gemma-4-26B-A4B FP16 | TPS, speculatief | 65,505 | 28.0 | 30.1 | ×1.08 | ×1.23 |
 | T5, Qwen3.6-35B-A3B FP8 | TTFT (ms) | 1,037 | 474 | 333 | ×0.70 | ×0.75 |
 | T5, Qwen3.6-35B-A3B FP8 | TTFT (ms) | 4,041 | 1,496 | 851 | ×0.57 | ×0.58 |
 | T5, Qwen3.6-35B-A3B FP8 | TTFT (ms) | 16,381 | 6,315 | 3,351 | ×0.53 | ×0.53 |
@@ -2414,7 +2420,7 @@ Elke keuze die een schatting verandert, is met haar reden vastgelegd in `_tools/
 | D2 | Datasheetpieken; geen apparaat wordt lager ingeschat vanwege zijn software | De schatting beschrijft de hardware op de efficiëntie van de referentiebuilds (sectie 3.4) |
 | D3, D36 | Nauwkeurigheid gerapporteerd als een factor 1.2, in beide richtingen dezelfde | Een rapportageconventie |
 | D5 | Prefillcommunicatie als niet-verborgen aandeel van de all-reducetijd | Overlap wordt niet gemeten; het aandeel wordt gefit |
-| D8, D9, D17 | TTFT gefit op opgevulde prompts, op toenames binnen één configuratie, soort prompt en speculatie-instelling | Gelijk wordt met gelijk vergeleken |
+| D8, D9, D17 | TTFT gefit op opgevulde prompts, waarbij elke cel wordt voorspeld vanuit de kortste cel van haar configuratie, soort prompt en speculatie-instelling | Gelijk wordt met gelijk vergeleken |
 | D11 | Een resultaat dat meer dan 10% trager is dan verwacht, vraagt om een vastgelegde oorzaak; geldige trage resultaten blijven | Alleen trage punten schrappen trekt de schattingen scheef |
 | D12 | Dense prefill gefit op de snelste build van een model op een apparaat | Kalibratie op referentiebuilds |
 | D13 | Eén gebruiker | De cellen met meerdere gebruikers zijn data voor een later model |
@@ -2436,22 +2442,21 @@ Elke keuze die een schatting verandert, is met haar reden vastgelegd in `_tools/
 | D43 | Een configuratie gaat uit van de 128/128-run uit haar eigen sessie waar die bestaat | Een oudere referentiemeting mengt veranderingen in de engine in de fit |
 | D45 | Eén voorspellingsfunctie en één bereikfunctie voor de Explorer en de scores | Wat wordt gescoord, is wat wordt getoond |
 | D46 | De gemeten speculatieve verhouding bij 1K bevat de cachegroei tot 1K | Alleen de groei daarna wordt opgeteld |
+| D47 | De calculator van de Explorer interpoleert tussen schattingen die om de 2,048 tokens en bij het eerste token van elke nieuwe prefill-chunk zijn berekend | Elke lengte kan worden opgevraagd, binnen 1% van de vergelijkingen |
 
 ---
 
 ## Bijlage F. De schattingen in de Explorer {#explorer}
 
-- **Promptlengte.** De knoppen **128 · measured, 1K, 4K, 16K, 32K, 64K** schakelen de kolommen TPS en TTFT tussen de metingen bij 128 tokens en de schattingen. Bij langere lengtes zegt een opmerking boven de tabel dat de cijfers schattingen voor één gebruiker (≈) met een FP8-cache zijn, en dat rijen voor B300, RTX PRO 6000 en Thor scenario's zijn. Max C en de capaciteitskolommen veranderen niet (sectie 6.5).
+- **Promptlengte.** De knoppen **128 · measured, 1K, 4K, 16K, 32K, 64K** schakelen de kolommen TPS en TTFT tussen de metingen bij 128 tokens en de schattingen. Bij langere lengtes worden de twee kolommen gekleurd en hun koppen als schattingen gemarkeerd, en zegt een opmerking boven de tabel dat de cijfers schattingen voor één gebruiker (≈) met een FP8-cache zijn, en dat rijen voor B300, RTX PRO 6000 en Thor scenario's zijn. Max C en de capaciteitskolommen veranderen niet (sectie 6.5).
 - **Geschatte cellen** tonen de waarde gemarkeerd met ≈, met het foutbereik eronder.
-- **De geopende rij** heeft twee tabellen van dezelfde vorm naast elkaar, elk met de doelen van de lezer en een snelheidsvoorbeeld dat tekst afspeelt op de TPS van de gekozen rij:
-  - **Gemeten: TPS en TTFT per gelijktijdigheid,** de reeks bij 128 tokens;
-  - **Geschat: TPS en TTFT per promptlengte,** eerst de gemeten waarde bij 128 tokens, daarna één rij per lengte. De tekst bij het aanwijzen met de muis geeft het foutbereik en, waar documenten zijn gemeten, de snelheid voor die workload.
+- **De geopende rij** is één vak. Links staat de reeks bij 128 tokens, **TPS- en TTFT-metingen naar gelijktijdigheid,** met de doelen van de lezer. Daaronder opent de calculator **Prestaties schatten voor langere prompts** met de schatting bij 1K; hij neemt elke promptlengte van 1K tot 64K tokens aan (20000, of 20K) en geeft de TTFT en TPS van één gebruiker met hun foutbereik. Waar de eigen documentverhouding van de configuratie rond 1K is gemeten, geeft hij ook de snelheid voor die workload. Tussen de vijf lengtes van de knoppen interpoleert hij tussen schattingen die om de 2,048 tokens en bij het eerste token van elke nieuwe prefill-chunk zijn berekend (D47). Rechts speelt een snelheidsvoorbeeld tekst af op de TPS van de gekozen rij uit de reeks of de gekozen schatting.
 
-  Het informatieteken naast de schattingen geeft de status van het apparaat, elke voorwaarde waarop de schatting berust, en de aannames. Daaronder staan de gemeten grafiek van de TPS per gebruiker en in totaal, de samenvatting van de capaciteit en een geschreven toelichting.
+  Het informatieteken naast de calculator geeft de status van het apparaat, elke voorwaarde waarop de schatting berust, en de aannames. Daaronder staan de gemeten grafiek van de TPS per gebruiker en in totaal, de samenvatting van de capaciteit en een geschreven toelichting.
 - **Rijen zonder schatting** zeggen op die plek waarom (sectie 7.7).
 - **Runpagina's.** Elke run heeft een permanente pagina met dezelfde geopende rij.
 
-Een paar schattingen geeft de tijd voor een heel antwoord: TTFT + (antwoordlengte − 1) ÷ TPS.
+Voor het antwoord van 256 tokens dat de schattingen aannemen, duurt het hele antwoord ongeveer TTFT + 255 ÷ TPS.
 
 ---
 
