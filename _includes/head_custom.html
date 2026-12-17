@@ -90,3 +90,42 @@
 })();
 </script>
 {%- endif %}
+{%- comment -%}
+  Pages that moved off this site carry `redirect_to:` in their front matter
+  (e.g. the Device Advisor → advisor.openzeka.com). The redirect stub only
+  catches old links and direct visits; it cannot open a new tab, because
+  browsers block tabs not opened by a click. So every link to such a page
+  (sidebar, home-page cards) is pointed straight at the new address and opens
+  in a new tab, leaving this site open in the visitor's own tab.
+{%- endcomment %}
+{%- assign moved_pages = site.pages | where_exp: "p", "p.redirect_to" -%}
+{%- if moved_pages.size > 0 %}
+<script>
+  (function () {
+    var moved = {
+      {%- for p in moved_pages %}
+      {{ p.url | jsonify }}: {{ p.redirect_to | jsonify }}{% unless forloop.last %},{% endunless %}
+      {%- endfor %}
+    };
+    // Links on a Turkish or Dutch page carry the /tr/, /nl/ prefix; the keys
+    // above do not, so the prefix is dropped before the lookup.
+    var langPrefix = new RegExp('^/(' + {{ site.languages | jsonify }}.join('|') + ')(?=/)');
+    function retarget() {
+      var links = document.querySelectorAll('a[href]');
+      for (var i = 0; i < links.length; i++) {
+        var a = links[i];
+        var to = moved[a.getAttribute('href').replace(langPrefix, '')];
+        if (!to) continue;
+        a.setAttribute('href', to);
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener');
+      }
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', retarget);
+    } else {
+      retarget();
+    }
+  })();
+</script>
+{%- endif %}
