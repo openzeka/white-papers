@@ -79,6 +79,11 @@
           "id": "qwen3.8-flash-next_thor_nvfp4_sglang_mtp",
           "model": "Qwen3.8-Flash-Next",
           "path": "thor/qwen3.8-flash-next_thor_nvfp4_sglang_mtp.json"
+        },
+        {
+          "id": "qwen3.8-flash-next_thor_nvfp4_sglang_dflash2",
+          "model": "Qwen3.8-Flash-Next",
+          "path": "thor/qwen3.8-flash-next_thor_nvfp4_sglang_dflash2.json"
         }
       ]
     },

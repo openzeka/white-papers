@@ -26,6 +26,14 @@
 
 - date: 2026-12-18
   type: benchmarks
+  run: qwen3.8-flash-next_thor_nvfp4_sglang_dflash2
+  text:
+    en: "Qwen3.8-Flash-Next on a single Jetson AGX Thor: NVFP4 weights served with SGLang, TP1 with DFlash2 speculative decoding (k=5) and a 256K context, measured up to 8 concurrent requests."
+    tr: "Qwen3.8-Flash-Next tek bir Jetson AGX Thor üzerinde: NVFP4 ağırlıklar SGLang ile sunuldu; TP1, DFlash2 spekülatif kod çözme (k=5) ve 256K bağlam ile 8 eşzamanlı isteğe kadar ölçüldü."
+    nl: "Qwen3.8-Flash-Next op één Jetson AGX Thor: NVFP4-gewichten geserveerd met SGLang, TP1 met DFlash2-speculatieve decodering (k=5) en een context van 256K, gemeten tot 8 gelijktijdige verzoeken."
+
+- date: 2026-12-18
+  type: benchmarks
   run: deepseek-v4-flash-vision-exp_2thor_nvfp4_vllm_dspark
   text:
     en: "DeepSeek-V4-Flash-Vision-Exp on two Jetson AGX Thor modules: NVFP4 weights served with vLLM (local quantization, weight size estimated), TP2 with DSpark speculative decoding (k=3) and a 1M context, measured up to 8 concurrent requests."
