@@ -1,0 +1,47 @@
+{
+  "id": "deepseek-v4-flash-vision-exp_2thor_nvfp4_vllm_dspark",
+  "model": "DeepSeek-V4-Flash-Vision-Exp",
+  "params": "305B",
+  "intelligence_index": null,
+  "device": "2× Thor",
+  "quantization": "NVFP4",
+  "engine": "vLLM",
+  "mtp": true,
+  "mtp_k": 3,
+  "tp": 2,
+  "notes": "DSpark k=3, 1M context. Served locally as DeepSeek-V4-Flash-Vision-Exp; NVFP4 weights, size estimated. Model: deepseek-ai/DeepSeek-V4-Flash-Vision-Exp",
+  "measured": "2026-12-17",
+  "sources": [],
+  "data_points": [
+    {
+      "c": 1,
+      "ttft_ms": 398.63,
+      "tps": 31.1
+    },
+    {
+      "c": 2,
+      "ttft_ms": 553.12,
+      "tps": 16.01
+    },
+    {
+      "c": 4,
+      "ttft_ms": 746.59,
+      "tps": 15.1
+    },
+    {
+      "c": 8,
+      "ttft_ms": 880.59,
+      "tps": 12.35
+    }
+  ],
+  "dp": null,
+  "pp": null,
+  "kv_bytes_per_token": 3440,
+  "kv_window_bytes": 2818048,
+  "kv_heads": null,
+  "model_context_length": 1048576,
+  "kv_replicated_bytes_per_token": 0,
+  "kv_state_bytes": 0,
+  "served_repo": null,
+  "weights_gb": null
+}

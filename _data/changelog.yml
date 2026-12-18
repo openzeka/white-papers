@@ -25,6 +25,22 @@
 # Check with: python3 _tools/check_changelog.py
 
 - date: 2026-12-18
+  type: benchmarks
+  run: deepseek-v4-flash-vision-exp_2thor_nvfp4_vllm_dspark
+  text:
+    en: "DeepSeek-V4-Flash-Vision-Exp on two Jetson AGX Thor modules: NVFP4 weights served with vLLM (local quantization, weight size estimated), TP2 with DSpark speculative decoding (k=3) and a 1M context, measured up to 8 concurrent requests."
+    tr: "DeepSeek-V4-Flash-Vision-Exp iki Jetson AGX Thor modülünde: NVFP4 ağırlıklar vLLM ile sunuldu (yerel kuantizasyon, ağırlık boyutu tahmini); TP2, DSpark spekülatif kod çözme (k=3) ve 1M bağlam ile 8 eşzamanlı isteğe kadar ölçüldü."
+    nl: "DeepSeek-V4-Flash-Vision-Exp op twee Jetson AGX Thor-modules: NVFP4-gewichten geserveerd met vLLM (lokale kwantisatie, gewichtsgrootte geschat), TP2 met DSpark-speculatieve decodering (k=3) en een context van 1M, gemeten tot 8 gelijktijdige verzoeken."
+
+- date: 2026-12-18
+  type: benchmarks
+  run: qwen3.8-flash-next_2thor_nvfp4_sglang_dflash2
+  text:
+    en: "Qwen3.8-Flash-Next on two Jetson AGX Thor modules: NVFP4 weights served with SGLang, TP2 with DFlash2 speculative decoding (k=5) and a 256K context, measured up to 16 concurrent requests."
+    tr: "Qwen3.8-Flash-Next iki Jetson AGX Thor modülünde: NVFP4 ağırlıklar SGLang ile sunuldu; TP2, DFlash2 spekülatif kod çözme (k=5) ve 256K bağlam ile 16 eşzamanlı isteğe kadar ölçüldü."
+    nl: "Qwen3.8-Flash-Next op twee Jetson AGX Thor-modules: NVFP4-gewichten geserveerd met SGLang, TP2 met DFlash2-speculatieve decodering (k=5) en een context van 256K, gemeten tot 16 gelijktijdige verzoeken."
+
+- date: 2026-12-18
   type: paper
   page: dgx-spark-8node-switchless-ring-tensor-parallel
   text:

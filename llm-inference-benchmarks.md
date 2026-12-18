@@ -7,10 +7,11 @@ date: 2026-08-31 11:23:22 +0300
 card_tag: "LLM Benchmark"
 description: >-
   Explore OpenZeka's LLM inference benchmarks on NVIDIA DGX Spark, DGX B300,
-  RTX PRO 6000 Blackwell and Jetson Thor. Filter by model, parameter count,
-  device, quantization and concurrency, and set your own performance targets.
+  RTX PRO 6000 Blackwell and one or two Jetson AGX Thor modules. Filter by
+  model, parameter count, device, quantization and concurrency, and set your
+  own performance targets.
 permalink: /llm-inference-benchmarks/
-last_modified_date: 2026-12-16
+last_modified_date: 2026-12-18
 toc: false
 ---
 
@@ -149,8 +150,8 @@ the most suitable.
 
 Every TPS and TTFT figure is an OpenZeka measurement, made with the open-source
 [LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark) on
-NVIDIA DGX B300, one to eight DGX Spark nodes, RTX PRO 6000 Blackwell and Jetson
-AGX Thor. That holds at the 128-token setting; at longer prompt lengths the two
+NVIDIA DGX B300, one to eight DGX Spark nodes, RTX PRO 6000 Blackwell and one
+or two Jetson AGX Thor modules. That holds at the 128-token setting; at longer prompt lengths the two
 columns show estimates, marked ≈ (see *Estimates at longer prompts*).
 
 Each configuration is run with **128 input tokens and 128 output tokens**, ten
@@ -261,7 +262,8 @@ default for chat, 64K for agentic work, whose sessions also carry tool calls and
 their results. Beyond that number the system still runs, but a returning user
 waits while their conversation is processed again.
 
-It is worked out per device — per GPU, or per node on DGX Spark:
+It is worked out per device — per GPU, per node on DGX Spark, or per module on
+Jetson Thor:
 
 1. **Memory for the engine** = device memory × Engine Memory Allocation: 95% on a
    discrete GPU (DGX B300, RTX PRO 6000), 85% on unified memory (DGX Spark, Jetson

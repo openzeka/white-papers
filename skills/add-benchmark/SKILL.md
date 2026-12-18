@@ -107,8 +107,8 @@ date the folder's timestamps suggest, nothing in this list is recoverable from i
 **Always:**
 
 1. **Device** — must be one of exactly these strings, note the `×`:
-   `Thor`, `1× DGX Spark`, `2× DGX Spark`, `3× DGX Spark`, `4× DGX Spark`,
-   `8× DGX Spark`, `RTX PRO 6000`, `DGX B300`.
+   `Thor`, `2× Thor`, `1× DGX Spark`, `2× DGX Spark`, `3× DGX Spark`,
+   `4× DGX Spark`, `8× DGX Spark`, `RTX PRO 6000`, `DGX B300`.
    Anything else fails validation and sorts last in the filter row. A genuinely
    new device is more than a new string: `add` creates its folder and its
    `device.json`, whose `memory_gb` (per GPU, node or module) and `unified`
@@ -143,8 +143,8 @@ date the folder's timestamps suggest, nothing in this list is recoverable from i
    The memory limit reads `tp × dp × pp` as the number of devices the run
    occupied, so on a DGX B300 (eight GPUs) the difference between TP=2 and TP=8
    is four times the memory; the validator rejects a null `tp`. Never assume a
-   B300 run used all eight GPUs. For an *N*× DGX Spark device the validator
-   expects `tp × dp × pp == N`.
+   B300 run used all eight GPUs. For an *N*× DGX Spark or *N*× Thor device the
+   validator expects `tp × dp × pp == N`.
 6. **Notes** — optional, one line. Tell the user what usefully goes here:
    - the served repo, when it is not obvious — `Model: zai-org/GLM-5.3`
    - context length — `1M context`, `4K context`
@@ -301,7 +301,7 @@ glm-5.3_b300_nvfp4_vllm
 deepseek-v4-flash_4spark_nvfp4_vllm_tp2dp2_c1
 ```
 
-Device slugs: `thor`, `1spark`…`8spark`, `rtxpro6000`, `b300`. Add an extra
+Device slugs: `thor`, `2thor`, `1spark`…`8spark`, `rtxpro6000`, `b300`. Add an extra
 segment (`_tp4`, `_mtp`, `_c1`) only when it is needed to distinguish the row
 from an existing one.
 

@@ -6,12 +6,12 @@ page_id: llm-inference-benchmarks
 date: 2026-08-31 11:23:22 +0300
 card_tag: "LLM Benchmark"
 description: >-
-  OpenZeka'nın NVIDIA DGX Spark, DGX B300, RTX PRO 6000 Blackwell ve Jetson Thor
-  üzerindeki LLM çıkarım benchmark'larını keşfedin. Modele, parametre sayısına,
-  cihaza, kuantizasyona ve eşzamanlılığa göre filtreleyin, kendi performans
-  hedeflerinizi girin.
+  OpenZeka'nın NVIDIA DGX Spark, DGX B300, RTX PRO 6000 Blackwell ve bir ya da
+  iki Jetson AGX Thor modülü üzerindeki LLM çıkarım benchmark'larını keşfedin.
+  Modele, parametre sayısına, cihaza, kuantizasyona ve eşzamanlılığa göre
+  filtreleyin, kendi performans hedeflerinizi girin.
 permalink: /llm-inference-benchmarks/
-last_modified_date: 2026-12-16
+last_modified_date: 2026-12-18
 toc: false
 ---
 
@@ -159,7 +159,7 @@ boyutlandırmasından ayrı tutarsınız.
 Tablodaki her TPS ve TTFT değeri, açık kaynaklı
 [LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark) ile
 NVIDIA DGX B300, bir ile sekiz node arası DGX Spark, RTX PRO 6000 Blackwell ve
-Jetson AGX Thor üzerinde yapılmış bir OpenZeka ölçümüdür. Bu, 128 token ayarı
+bir ya da iki Jetson AGX Thor modülü üzerinde yapılmış bir OpenZeka ölçümüdür. Bu, 128 token ayarı
 için geçerlidir; daha uzun istemlerde iki sütun ≈ ile işaretli tahminler gösterir.
 
 Her yapılandırma **128 girdi ve 128 çıktı token'ı** ile, farklı konulardaki
@@ -273,7 +273,8 @@ token'lar: chat için varsayılan 16K, oturumları araç çağrılarını ve son
 da taşıyan agentic iş için 64K. Bu sayının ötesinde sistem çalışmayı sürdürür,
 ama geri dönen bir kullanıcı konuşması yeniden işlenirken bekler.
 
-Hesap cihaz başına yapılır — GPU başına, DGX Spark'ta düğüm başına:
+Hesap cihaz başına yapılır — GPU başına, DGX Spark'ta düğüm, Jetson Thor'da
+modül başına:
 
 1. **Engine'in belleği** = cihaz belleği × Engine Bellek Tahsisi: ayrık GPU'da
    (DGX B300, RTX PRO 6000) %95, işletim sisteminin de aynı havuzu paylaştığı

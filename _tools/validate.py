@@ -31,7 +31,7 @@ import bench_store  # noqa: E402  (same folder; the LLM data store)
 PATH = sys.argv[1] if len(sys.argv) > 1 else os.path.relpath(bench_store.LLM_DIR)
 
 KNOWN_DEVICES = {
-    "Thor",
+    "Thor", "2× Thor",
     "1× DGX Spark", "2× DGX Spark", "3× DGX Spark",
     "4× DGX Spark", "8× DGX Spark",
     "RTX PRO 6000", "DGX B300",
@@ -221,12 +221,13 @@ def main():
                 warn(f"{eid}: notes say {tag}… but '{field}' is null — the column "
                      f"will render blank")
 
-        m = re.match(r"(\d+)× DGX Spark", e.get("device", ""))
+        m = re.match(r"(\d+)× (DGX Spark|Thor)", e.get("device", ""))
         if m:
             nodes = int(m.group(1))
+            unit = "modules" if m.group(2) == "Thor" else "nodes"
             product = (e.get("tp") or 1) * (e.get("dp") or 1) * (e.get("pp") or 1)
             if product != nodes:
-                warn(f"{eid}: tp×dp×pp = {product} but device says {nodes} nodes")
+                warn(f"{eid}: tp×dp×pp = {product} but device says {nodes} {unit}")
 
     # ---- model-level KV fields agree across rows ---------------------------
     by_model = defaultdict(set)

@@ -7,10 +7,11 @@ date: 2026-08-31 11:23:22 +0300
 card_tag: "LLM-benchmark"
 description: >-
   Verken de LLM-inferentiebenchmarks van OpenZeka op NVIDIA DGX Spark, DGX B300,
-  RTX PRO 6000 Blackwell en Jetson Thor. Filter op model, aantal parameters,
-  apparaat, kwantisatie en gelijktijdigheid, en stel uw eigen prestatiedoelen in.
+  RTX PRO 6000 Blackwell en een of twee Jetson AGX Thor-modules. Filter op model,
+  aantal parameters, apparaat, kwantisatie en gelijktijdigheid, en stel uw eigen
+  prestatiedoelen in.
 permalink: /llm-inference-benchmarks/
-last_modified_date: 2026-12-16
+last_modified_date: 2026-12-18
 toc: false
 ---
 
@@ -163,8 +164,8 @@ in plaats van aan te nemen dat het snelste model het meest geschikt is.
 
 Elk TPS- en TTFT-getal is een meting van OpenZeka, uitgevoerd met de open-source
 [LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark) op
-NVIDIA DGX B300, één tot acht DGX Spark-nodes, RTX PRO 6000 Blackwell en Jetson
-AGX Thor. Dat geldt bij de instelling 128 tokens; bij langere prompts tonen de
+NVIDIA DGX B300, één tot acht DGX Spark-nodes, RTX PRO 6000 Blackwell en een of
+twee Jetson AGX Thor-modules. Dat geldt bij de instelling 128 tokens; bij langere prompts tonen de
 twee kolommen schattingen, gemarkeerd met ≈.
 
 Elke configuratie wordt gedraaid met **128 input-tokens en 128 output-tokens**,
@@ -287,7 +288,8 @@ calls en hun resultaten bevatten. Boven dat aantal draait het systeem nog steeds
 maar wacht een terugkerende gebruiker terwijl zijn gesprek opnieuw wordt
 verwerkt.
 
-Dit wordt per apparaat berekend — per GPU, of per node op DGX Spark:
+Dit wordt per apparaat berekend — per GPU, per node op DGX Spark, of per module
+op Jetson Thor:
 
 1. **Geheugen voor de engine** = apparaatgeheugen × Geheugentoewijzing engine: 95%
    op een discrete GPU (DGX B300, RTX PRO 6000), 85% op unified memory (DGX Spark,

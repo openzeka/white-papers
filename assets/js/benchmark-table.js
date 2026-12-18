@@ -195,7 +195,7 @@
       model: "<strong>Model</strong><p>The large language model being served.</p><p>A row is a whole deployment, so the same model appears in several rows with different hardware, format, engine or parallelism.</p>",
       params: "<strong>Parameters</strong><p>The model's total number of weights, as published.</p><p>For mixture-of-experts models this is the total, not the part active for each token, because all of it is held in memory.</p>",
       intel: "<strong>Intelligence Index</strong><p>A capability score from ai-leaderboard.dev, 0 to 100: 60% agentic coding (12 coding and agent benchmarks) and 40% scientific knowledge (7 reasoning, science and knowledge-work benchmarks). Higher is better. Benchmarks a model has not been tested on are estimated from the ones it has.</p><p>It describes the model, not this run, so every row of the model shows the same value. Where several reasoning-effort settings are scored, the highest is shown; a dash means no score is available.</p><p>Source: ai-leaderboard.dev.</p>",
-      device: "<strong>Device</strong><p>The hardware the run used, and how many units served the model together.</p><p>4× DGX Spark means four machines serving one model as a single system.</p>",
+      device: "<strong>Device</strong><p>The hardware the run used, and how many units served the model together.</p><p>4× DGX Spark means four machines serving one model as a single system.</p><p>2× Thor means two Jetson AGX Thor modules serving one model as a single system.</p>",
       quant: "<strong>Quantization</strong><p>The number format the weights are stored in.</p><p>Fewer bits per weight means less memory and usually more speed, at some risk to quality. BF16 and FP16 are full precision, FP8 and MXFP8 use 8 bits, and NVFP4, MXFP4, FP4, INT4 and AWQ use 4.</p>",
       tps: "<strong>TPS — tokens per second</strong><p>How fast one request’s reply is produced at the selected concurrency. A token is about three quarters of a word.</p><p>Per request, not in total: at C=8, each of the eight requests gets this rate. Mean of ten rounds with 128-token prompts and replies. Higher is better.</p>",
       ttft: "<strong>TTFT — time to first token</strong><p>How long a request waits for its first token at the selected concurrency, in milliseconds.</p><p>Mean of ten rounds with 128-token prompts. Longer prompts take longer; the Prompt length buttons, and the calculator in an opened row, show estimates. Lower is better.</p>",
@@ -291,13 +291,14 @@
 
   var DEVICE_ORDER = {
     "Thor": 0,
-    "1× DGX Spark": 1,
-    "2× DGX Spark": 2,
-    "3× DGX Spark": 3,
-    "4× DGX Spark": 4,
-    "8× DGX Spark": 5,
-    "RTX PRO 6000": 6,
-    "DGX B300": 7
+    "2× Thor": 1,
+    "1× DGX Spark": 2,
+    "2× DGX Spark": 3,
+    "3× DGX Spark": 4,
+    "4× DGX Spark": 5,
+    "8× DGX Spark": 6,
+    "RTX PRO 6000": 7,
+    "DGX B300": 8
   };
 
   function init(src) {

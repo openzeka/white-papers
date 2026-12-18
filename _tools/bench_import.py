@@ -40,7 +40,8 @@ CSV_TPS  = "TPS (Mean, tokens/s)"
 CSV_DECODE_TPS = "Decode TPS (Mean, tokens/s)"
 
 DEVICE_SLUG = {
-    "Thor": "thor", "1× DGX Spark": "1spark", "2× DGX Spark": "2spark",
+    "Thor": "thor", "2× Thor": "2thor",
+    "1× DGX Spark": "1spark", "2× DGX Spark": "2spark",
     "3× DGX Spark": "3spark", "4× DGX Spark": "4spark", "8× DGX Spark": "8spark",
     "RTX PRO 6000": "rtxpro6000", "DGX B300": "b300",
 }

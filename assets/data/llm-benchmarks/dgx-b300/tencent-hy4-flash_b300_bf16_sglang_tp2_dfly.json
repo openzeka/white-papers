@@ -2,7 +2,7 @@
   "id": "tencent-hy4-flash_b300_bf16_sglang_tp2_dfly",
   "model": "Tencent-Hy4-flash",
   "params": "220B",
-  "intelligence_index": 51.7,
+  "intelligence_index": 51.3,
   "device": "DGX B300",
   "quantization": "BF16",
   "engine": "SGLang",

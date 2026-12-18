@@ -195,7 +195,7 @@
       model: "<strong>Model</strong><p>Het grote taalmodel dat wordt geserveerd.</p><p>Een rij is een volledige deployment, dus hetzelfde model komt in meerdere rijen voor met andere hardware, een ander formaat, een andere engine of ander parallellisme.</p>",
       params: "<strong>Parameters</strong><p>Het totale aantal gewichten van het model, zoals gepubliceerd.</p><p>Voor mixture-of-experts-modellen is dit het totaal, niet het deel dat per token actief is, omdat alles in het geheugen wordt gehouden.</p>",
       intel: "<strong>Intelligence Index</strong><p>Een vaardigheidsscore van ai-leaderboard.dev, van 0 tot 100: 60% agentisch programmeren (12 benchmarks voor programmeren en agents) en 40% wetenschappelijke kennis (7 benchmarks voor redeneren, wetenschap en kenniswerk). Hoger is beter. Benchmarks waarop een model niet is getest, worden geschat uit de benchmarks waarop het wel is getest.</p><p>De score beschrijft het model, niet deze run, dus elke rij van het model toont dezelfde waarde. Waar meerdere instellingen voor redeneerinspanning zijn beoordeeld, wordt de hoogste getoond; een streepje betekent dat er geen score beschikbaar is.</p><p>Bron: ai-leaderboard.dev.</p>",
-      device: "<strong>Apparaat</strong><p>De hardware die de run gebruikte, en hoeveel eenheden het model samen serveerden.</p><p>4× DGX Spark betekent vier machines die één model als één systeem serveren.</p>",
+      device: "<strong>Apparaat</strong><p>De hardware die de run gebruikte, en hoeveel eenheden het model samen serveerden.</p><p>4× DGX Spark betekent vier machines die één model als één systeem serveren.</p><p>2× Thor betekent twee Jetson AGX Thor-modules die één model als één systeem serveren.</p>",
       quant: "<strong>Kwantisatie</strong><p>Het getalformaat waarin de gewichten zijn opgeslagen.</p><p>Minder bits per gewicht betekent minder geheugen en meestal meer snelheid, met enig risico voor de kwaliteit. BF16 en FP16 zijn volledige precisie, FP8 en MXFP8 gebruiken 8 bits, en NVFP4, MXFP4, FP4, INT4 en AWQ gebruiken er 4.</p>",
       tps: "<strong>TPS — tokens per seconde</strong><p>Hoe snel het antwoord op één verzoek wordt geproduceerd bij de gekozen gelijktijdigheid. Een token is ongeveer driekwart woord.</p><p>Per verzoek, niet in totaal: bij C=8 krijgt elk van de acht verzoeken deze snelheid. Gemiddelde van tien rondes met prompts en antwoorden van 128 tokens. Hoger is beter.</p>",
       ttft: "<strong>TTFT — time to first token</strong><p>Hoe lang een verzoek bij de gekozen gelijktijdigheid op zijn eerste token wacht, in milliseconden.</p><p>Gemiddelde van tien rondes met prompts van 128 tokens. Langere prompts duren langer; de knoppen Promptlengte en de calculator in een geopende rij tonen schattingen. Lager is beter.</p>",
@@ -291,13 +291,14 @@
 
   var DEVICE_ORDER = {
     "Thor": 0,
-    "1× DGX Spark": 1,
-    "2× DGX Spark": 2,
-    "3× DGX Spark": 3,
-    "4× DGX Spark": 4,
-    "8× DGX Spark": 5,
-    "RTX PRO 6000": 6,
-    "DGX B300": 7
+    "2× Thor": 1,
+    "1× DGX Spark": 2,
+    "2× DGX Spark": 3,
+    "3× DGX Spark": 4,
+    "4× DGX Spark": 5,
+    "8× DGX Spark": 6,
+    "RTX PRO 6000": 7,
+    "DGX B300": 8
   };
 
   function init(src) {

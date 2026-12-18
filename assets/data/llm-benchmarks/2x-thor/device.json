@@ -1,0 +1,7 @@
+{
+  "name": "2× Thor",
+  "base": "Thor",
+  "units": 2,
+  "memory_gb": 128,
+  "unified": true
+}

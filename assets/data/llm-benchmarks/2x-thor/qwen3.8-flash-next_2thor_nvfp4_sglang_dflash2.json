@@ -1,0 +1,52 @@
+{
+  "id": "qwen3.8-flash-next_2thor_nvfp4_sglang_dflash2",
+  "model": "Qwen3.8-Flash-Next",
+  "params": "176B",
+  "intelligence_index": 51.4,
+  "device": "2× Thor",
+  "quantization": "NVFP4",
+  "engine": "SGLang",
+  "mtp": true,
+  "mtp_k": 5,
+  "tp": 2,
+  "notes": "DFlash2 k=5, 256K context. Served locally as RadixArk/Qwen3.8-Flash-Next-NVFP4-DFlash2-TP2. Model: RadixArk/Qwen3.8-Flash-Next-NVFP4",
+  "measured": "2026-12-16",
+  "sources": [],
+  "data_points": [
+    {
+      "c": 1,
+      "ttft_ms": 274.88,
+      "tps": 53.94
+    },
+    {
+      "c": 2,
+      "ttft_ms": 340.12,
+      "tps": 40.4
+    },
+    {
+      "c": 4,
+      "ttft_ms": 477.73,
+      "tps": 31.03
+    },
+    {
+      "c": 8,
+      "ttft_ms": 568.56,
+      "tps": 22.72
+    },
+    {
+      "c": 16,
+      "ttft_ms": 740.42,
+      "tps": 15.03
+    }
+  ],
+  "dp": null,
+  "pp": null,
+  "kv_bytes_per_token": 12288,
+  "kv_window_bytes": 0,
+  "kv_heads": 2,
+  "model_context_length": 262144,
+  "kv_replicated_bytes_per_token": 384,
+  "kv_state_bytes": 230916096,
+  "served_repo": "RadixArk/Qwen3.8-Flash-Next-NVFP4",
+  "weights_gb": 135.2
+}

@@ -195,7 +195,7 @@
       model: "<strong>Model</strong><p>Sunulan büyük dil modeli.</p><p>Bir satır kurulumun tamamını anlatır; bu yüzden aynı model farklı donanım, biçim, engine ya da paralellikle birkaç satırda görünür.</p>",
       params: "<strong>Parametre Sayısı</strong><p>Modelin yayımlanan toplam ağırlık sayısı.</p><p>Uzman karışımı (MoE) modellerde, her token için etkin olan kısım değil toplam gösterilir; çünkü tamamı bellekte tutulur.</p>",
       intel: "<strong>Zekâ Endeksi</strong><p>ai-leaderboard.dev’in 0–100 arası yetenek puanı: %60 agentic kodlama (12 kodlama ve agent benchmark’ı), %40 bilimsel bilgi (7 akıl yürütme, bilim ve bilgi işi benchmark’ı). Yüksek olan iyidir. Modelin test edilmediği benchmark’lar, test edildiklerinden tahmin edilir.</p><p>Bu çalıştırmayı değil modeli tanımlar; bu yüzden modelin her satırı aynı değeri gösterir. Birden fazla akıl yürütme seviyesi puanlanmışsa en yüksek olanı gösterilir; tire, puan bulunmadığı anlamına gelir.</p><p>Kaynak: ai-leaderboard.dev.</p>",
-      device: "<strong>Cihaz</strong><p>Çalıştırmanın kullandığı donanım ve modeli birlikte sunan birim sayısı.</p><p>4× DGX Spark, tek bir modeli tek sistem olarak sunan dört makine demektir.</p>",
+      device: "<strong>Cihaz</strong><p>Çalıştırmanın kullandığı donanım ve modeli birlikte sunan birim sayısı.</p><p>4× DGX Spark, tek bir modeli tek sistem olarak sunan dört makine demektir.</p><p>2× Thor, tek bir modeli tek sistem olarak sunan iki Jetson AGX Thor modülü demektir.</p>",
       quant: "<strong>Kuantizasyon</strong><p>Ağırlıkların saklandığı sayı biçimi.</p><p>Ağırlık başına daha az bit, daha az bellek ve genellikle daha çok hız demektir; kalitede bir miktar risk taşır. BF16 ve FP16 tam hassasiyettir, FP8 ve MXFP8 8 bit, NVFP4, MXFP4, FP4, INT4 ve AWQ 4 bit kullanır.</p>",
       tps: "<strong>TPS — saniyedeki token</strong><p>Seçili eşzamanlılıkta tek bir isteğin yanıtının üretilme hızı. Bir token kabaca bir kelimenin dörtte üçüdür.</p><p>Toplam değil, istek başınadır: C=8'de sekiz isteğin her biri bu hızı alır. 128 tokenlık istem ve yanıtlarla on turun ortalamasıdır. Yüksek olması iyidir.</p>",
       ttft: "<strong>TTFT — ilk token süresi</strong><p>Seçili eşzamanlılıkta bir isteğin ilk token'ı için beklediği süre, milisaniye cinsinden.</p><p>128 tokenlık istemlerle on turun ortalamasıdır. Daha uzun istemler daha uzun sürer; İstem uzunluğu düğmeleri ve açılan satırdaki hesaplayıcı tahminleri gösterir. Düşük olması iyidir.</p>",
@@ -291,13 +291,14 @@
 
   var DEVICE_ORDER = {
     "Thor": 0,
-    "1× DGX Spark": 1,
-    "2× DGX Spark": 2,
-    "3× DGX Spark": 3,
-    "4× DGX Spark": 4,
-    "8× DGX Spark": 5,
-    "RTX PRO 6000": 6,
-    "DGX B300": 7
+    "2× Thor": 1,
+    "1× DGX Spark": 2,
+    "2× DGX Spark": 3,
+    "3× DGX Spark": 4,
+    "4× DGX Spark": 5,
+    "8× DGX Spark": 6,
+    "RTX PRO 6000": 7,
+    "DGX B300": 8
   };
 
   function init(src) {

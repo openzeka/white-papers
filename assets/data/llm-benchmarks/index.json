@@ -2,8 +2,8 @@
   "attribution": {
     "intelligence_index": "ai-leaderboard.dev — https://www.ai-leaderboard.dev",
     "intelligence_index_snapshot": {
-      "fetched": "2026-12-15",
-      "script": "index-DBvjcB-J.js",
+      "fetched": "2026-12-18",
+      "script": "index-BO-eAnKE.js",
       "method": "ai-leaderboard.dev method as of 2026-11-26"
     },
     "note": "The intelligence_index field is computed from data published by ai-leaderboard.dev, with its method, and requires attribution wherever it is shown. Every other field is OpenZeka's own measurement."
@@ -878,6 +878,23 @@
           "id": "deepseek-v4.1-flash-1214_b300_fp8_vllm_tp2",
           "model": "DeepSeek-V4.1-Flash-1214",
           "path": "dgx-b300/deepseek-v4.1-flash-1214_b300_fp8_vllm_tp2.json"
+        }
+      ]
+    },
+    {
+      "name": "2× Thor",
+      "slug": "2x-thor",
+      "path": "2x-thor/device.json",
+      "runs": [
+        {
+          "id": "qwen3.8-flash-next_2thor_nvfp4_sglang_dflash2",
+          "model": "Qwen3.8-Flash-Next",
+          "path": "2x-thor/qwen3.8-flash-next_2thor_nvfp4_sglang_dflash2.json"
+        },
+        {
+          "id": "deepseek-v4-flash-vision-exp_2thor_nvfp4_vllm_dspark",
+          "model": "DeepSeek-V4-Flash-Vision-Exp",
+          "path": "2x-thor/deepseek-v4-flash-vision-exp_2thor_nvfp4_vllm_dspark.json"
         }
       ]
     }
