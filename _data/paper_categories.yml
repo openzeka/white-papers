@@ -119,6 +119,12 @@ categories:
           tr: "İki düğümlü Jetson AGX Thor kümesi: 4×25GbE bant genişliği ayarları, AF_XDP doğrulaması ve küçük mesajlı NCCL all-reduce gecikmesini ~7× düşüren donanım kesme birleştirme optimizasyonu"
           nl: "Een cluster van twee Jetson AGX Thor-nodes: 4×25GbE-bandbreedte-afstemming, AF_XDP-verificatie en hardware-interrupt-coalescing die de latentie van kleine NCCL all-reduce-berichten met ongeveer 7× verlaagt"
         platform: "2× NVIDIA Jetson AGX Thor"
+      - id: qwen3.8-flash-next-agx-thor-scaling
+        topic:
+          en: "Qwen3.8-Flash-Next NVFP4 scaling on Jetson AGX Thor: single-device NEXTN vs. DFlash2 and 2×Thor TP=2 with PLE in GPU, up to 16 concurrent users"
+          tr: "Jetson AGX Thor üzerinde Qwen3.8-Flash-Next NVFP4 ölçekleme: tek cihaz NEXTN vs. DFlash2 ve PLE GPU'da 2×Thor TP=2, 16 eşzamanlı kullanıcıya kadar"
+          nl: "Qwen3.8-Flash-Next NVFP4 opschalen op Jetson AGX Thor: NEXTN vs. DFlash2 op één apparaat en 2×Thor TP=2 met PLE in GPU, tot 16 gelijktijdige gebruikers"
+        platform: "1×/2× NVIDIA Jetson AGX Thor"
 
   - id: guides
     title:

@@ -34,6 +34,14 @@
 
 - date: 2026-12-21
   type: paper
+  page: qwen3.8-flash-next-agx-thor-scaling
+  text:
+    en: "Scaling study of Qwen3.8-Flash-Next NVFP4 on NVIDIA Jetson AGX Thor: single-device NEXTN (MTP-3) and DFlash2 compared with 2×Thor TP=2, PLE in GPU memory and capacity planning up to 16 concurrent users."
+    tr: "Qwen3.8-Flash-Next NVFP4'ün NVIDIA Jetson AGX Thor üzerinde ölçeklendirilmesi: tek cihaz NEXTN (MTP-3) ve DFlash2'nin 2×Thor TP=2, GPU belleğindeki PLE ve 16 eşzamanlı kullanıcıya kadar kapasite planlamasıyla karşılaştırması."
+    nl: "Schaalstudie van Qwen3.8-Flash-Next NVFP4 op NVIDIA Jetson AGX Thor: NEXTN (MTP-3) en DFlash2 op één apparaat vergeleken met 2×Thor TP=2, PLE in het GPU-geheugen en capaciteitsplanning tot 16 gelijktijdige gebruikers."
+
+- date: 2026-12-21
+  type: paper
   page: jetson-agx-thor-4x25gbe-nccl-latency
   text:
     en: "Two-node Jetson AGX Thor cluster: 4×25GbE bandwidth tuning, AF_XDP verification, and hardware interrupt coalescing that cuts small-message NCCL all-reduce latency by about 7×."
