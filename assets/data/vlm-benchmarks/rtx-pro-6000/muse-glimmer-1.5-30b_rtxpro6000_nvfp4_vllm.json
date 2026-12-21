@@ -1,0 +1,91 @@
+{
+  "id": "muse-glimmer-1.5-30b_rtxpro6000_nvfp4_vllm",
+  "model": "Muse-Glimmer-1.5-30B",
+  "device": "RTX PRO 6000",
+  "quantization": "NVFP4",
+  "engine": "vLLM",
+  "engine_version": "0.36.0rc1.dev265+g07131eeac",
+  "platform": null,
+  "served_repo": "meta-models/Muse-Glimmer-1.5-30B-NVFP4",
+  "notes": "prefix cache on, unique images per request; thinking on; DFlash2 speculative decoding (k=15); max-model-len 1048576",
+  "data_points": [
+    {"res": "480p", "images": 1, "c": 1, "ttft_s": 0.157, "tps": 158.58, "requests": 24, "failed": 0},
+    {"res": "480p", "images": 1, "c": 2, "ttft_s": 0.157, "tps": 158.62, "requests": 24, "failed": 0},
+    {"res": "480p", "images": 1, "c": 4, "ttft_s": 0.262, "tps": 108.72, "requests": 24, "failed": 0},
+    {"res": "480p", "images": 1, "c": 8, "ttft_s": 0.498, "tps": 73.51, "requests": 24, "failed": 0},
+    {"res": "480p", "images": 1, "c": 16, "ttft_s": 1.18, "tps": 56.33, "requests": 24, "failed": 0},
+    {"res": "480p", "images": 2, "c": 1, "ttft_s": 0.212, "tps": 188.25, "requests": 5, "failed": 0},
+    {"res": "480p", "images": 4, "c": 1, "ttft_s": 0.398, "tps": 179.32, "requests": 5, "failed": 0},
+    {"res": "480p", "images": 8, "c": 1, "ttft_s": 0.765, "tps": 201.87, "requests": 5, "failed": 0},
+    {"res": "480p", "images": 16, "c": 1, "ttft_s": 1.545, "tps": 189.24, "requests": 5, "failed": 0},
+    {"res": "480p", "images": 32, "c": 1, "ttft_s": 3.107, "tps": 170.77, "requests": 5, "failed": 0},
+    {"res": "720p", "images": 1, "c": 1, "ttft_s": 0.269, "tps": 166.32, "requests": 24, "failed": 0},
+    {"res": "720p", "images": 1, "c": 2, "ttft_s": 0.287, "tps": 143.95, "requests": 24, "failed": 0},
+    {"res": "720p", "images": 1, "c": 4, "ttft_s": 0.435, "tps": 109.68, "requests": 24, "failed": 0},
+    {"res": "720p", "images": 1, "c": 8, "ttft_s": 1.099, "tps": 78.98, "requests": 24, "failed": 0},
+    {"res": "720p", "images": 1, "c": 16, "ttft_s": 2.094, "tps": 45.73, "requests": 32, "failed": 0},
+    {"res": "720p", "images": 1, "c": 32, "ttft_s": 3.597, "tps": 22.99, "requests": 64, "failed": 0},
+    {"res": "720p", "images": 1, "c": 64, "ttft_s": 5.827, "tps": 10.64, "requests": 128, "failed": 0},
+    {"res": "720p", "images": 1, "c": 96, "ttft_s": 12.884, "tps": 9.51, "requests": 192, "failed": 0},
+    {"res": "720p", "images": 1, "c": 112, "ttft_s": 16.67, "tps": 9.94, "requests": 224, "failed": 0},
+    {"res": "720p", "images": 1, "c": 120, "ttft_s": 18.384, "tps": 9.31, "requests": 240, "failed": 0},
+    {"res": "720p", "images": 2, "c": 1, "ttft_s": 0.457, "tps": 202.71, "requests": 5, "failed": 0},
+    {"res": "720p", "images": 4, "c": 1, "ttft_s": 0.91, "tps": 183.56, "requests": 5, "failed": 0},
+    {"res": "720p", "images": 8, "c": 1, "ttft_s": 1.818, "tps": 179.16, "requests": 5, "failed": 0},
+    {"res": "720p", "images": 16, "c": 1, "ttft_s": 3.739, "tps": 153.37, "requests": 5, "failed": 0},
+    {"res": "720p", "images": 32, "c": 1, "ttft_s": 7.779, "tps": 126.12, "requests": 5, "failed": 0},
+    {"res": "720p", "images": 64, "c": 1, "ttft_s": 17.313, "tps": 90.85, "requests": 3, "failed": 0},
+    {"res": "720p", "images": 128, "c": 1, "ttft_s": 39.387, "tps": 68.36, "requests": 3, "failed": 0},
+    {"res": "1080p", "images": 1, "c": 1, "ttft_s": 0.543, "tps": 165.95, "requests": 24, "failed": 0},
+    {"res": "1080p", "images": 1, "c": 2, "ttft_s": 0.792, "tps": 138.38, "requests": 24, "failed": 0},
+    {"res": "1080p", "images": 1, "c": 4, "ttft_s": 1.129, "tps": 90.99, "requests": 24, "failed": 0},
+    {"res": "1080p", "images": 1, "c": 8, "ttft_s": 2.612, "tps": 64.65, "requests": 24, "failed": 0},
+    {"res": "1080p", "images": 1, "c": 16, "ttft_s": 5.302, "tps": 52.26, "requests": 24, "failed": 0},
+    {"res": "1080p", "images": 2, "c": 1, "ttft_s": 1.078, "tps": 190.36, "requests": 5, "failed": 0},
+    {"res": "1080p", "images": 4, "c": 1, "ttft_s": 2.16, "tps": 176.46, "requests": 5, "failed": 0},
+    {"res": "1080p", "images": 8, "c": 1, "ttft_s": 4.4, "tps": 150.0, "requests": 5, "failed": 0},
+    {"res": "1080p", "images": 16, "c": 1, "ttft_s": 9.209, "tps": 128.19, "requests": 5, "failed": 0},
+    {"res": "1080p", "images": 32, "c": 1, "ttft_s": 19.961, "tps": 99.12, "requests": 5, "failed": 0},
+    {"res": "2K", "images": 1, "c": 1, "ttft_s": 0.886, "tps": 168.29, "requests": 5, "failed": 0},
+    {"res": "2K", "images": 2, "c": 1, "ttft_s": 1.753, "tps": 159.79, "requests": 5, "failed": 0},
+    {"res": "2K", "images": 4, "c": 1, "ttft_s": 3.492, "tps": 168.6, "requests": 5, "failed": 0},
+    {"res": "2K", "images": 8, "c": 1, "ttft_s": 7.147, "tps": 137.52, "requests": 5, "failed": 0},
+    {"res": "2K", "images": 16, "c": 1, "ttft_s": 15.304, "tps": 100.19, "requests": 5, "failed": 0},
+    {"res": "2K", "images": 32, "c": 1, "ttft_s": 34.334, "tps": 68.64, "requests": 5, "failed": 0}
+  ],
+  "limits": {
+    "images": {
+      "720p": 256
+    },
+    "cameras": {
+      "720p": 128
+    }
+  },
+  "extra": {
+    "title": {
+      "en": "About this run",
+      "tr": "Bu ölçüm hakkında",
+      "nl": "Over deze meting"
+    },
+    "before": {
+      "en": [
+        "Measured on a shared RTX PRO 6000 Blackwell Workstation Edition (96 GB, single GPU) as deployed: the meta-models/Muse-Glimmer-1.5-30B-NVFP4 checkpoint (17.4 GB QAT weights with a built-in ~2.8B W4A16 NVFP4 DFlash2 drafter and ~1.8B mixed NVFP4/MXFP8 perception encoder) served with vLLM 0.36.0rc1.dev265+g07131eeac, DFlash2 speculative decoding (k=15), and a 1M context window (max-model-len 1048576). Thinking stays on (model default): time to first token is the time to the first reasoning token — image encoding and prefill finish by then — and the 128 output tokens include reasoning. Single-camera output speed stays between 68 and 203 tokens/s across all measured resolutions and image counts.",
+        "The server ran with prefix caching enabled (vLLM default) and a reported KV cache capacity of 4,428,850 tokens (18,656 GPU blocks; NVFP4 global / BF16 local SWA-2048 KV cache from the checkpoint). Every request carried unique image pixels so prefix and multimodal caches never hit.",
+        "With one camera, 480p, 720p, 1080p and 2K all passed up to 32 images per request, the end of the standard grid (3.11 s, 7.78 s, 19.96 s and 34.33 s mean TTFT). At 720p, the extended test passed up to 128 images per request (39.39 s mean TTFT, 68.4 tokens/s); at 256 images vLLM rejected the request with HTTP 400 because decoded image bytes exceeded its per-request media cap (VLLM_MAX_MEDIA_REQUEST_DECODE_BYTES), not GPU memory or context length.",
+        "Cameras at 720p (1 image per request): up to 16 cameras stayed within the 3 s target (2.09 s mean TTFT; 32 cameras averaged 3.60 s), and up to 120 cameras received their first token within 30 s (18.38 s mean TTFT, 27.38 s P90, 240/240 completed). At 128 cameras, 8 of 256 requests timed out past 30 s."
+      ],
+      "tr": [
+        "Paylaşılan bir RTX PRO 6000 Blackwell Workstation Edition (96 GB, tek GPU) üzerinde kurulu olduğu ayarla ölçüldü: meta-models/Muse-Glimmer-1.5-30B-NVFP4 checkpoint'i (yerleşik ~2.8B W4A16 NVFP4 DFlash2 drafter ve ~1.8B karma NVFP4/MXFP8 görsel kodlayıcıyla 17.4 GB QAT ağırlıklar) vLLM 0.36.0rc1.dev265+g07131eeac, DFlash2 spekülatif kod çözme (k=15) ve 1M bağlam penceresi (max-model-len 1048576) ile sunuldu. Düşünme açıktır (model varsayılanı): ilk token süresi ilk düşünme token'ına kadar geçen süredir — görüntü kodlama ve prefill o ana kadar tamamlanır — ve 128 çıktı token'ına düşünme metni de dahildir. Tek kamerada çıktı hızı ölçülen tüm çözünürlük ve görüntü sayılarında 68 ile 203 token/s arasında kalır.",
+        "Sunucu ön-ek önbelleği (prefix cache) açık (vLLM varsayılanı) ve 4,428,850 token'lık KV cache kapasitesiyle (18,656 GPU bloğu; checkpoint'ten NVFP4 global / BF16 yerel SWA-2048 KV cache) çalıştı. Önbellek isabetini önlemek için her istekte benzersiz görüntü pikselleri gönderildi.",
+        "Tek kamerayla 480p, 720p, 1080p ve 2K çözünürlüklerinin tamamı standart testin sonu olan istek başına 32 görüntüye kadar geçti (ortalama TTFT sırasıyla 3.11 s, 7.78 s, 19.96 s ve 34.33 s). 720p genişletilmiş testte istek başına 128 görüntüye kadar geçildi (ortalama TTFT 39.39 s, 68.4 token/s); 256 görüntüde vLLM, çözümlenmiş görüntü boyutu istek başına medya sınırını (VLLM_MAX_MEDIA_REQUEST_DECODE_BYTES) aştığı için HTTP 400 ile isteği reddetti — sınır GPU belleği ya da bağlam uzunluğu değildir.",
+        "720p kameralar (istek başına 1 görüntü): 16 kameraya kadar 3 s hedefinin altında kalındı (ortalama TTFT 2.09 s; 32 kamera ortalama 3.60 s) ve 120 kameraya kadar tüm istekler ilk token'ı 30 s içinde aldı (ortalama TTFT 18.38 s, P90 27.38 s, 240/240 tamamlandı). 128 kamerada 256 isteğin 8'i 30 s sınırını aştı."
+      ],
+      "nl": [
+        "Gemeten op een gedeelde RTX PRO 6000 Blackwell Workstation Edition (96 GB, enkele GPU) zoals uitgerold: het checkpoint meta-models/Muse-Glimmer-1.5-30B-NVFP4 (17.4 GB QAT-gewichten met ingebouwde ~2.8B W4A16 NVFP4 DFlash2-drafter en ~1.8B gemengde NVFP4/MXFP8-beeldencoder) geserveerd met vLLM 0.36.0rc1.dev265+g07131eeac, DFlash2-speculatieve decodering (k=15) en een contextvenster van 1M (max-model-len 1048576). Redeneren staat aan (modelstandaard): de tijd tot het eerste token is de tijd tot het eerste redeneertoken — beeldcodering en prefill zijn dan afgerond — en de 128 uitvoertokens omvatten de redenering. De uitvoersnelheid met één camera blijft tussen 68 en 203 tokens/s over alle gemeten resoluties en aantallen beelden.",
+        "De server draaide met prefix-cache aan (vLLM-standaard) en een gerapporteerde KV-cachecapaciteit van 4,428,850 tokens (18,656 GPU-blokken; NVFP4 globale / BF16 lokale SWA-2048 KV-cache uit het checkpoint). Elk verzoek bevatte unieke beeldpixels zodat prefix- en multimodale caches nooit troffen.",
+        "Met één camera slaagden 480p, 720p, 1080p en 2K allemaal tot 32 beelden per verzoek, het einde van het standaardraster (gemiddelde TTFT 3.11 s, 7.78 s, 19.96 s en 34.33 s). Bij 720p slaagde de uitgebreide test tot 128 beelden per verzoek (gemiddelde TTFT 39.39 s, 68.4 tokens/s); bij 256 beelden weigerde vLLM het verzoek met HTTP 400 omdat de gedecodeerde beeldgrootte de medialimiet per verzoek (VLLM_MAX_MEDIA_REQUEST_DECODE_BYTES) overschreed — geen GPU-geheugen- of contextlimiet.",
+        "Camera's bij 720p (1 beeld per verzoek): tot 16 camera's bleven binnen het doel van 3 s (gemiddelde TTFT 2.09 s; 32 camera's gemiddeld 3.60 s), en tot 120 camera's kregen hun eerste token binnen 30 s (gemiddelde TTFT 18.38 s, P90 27.38 s, 240/240 voltooid). Bij 128 camera's overschreden 8 van de 256 verzoeken de grens van 30 s."
+      ]
+    }
+  }
+}

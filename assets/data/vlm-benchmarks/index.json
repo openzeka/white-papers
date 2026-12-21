@@ -1,7 +1,7 @@
 {
   "source": {
     "tool": "VLM Benchmark Tool",
-    "exported": "2026-12-07T15:20:57"
+    "exported": "2026-12-21T11:47:08"
   },
   "config": {
     "response_target_s": 3,
@@ -130,6 +130,10 @@
     "Mistral-Small-4-119B-2603": {
       "repo": "mistralai/Mistral-Small-4-119B-2603",
       "params": "119B"
+    },
+    "Muse-Glimmer-1.5-30B": {
+      "repo": "meta-models/Muse-Glimmer-1.5-30B",
+      "params": "30B"
     },
     "Nemotron-Nano-12B-v2-VL": {
       "repo": "nvidia/NVIDIA-Nemotron-Nano-12B-v2-VL-BF16",
@@ -525,6 +529,11 @@
           "id": "medgemma-1.5-4b-it_rtxpro6000_bf16_vllm",
           "model": "MedGemma-1.5-4B-it",
           "path": "rtx-pro-6000/medgemma-1.5-4b-it_rtxpro6000_bf16_vllm.json"
+        },
+        {
+          "id": "muse-glimmer-1.5-30b_rtxpro6000_nvfp4_vllm",
+          "model": "Muse-Glimmer-1.5-30B",
+          "path": "rtx-pro-6000/muse-glimmer-1.5-30b_rtxpro6000_nvfp4_vllm.json"
         },
         {
           "id": "nemotron-nano-12b-v2-vl_rtxpro6000_bf16_vllm",

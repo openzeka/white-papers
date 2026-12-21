@@ -76,6 +76,8 @@ MODELS = {
     "Qwen3.8-27B": ("Qwen3.8-27B", "Qwen/Qwen3.8-27B", "27B", None),
     "nvidia/Qwen3.8-27B-NVFP4-QAD": ("Qwen3.8-27B", "Qwen/Qwen3.8-27B", "27B", "nvidia/Qwen3.8-27B-NVFP4-QAD"),
     "RadixArk/Qwen4-35B-A3B-NVFP4": ("Qwen4-35B-A3B", "Qwen/Qwen4-35B-A3B", "35B", "RadixArk/Qwen4-35B-A3B-NVFP4"),
+    "meta-models/Muse-Glimmer-1.5-30B-NVFP4": ("Muse-Glimmer-1.5-30B", "meta-models/Muse-Glimmer-1.5-30B", "30B",
+                                               "meta-models/Muse-Glimmer-1.5-30B-NVFP4"),
     "gemma-4-26B-it": ("Gemma-4-26B-A4B-it", "google/gemma-4-26B-A4B-it", "26B", None),
     "gemma-4-31B-it": ("Gemma-4-31B-it", "google/gemma-4-31B-it", "31B", None),
     "nvidia/Gemma-4-31B-IT-NVFP4": ("Gemma-4-31B-it", "google/gemma-4-31B-it", "31B", "nvidia/Gemma-4-31B-IT-NVFP4"),
