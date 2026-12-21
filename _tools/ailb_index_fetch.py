@@ -68,6 +68,7 @@ PINNED = {
     "Kimi K3": "kimi-k3",                                   # not kimi-k3-low
     "MiMo-V2.6-Pro-RL": "mimo-v2-6-pro",                    # same model; the site has no -RL
     "MiMo-V2.6-Pro-MOPD": "mimo-v2-6-pro",                  # same model; the site has no -MOPD
+    "Muse-Glimmer-1.5-30B": "muse-glimmer-1-5",             # the site's id carries no size; (xhigh) is this model
     "Muse-Glimmer-30B": "muse-glimmer",                     # the site's name carries no size
     "Mistral-Large-4-1T-A52B": "mistral-large-4",
     "NVIDIA-Nemotron-3.5-Bolt-74B-A9B": "nemotron-3-5-bolt-74b-a9b",

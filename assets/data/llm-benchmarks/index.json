@@ -84,6 +84,16 @@
           "id": "qwen3.8-flash-next_thor_nvfp4_sglang_dflash2",
           "model": "Qwen3.8-Flash-Next",
           "path": "thor/qwen3.8-flash-next_thor_nvfp4_sglang_dflash2.json"
+        },
+        {
+          "id": "muse-glimmer-1.5-30b_thor_bf16_vllm",
+          "model": "Muse-Glimmer-1.5-30B",
+          "path": "thor/muse-glimmer-1.5-30b_thor_bf16_vllm.json"
+        },
+        {
+          "id": "muse-glimmer-1.5-30b_thor_nvfp4_vllm",
+          "model": "Muse-Glimmer-1.5-30B",
+          "path": "thor/muse-glimmer-1.5-30b_thor_nvfp4_vllm.json"
         }
       ]
     },
@@ -586,6 +596,16 @@
           "id": "qwen3.8-27b_rtxpro6000_bf16_vllm",
           "model": "Qwen3.8-27B",
           "path": "rtx-pro-6000/qwen3.8-27b_rtxpro6000_bf16_vllm.json"
+        },
+        {
+          "id": "muse-glimmer-1.5-30b_rtxpro6000_bf16_vllm",
+          "model": "Muse-Glimmer-1.5-30B",
+          "path": "rtx-pro-6000/muse-glimmer-1.5-30b_rtxpro6000_bf16_vllm.json"
+        },
+        {
+          "id": "muse-glimmer-1.5-30b_rtxpro6000_nvfp4_vllm",
+          "model": "Muse-Glimmer-1.5-30B",
+          "path": "rtx-pro-6000/muse-glimmer-1.5-30b_rtxpro6000_nvfp4_vllm.json"
         }
       ]
     },

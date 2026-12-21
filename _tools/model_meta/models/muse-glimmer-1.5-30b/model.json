@@ -1,0 +1,20 @@
+{
+  "model": "Muse-Glimmer-1.5-30B",
+  "repo": "meta-models/Muse-Glimmer-1.5-30B",
+  "revision": "4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa",
+  "config_sha256": "31b40c168a3f00c9ad4c4c480733b3329a11223fdd50b95d286350b3098cb30e",
+  "fetched": "2026-12-21",
+  "hf": {
+    "created": "2026-12-10T21:32:05.000Z",
+    "last_modified": "2026-12-18T21:19:44.000Z",
+    "gated": false,
+    "license": "apache-2.0",
+    "base_model": null,
+    "library": "transformers",
+    "pipeline_tag": "image-text-to-text",
+    "safetensors_parameters": 29776626688,
+    "parameters_by_dtype": {
+      "BF16": 29776626688
+    }
+  }
+}

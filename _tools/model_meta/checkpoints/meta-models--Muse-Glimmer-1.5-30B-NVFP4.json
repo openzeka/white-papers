@@ -1,0 +1,47 @@
+{
+  "repo": "meta-models/Muse-Glimmer-1.5-30B-NVFP4",
+  "revision": "10be8b0abc62ea899ac715f7d9ad29517b203604",
+  "fetched": "2026-12-21",
+  "safetensors_bytes": 17401429896,
+  "quantization": {
+    "method": "modelopt",
+    "kv_cache": null
+  },
+  "hf": {
+    "created": "2026-12-10T21:32:06.000Z",
+    "last_modified": "2026-12-18T21:19:47.000Z",
+    "gated": false,
+    "license": "apache-2.0",
+    "base_model": "meta-models/Muse-Glimmer-1.5-30B",
+    "library": null,
+    "pipeline_tag": "image-text-to-text",
+    "safetensors_parameters": 29776626688,
+    "parameters_by_dtype": {
+      "BF16": 75121664,
+      "U8": 28541517824,
+      "F8_E4M3": 1159987200
+    }
+  },
+  "files": [
+    {
+      "path": "model-00001-of-00005.safetensors",
+      "size": 4453729620
+    },
+    {
+      "path": "model-00002-of-00005.safetensors",
+      "size": 4486716256
+    },
+    {
+      "path": "model-00003-of-00005.safetensors",
+      "size": 4486716240
+    },
+    {
+      "path": "model-00004-of-00005.safetensors",
+      "size": 2243357852
+    },
+    {
+      "path": "model-00005-of-00005.safetensors",
+      "size": 1730909928
+    }
+  ]
+}

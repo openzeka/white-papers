@@ -25,6 +25,38 @@
 # Check with: python3 _tools/check_changelog.py
 
 - date: 2026-12-21
+  type: benchmarks
+  run: muse-glimmer-1.5-30b_rtxpro6000_bf16_vllm
+  text:
+    en: "Muse-Glimmer-1.5-30B on a single RTX PRO 6000: BF16 weights served with vLLM, TP1 with DFlash2 speculative decoding (k=15) and a 1M context, measured up to 64 concurrent requests."
+    tr: "Muse-Glimmer-1.5-30B, tek bir RTX PRO 6000 üzerinde: BF16 ağırlıklar vLLM ile sunuldu; TP1, DFlash2 spekülatif kod çözme (k=15) ve 1M bağlam ile 64 eşzamanlı isteğe kadar ölçüldü."
+    nl: "Muse-Glimmer-1.5-30B op één RTX PRO 6000: BF16-gewichten geserveerd met vLLM, TP1 met DFlash2-speculatieve decodering (k=15) en een context van 1M, gemeten tot 64 gelijktijdige verzoeken."
+
+- date: 2026-12-21
+  type: benchmarks
+  run: muse-glimmer-1.5-30b_rtxpro6000_nvfp4_vllm
+  text:
+    en: "Muse-Glimmer-1.5-30B on a single RTX PRO 6000: NVFP4 weights served with vLLM, TP1 with DFlash2 speculative decoding (k=15) and a 1M context, measured up to 128 concurrent requests."
+    tr: "Muse-Glimmer-1.5-30B, tek bir RTX PRO 6000 üzerinde: NVFP4 ağırlıklar vLLM ile sunuldu; TP1, DFlash2 spekülatif kod çözme (k=15) ve 1M bağlam ile 128 eşzamanlı isteğe kadar ölçüldü."
+    nl: "Muse-Glimmer-1.5-30B op één RTX PRO 6000: NVFP4-gewichten geserveerd met vLLM, TP1 met DFlash2-speculatieve decodering (k=15) en een context van 1M, gemeten tot 128 gelijktijdige verzoeken."
+
+- date: 2026-12-21
+  type: benchmarks
+  run: muse-glimmer-1.5-30b_thor_bf16_vllm
+  text:
+    en: "Muse-Glimmer-1.5-30B on a single Jetson AGX Thor: BF16 weights served with vLLM, TP1 with DFlash2 speculative decoding (k=15) and a 1M context, measured up to 8 concurrent requests."
+    tr: "Muse-Glimmer-1.5-30B, tek bir Jetson AGX Thor üzerinde: BF16 ağırlıklar vLLM ile sunuldu; TP1, DFlash2 spekülatif kod çözme (k=15) ve 1M bağlam ile 8 eşzamanlı isteğe kadar ölçüldü."
+    nl: "Muse-Glimmer-1.5-30B op één Jetson AGX Thor: BF16-gewichten geserveerd met vLLM, TP1 met DFlash2-speculatieve decodering (k=15) en een context van 1M, gemeten tot 8 gelijktijdige verzoeken."
+
+- date: 2026-12-21
+  type: benchmarks
+  run: muse-glimmer-1.5-30b_thor_nvfp4_vllm
+  text:
+    en: "Muse-Glimmer-1.5-30B on a single Jetson AGX Thor: NVFP4 weights served with vLLM, TP1 with DFlash2 speculative decoding (k=15) and a 1M context, measured up to 16 concurrent requests."
+    tr: "Muse-Glimmer-1.5-30B, tek bir Jetson AGX Thor üzerinde: NVFP4 ağırlıklar vLLM ile sunuldu; TP1, DFlash2 spekülatif kod çözme (k=15) ve 1M bağlam ile 16 eşzamanlı isteğe kadar ölçüldü."
+    nl: "Muse-Glimmer-1.5-30B op één Jetson AGX Thor: NVFP4-gewichten geserveerd met vLLM, TP1 met DFlash2-speculatieve decodering (k=15) en een context van 1M, gemeten tot 16 gelijktijdige verzoeken."
+
+- date: 2026-12-21
   type: vlm
   vlm: muse-glimmer-1.5-30b_rtxpro6000_nvfp4_vllm
   text:
