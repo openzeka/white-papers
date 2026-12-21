@@ -24,6 +24,14 @@
 # Running text names no company.
 # Check with: python3 _tools/check_changelog.py
 
+- date: 2026-12-21
+  type: paper
+  page: jetson-agx-thor-4x25gbe-nccl-latency
+  text:
+    en: "Two-node Jetson AGX Thor cluster: 4×25GbE bandwidth tuning, AF_XDP verification, and hardware interrupt coalescing that cuts small-message NCCL all-reduce latency by about 7×."
+    tr: "İki düğümlü Jetson AGX Thor kümesi: 4×25GbE bant genişliği ayarları, AF_XDP doğrulaması ve küçük mesajlı NCCL all-reduce gecikmesini ~7× düşüren donanım kesme birleştirme optimizasyonu."
+    nl: "Een cluster van twee Jetson AGX Thor-nodes: 4×25GbE-bandbreedte-afstemming, AF_XDP-verificatie en hardware-interrupt-coalescing die de latentie van kleine NCCL all-reduce-berichten met ongeveer 7× verlaagt."
+
 - date: 2026-12-18
   type: benchmarks
   run: qwen3.8-flash-next_thor_nvfp4_sglang_dflash2

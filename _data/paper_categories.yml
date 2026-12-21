@@ -113,6 +113,12 @@ categories:
           tr: "İki Blackwell Ultra mimarisinin teknik karşılaştırması, iş yükü bazlı platform seçim rehberi"
           nl: "Technische vergelijking van twee Blackwell Ultra-architecturen, gids voor platformkeuze op basis van de workload"
         platform: "NVIDIA DGX B300, GB300 NVL72 (Blackwell Ultra)"
+      - id: jetson-agx-thor-4x25gbe-nccl-latency
+        topic:
+          en: "Two-node Jetson AGX Thor cluster: 4×25GbE bandwidth tuning, AF_XDP verification, and hardware interrupt coalescing that cuts small-message NCCL all-reduce latency by about 7×"
+          tr: "İki düğümlü Jetson AGX Thor kümesi: 4×25GbE bant genişliği ayarları, AF_XDP doğrulaması ve küçük mesajlı NCCL all-reduce gecikmesini ~7× düşüren donanım kesme birleştirme optimizasyonu"
+          nl: "Een cluster van twee Jetson AGX Thor-nodes: 4×25GbE-bandbreedte-afstemming, AF_XDP-verificatie en hardware-interrupt-coalescing die de latentie van kleine NCCL all-reduce-berichten met ongeveer 7× verlaagt"
+        platform: "2× NVIDIA Jetson AGX Thor"
 
   - id: guides
     title:

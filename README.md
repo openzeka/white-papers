@@ -40,6 +40,7 @@ Benchmarks, deployment guides, and architecture studies based on real AI infrast
 | [DeepSeek-V4.1-Flash 4× DGX Spark Deployment](https://whitepapers.openzeka.com/papers/deepseek-v4.1-flash-4spark-deployment/) | 763B MoE model with TP4: vLLM build chain, SM121 patches, Engram-on-disk, DSpark speculative decoding | 4× NVIDIA DGX Spark (GB10) |
 | [DeepSeek-V4.1-Flash 8× DGX Spark TP8 Deployment](https://whitepapers.openzeka.com/papers/deepseek-v4.1-flash-8spark-deployment/) | 763B MoE model with TP8: 300K Engram-in-memory vs 1M Engram-on-disk, NCCL optimization, TP4 comparison | 8× NVIDIA DGX Spark (GB10) |
 | [Kimi K3 Inference Benchmark on DGX-B300](https://whitepapers.openzeka.com/papers/kimi-k3-dgx-b300-inference-benchmark/) | vLLM vs SGLang and direct vs speculative decoding | NVIDIA DGX-B300, 8× Blackwell Ultra, TP=8 |
+| [4×25GbE Networking and NCCL Low-Latency Optimization on Jetson AGX Thor](https://whitepapers.openzeka.com/papers/jetson-agx-thor-4x25gbe-nccl-latency/) | Two-node cluster: 4×25GbE bandwidth tuning, AF_XDP verification, and hardware interrupt coalescing that cuts small-message NCCL all-reduce latency by about 7× | 2× NVIDIA Jetson AGX Thor |
 | [LLM Inference Benchmark Explorer](https://whitepapers.openzeka.com/llm-inference-benchmarks/) | Interactive table of every LLM configuration we have measured: filter, set your own latency and speed targets, read the supported concurrency and estimated user capacity | DGX Spark (1–8 nodes), DGX B300, RTX PRO 6000, Jetson Thor |
 | [CV Inference Benchmark Explorer](https://whitepapers.openzeka.com/cv-inference-benchmarks/) | Interactive computer-vision benchmark: sustained FPS per device and model, and how many cameras it carries at your target FPS | DGX Spark (GB10), Jetson AGX Thor, Jetson Orin Nano, RTX 3060, RTX 3090 |
 | [VLM Inference Benchmark Explorer](https://whitepapers.openzeka.com/vlm-inference-benchmarks/) | Interactive vision-language model benchmark: how many cameras each configuration keeps up with at your target response time, by image size | Jetson AGX Thor, DGX Spark, RTX PRO 6000 Blackwell, Jetson AGX Orin 32GB, Jetson Orin NX 16GB |
@@ -165,6 +166,16 @@ tested at. The timeline is a projection, not a running system.
 ---
 
 # Featured Research
+
+## 4×25GbE Networking and NCCL Low-Latency Optimization on Jetson AGX Thor
+
+**Two-node Jetson AGX Thor cluster · 4×25GbE bandwidth tuning · Hardware interrupt coalescing · ~7× lower 5 KB NCCL all-reduce latency**
+
+The four 25GbE MGBE interfaces on Jetson AGX Thor are four independent 25 Gbps links, not one 100 Gbps interface. This study measures TCP and AF_XDP Zero-Copy performance, checks for native RoCE/RDMA support, and shows how multi-threaded NAPI, IRQ affinity and DMA-FQ tuning raise four-port TCP throughput to 67–69 Gbps. It then identifies hardware interrupt coalescing as the real bottleneck for small messages: lowering it at runtime, with no DTB or kernel-module change, brings ping RTT from ~0.84 ms to ~0.05 ms and a 5 KB NCCL all-reduce from 0.843 ms to 0.119 ms, with persistence across reboots through a systemd service or NetworkManager `pre-up.d` dispatcher.
+
+**[Read the Jetson AGX Thor 4×25GbE and NCCL latency study →](https://whitepapers.openzeka.com/papers/jetson-agx-thor-4x25gbe-nccl-latency/)**
+
+---
 
 ## Engram Offloading in LLM Inference
 

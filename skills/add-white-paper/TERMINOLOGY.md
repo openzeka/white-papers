@@ -221,6 +221,24 @@ names when quoted (*Throughput (RPS)*), PASS/FAIL, and the *Intelligence Index*
 dangling hyphen (*Systeem- en firmware-updates*): the site turns it into a
 double hyphen in the anchor. Reword (*Updates van systeem en firmware*).
 
+### Network tuning terms (Jetson AGX Thor 4×25GbE)
+
+Settled with the Jetson AGX Thor 4×25GbE and NCCL latency paper.
+
+| English | Türkçe | Nederlands |
+|---|---|---|
+| interrupt coalescing | kesme birleştirme (interrupt coalescing) | interrupt-coalescing |
+| IRQ affinity | IRQ afinitesi | IRQ-affiniteit |
+| threaded NAPI | thread'li NAPI (threaded NAPI) | threaded NAPI |
+| receive/transmit queue | alış/iletim kuyruğu | receive-/transmitqueue |
+| ring buffer | halka arabelleği | ringbuffer |
+| small-message latency | küçük mesaj gecikmesi | latentie van kleine berichten |
+| runtime (at runtime) | çalışma zamanı (çalışma zamanında) | runtime (tijdens runtime) |
+| rollback | geri alma (rollback) | rollback |
+| persistence | kalıcılık | persistentie |
+| one-shot service | oneshot servis | oneshotservice |
+| dispatcher hook | dispatcher kancası | dispatcherhook |
+
 ### KV cache tiering terms (LMCache)
 
 Settled with the KV cache offloading paper.
