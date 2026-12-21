@@ -1,0 +1,15 @@
+# Updates to this page since publication, newest first — shown in its panel,
+# under every section an update names, and in the changelog
+# (_includes/updates.html, _plugins/updates.rb). Only additions a reader should
+# hear about: fixes, retitles and wording changes are never recorded.
+# Format and rules: skills/add-white-paper/SKILL.md, "Updating a published
+# paper or explorer". Check with: python3 _tools/check_updates.py
+
+updates:
+  - date: 2026-12-21
+    type: section
+    sections: [rocenante]
+    text:
+      en: "A new Section 4 explains RoCEnante, NVIDIA's alternative to NCCL for small messages, and measures it with Ergo through the switch: faster generation for a single request and faster reading of very short prompts, with no gain for long prompts or for four requests at once."
+      tr: "Yeni Bölüm 4, NVIDIA'nın küçük mesajlarda NCCL'e alternatifi olan RoCEnante'yi açıklıyor ve switch üzerinden Ergo ile ölçüyor: tek istekte üretim ve çok kısa prompt'ların okunması hızlanıyor, uzun prompt'larda ve aynı anda dört istekte kazanç yok."
+      nl: "Een nieuwe sectie 4 legt RoCEnante uit, het alternatief van NVIDIA voor NCCL bij kleine berichten, en meet het met Ergo via de switch: sneller genereren voor één verzoek en sneller lezen van heel korte prompts, zonder winst bij lange prompts of bij vier verzoeken tegelijk."
