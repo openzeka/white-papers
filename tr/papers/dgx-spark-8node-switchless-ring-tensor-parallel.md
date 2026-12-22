@@ -34,10 +34,10 @@ toc: true
 
 ## Yönetici Özeti {#executive-summary}
 
-- **Halka şeklinde bağlanan sekiz DGX Spark, TP8'i switch olmadan çalıştırıyor ve performansta anlamlı bir fark görmüyoruz.** 1.1 trilyon parametreli Amazon Ergo modelinde ilk token süresi (TTFT), 1K–32K token'lık prompt'larda switch'e göre en fazla %5, 8K ve üzerinde ise yaklaşık %1 farklıydı. Decode hızındaki fark %7'yi geçmedi ve iki yönde de görüldü.
+- **Halka şeklinde bağlanan sekiz DGX Spark, TP8'i 200 Gb/s'lik bir switch kadar hızlı çalıştırıyor.** 1.1 trilyon parametreli Amazon Ergo modelinde ilk token süresi (TTFT), 128 ile 32K token arasında switch'e göre %5, 8K ve üzerinde yaklaşık %1 içinde kaldı. Bir decode adımı iki topolojide de 90 ms sürdü.
 - **Tasarım gereği bir fark da beklemiyoruz.** NCCL, büyük mesajlarda switch varken de halka all-reduce kullanır; yani her Spark zaten yalnızca mantıksal halkadaki komşularıyla haberleşir. Fiziksel halka, bu aktarımların her birine kendi kablosunu verir. Bu, dört Spark için olduğu gibi sekiz Spark için de geçerlidir.
 - **Uzman paralelliği halkada çalışabilir.** TP4 çalışması, Spark'lar arasında uzman paralelliğini switch gerektiren iş yükleri arasında sayar. Orada kastedilen, all-to-all gerektiren türdür. Tek bir tensör paralel grubun içinde ise yalnızca all-reduce yeterlidir ve Ergo burada bu şekilde çalıştı (Bölüm 5).
-- **NVIDIA'nın RoCEnante kütüphanesi, küçük mesajlarda bunu değiştiriyor.** Bu yeni kütüphane küçük mesajları NCCL'den devralır ve switch gerektirir. Tek bir istekte Ergo'nun üretim adımlarını %11 kısalttı, yaklaşık 120 token'a kadar olan prompt'larda ilk token daha erken geldi. Aynı anda dört istekte veya uzun prompt'ları okurken fark yaratmadı (Bölüm 4).
+- **NVIDIA'nın yeni kütüphanesi RoCEnante, switch'i yalnızca küçük mesajlarda hızlandırıyor.** Switch gerektiriyor. Tek istekte Ergo'nun decode adımlarını %11 kısalttı, çok kısa prompt'larda da ilk token daha erken geldi. Birden fazla istekte veya 1K token ve daha uzun prompt'larda kazanç sağlamadı (Bölüm 4).
 - **Switch, esneklik için hâlâ gereklidir:** dörder Spark üzerinde iki ayrı model, depolamaya 200 Gb/s erişim veya all-to-all iş yükleri.
 
 ---
@@ -46,7 +46,7 @@ toc: true
 
 TP4 çalışması, dört Spark'lık halkada bir ağ darboğazı bulmamış, daha büyük halkaları ise test kapsamı dışında bırakmıştı. Oradaki açıklama (3. bölüm) Spark sayısına bağlı değildir. Tensör paralelliğinde Spark'lar kısmi sonuçlarını bir *all-reduce* işlemiyle toplar. Bu işlemi yapan NCCL kütüphanesinin **halka all-reduce** algoritması adım adım ilerler: her adımda her Spark, sıradaki Spark'a veri gönderir ve bir öncekinden veri alır. Başka hiçbir Spark'a ihtiyaç duymaz.
 
-- **Prefill** sırasında büyük mesajlar taşınır. NCCL bunlar için switch varken de halka all-reduce kullanır: sekiz Spark'ta 32 KB ve üzerindeki her mesaj için halkayı seçtiğini gördük (Bölüm 4.2). Her Spark zaten yalnızca mantıksal komşularıyla haberleşir; switch de her aktarımı o komşuya iletmekle kalır. Switch'in yerine doğrudan kablo koyduğunuzda bayt sayısı, adım sayısı ve bağlantı hızı aynı kalır.
+- **Prefill** sırasında büyük mesajlar taşınır. NCCL bunlar için switch varken de halka all-reduce kullanır: sekiz Spark'ta kaydı, 32 KB ve üzerindeki her mesaj için halkayı gösteriyor. Her Spark zaten yalnızca mantıksal komşularıyla haberleşir; switch de her aktarımı o komşuya iletmekle kalır. Switch'in yerine doğrudan kablo koyduğunuzda bayt sayısı, adım sayısı ve bağlantı hızı aynı kalır.
 - **Decode** sırasında, iki topolojinin de taşıyabileceğinin çok altında kalan küçük mesajlar taşınır. Ergo'da bunlar tek istek için 96 ve 192 KB'tır; bu nedenle NCCL, switch olsun ya da olmasın, bunlar için de halkayı kullanır. Halkada her aktarım, arada switch olmadan tek bir kabloyla sıradaki Spark'a ulaşır.
 
 **Bu nedenle fiziksel halka, tensör paralel çıkarımda ne prefill'de ne de decode'da yapısal bir darboğaz oluşturur.**
@@ -70,7 +70,12 @@ Ek adımlar ve ek veri, switch'in olmamasından değil, Spark sayısının sekiz
 
 ## 2. Test Tasarımı {#test-design}
 
-Testlerde [TP4 çalışmasının]({{ '/papers/dgx-spark-switchless-ring-tensor-parallel/#test-tools' | relative_url }}) yöntemini izledik: aynı uzun prompt planı, bir ısınma turu ve üç ölçüm turu. Aynı sekiz Spark'ı önce halka şeklinde, sonra bir switch'e bağladık. İmaj, model dosyaları ve motor ayarları aynı kaldı. Yalnızca kablolar, adresler ve NCCL ayarları değişti.
+Testlerde [TP4 çalışmasının]({{ '/papers/dgx-spark-switchless-ring-tensor-parallel/#test-tools' | relative_url }}) yöntemini izledik:
+
+- **Kısa prompt'lar:** 128 token giriş ve 128 token çıkış; aynı anda 1, 2, 4 ve 8 istek, her düzeyde on tur.
+- **Uzun prompt'lar:** tek istekle 1K, 8K ve 32K token ve aynı anda dört 8K prompt; 1,024 token çıkış, bir ısınma turu ve üç ölçüm turu.
+
+Bütün sonuçlar medyan değerlerdir. Aynı sekiz Spark'ı önce halka şeklinde, sonra bir switch'e bağladık. İmaj, model dosyaları ve motor ayarları aynı kaldı. Yalnızca kablolar, adresler ve NCCL ayarları değişti.
 
 | Bileşen | Değer |
 |---|---|
@@ -81,193 +86,111 @@ Testlerde [TP4 çalışmasının]({{ '/papers/dgx-spark-switchless-ring-tensor-p
 | Halka | Sekiz doğrudan bağlantı kablosu, 0 numaralı port → sıradaki Spark'ın 1 numaralı portu; her birinde 196 Gb/s ölçüldü |
 | Switch | MikroTik CRS804, Spark başına bir 200G port; Spark başına 196 Gb/s ölçüldü |
 
-Bu çalışma için ölçülen her istek çıktısını eksiksiz tamamladı. Motorun sayaçlarına göre hiçbir istek ön-ek önbelleğinden (prefix cache) token almadı.
+Kısa prompt testi switch üzerinden iki kez yapıldı; iki koşu da sayılıyor, yalnızca ilkinin 8 istekli düzeyi hariç: o sırada bir Spark'ın yönetim bağlantısı 20 saniye koptu. Bu çalışma için ölçülen her istek çıktısını eksiksiz tamamladı. Motorun sayaçlarına göre hiçbir istek ön-ek önbelleğinden (prefix cache) token almadı.
 
 ---
 
 ## 3. Sonuçlar {#results}
 
-### 3.1. Uzun prompt'lar {#results-long}
+### 3.1. Tek istek {#results-long}
 
-| Üç turun medyanı | TTFT, halka (s) | TTFT, switch (s) | Decode, halka (token/s) | Decode, switch (token/s) |
+| Prompt | TTFT, halka | TTFT, switch | Decode, halka (token/s) | Decode, switch (token/s) |
 |---|---|---|---|---|
-| P1: 1K, 1 istek | 0.90 | 0.86 | 27.2 | 28.7 |
-| P2: 8K, 1 istek | 4.30 | 4.27 | 27.4 | 27.3 |
-| P3: 32K, 1 istek | 17.89 | 17.70 | 26.5 | 24.8 |
-| P4: aynı anda 4 × 8K | 17.76 | 17.63 | 14.4 | 14.7 |
+| 128 token | 0.51 s | 0.48 s | 36.0 | 34.9 |
+| 1K | 0.90 s | 0.86 s | 27.2 | 28.7 |
+| 8K | 4.30 s | 4.27 s | 27.4 | 27.3 |
+| 32K | 17.89 s | 17.70 s | 26.5 | 24.8 |
 
-*İstek başına 1,024 çıktı token'ı. P4'te TTFT, dört isteğin sonuncusu ilk token'ını alana kadar geçen süredir; decode hızı istek başınadır.*
+*Medyan değerler. Çıktı: 128 token'lık prompt'tan sonra 128 token, diğerlerinden sonra 1,024 token.*
 
-<p><img src="{{ '/papers/dgx-spark-8node-switchless-ring-tensor-parallel/images/long-prompts.png' | relative_url }}" alt="P1–P4 testlerinde halka ve switch için ilk token süresi ve decode hızı" width="820"/></p>
-<sub><i>Şekil 2: Halka ve switch için ilk token süresi ve decode hızı.</i></sub>
+<p><img src="{{ '/papers/dgx-spark-8node-switchless-ring-tensor-parallel/images/results-one-request.png' | relative_url }}" alt="128, 1K, 8K ve 32K token'da tek istekle ilk token süresi ve decode hızı, halka ve switch" width="820"/></p>
+<sub><i>Şekil 2: Aynı anda tek istek, halka ve switch.</i></sub>
 
-8K token'dan itibaren TTFT yaklaşık %1 içinde aynıdır; 1K'da fark 0.04 s'dir. Decode hızı en fazla %7 farklıdır ve iki topolojiden hiçbiri sürekli olarak daha hızlı değildir. Spekülatif kod çözmede bir isteğin hızı, tahmin edilen token'ların kaçının model tarafından kabul edildiğine bağlıdır; bu da metinden metne değişir. Buna bağlı olmayan decode adımı süresi de aynı tabloyu gösterir: tek istekli testlerde medyan iki topolojide de 90 ms; P4'te ise halkada 164 ms, switch üzerinden 156 ms.
+**İlk token süresi aynı.** Her prompt uzunluğunda %5 içinde, 8K ve üzerinde yaklaşık %1 içinde kalıyor. Ağ trafiğinin neredeyse tamamı prompt okunurken oluşur ve bu trafik iki topolojide de aynıydı (Bölüm 3.3).
 
-### 3.2. Kısa prompt'lar {#results-short}
+**Decode adımı süresi de aynı: iki topolojide de medyan 90 ms.** Saniyedeki token cinsinden decode hızı ise spekülatif kod çözme yüzünden daha çok değişir. Bir adım, modelin beş tahmininden kabul ettiği kadar token üretir; bu sayı aynı metinde bile koşudan koşuya değişir. Switch üzerinden yapılan iki koşuda aynı kısa prompt saniyede 27 ve 44 token hızında çözüldü. Yalnızca 128 çıktı token'ında ilk satırı bu şans belirler. 1,024 çıktı token'ında fark dengelenir; halka ile switch arasındaki fark iki yönde de en fazla %7'dir.
 
-Kısa prompt'larda halkayı, aynı model, reçete ve sekiz Spark'ın switch üzerinden ölçülen ve yayımlanmış [LLM Çıkarım Benchmark Gezgini sonucuyla]({{ '/llm-inference-benchmarks/amazon-ergo/8x-dgx-spark/mxfp4-vllm-tp8-spec5/' | relative_url }}) karşılaştırdık. Bu sonuç 7 Aralık 2026'da aynı protokolle ölçüldü (128 çıktı token'ı, her düzeyde on tur, ortalama değerler).
+### 3.2. Aynı anda birden fazla istek {#results-short}
 
-| Eşzamanlı istekler | TTFT, halka (ms) | TTFT, switch (ms) | Hız, halka (token/s) | Hız, switch (token/s) |
+| Aynı anda istek | TTFT, halka | TTFT, switch | Decode, halka (token/s) | Decode, switch (token/s) |
 |---|---|---|---|---|
-| 1 | 497 | 485 | 32.4 | 34.9 |
-| 2 | 645 | 703 | 26.7 | 23.8 |
-| 4 | 807 | 807 | 19.0 | 18.9 |
-| 8 | 989 | 996 | 13.8 | 14.0 |
+| 2 × 128 token | 0.63 s | 0.70 s | 31.0 | 23.8 |
+| 4 × 128 token | 0.75 s | 0.81 s | 21.2 | 18.9 |
+| 8 × 128 token | 0.89 s | 1.00 s | 15.0 | 14.0 |
+| 4 × 8K | 17.76 s | 17.63 s | 14.4 | 14.7 |
 
-*Hız: yayımlanan sonuçta olduğu gibi, ilk token süresi dahil isteğin tamamı boyunca istek başına saniyede üretilen çıktı token'ı.*
+*İstek başına medyan değerler. 4 × 8K için TTFT, dört istekten sonuncusu ilk token'ını alana kadar geçen süredir.*
 
-<p><img src="{{ '/papers/dgx-spark-8node-switchless-ring-tensor-parallel/images/short-prompts.png' | relative_url }}" alt="1, 2, 4 ve 8 eşzamanlı kısa istekte halka ve switch için ilk token süresi ve hız" width="820"/></p>
-<sub><i>Şekil 3: 1, 2, 4 ve 8 eşzamanlı istekte kısa prompt'lar, halka ve switch.</i></sub>
+<p><img src="{{ '/papers/dgx-spark-8node-switchless-ring-tensor-parallel/images/results-concurrent.png' | relative_url }}" alt="128 token'lık 1, 2, 4 ve 8 eşzamanlı istekte ilk token süresi ve decode hızı, halka ve switch" width="820"/></p>
+<sub><i>Şekil 3: 128 token'lık prompt'lar, aynı anda 1, 2, 4 ve 8 istek, halka ve switch.</i></sub>
 
-Tek istekte switch, iki istekte halka daha hızlıdır; dört ve sekiz istekte fark %2'yi geçmez. İki yönde de görülen bu tür farklar, iki koşu arasında normaldir.
+Birden fazla kısa prompt'ta ilk token süresi halkada %7–11 daha kısa, decode ise %7–30 daha hızlı. Dört uzun prompt'ta ikisi %2 içinde kalıyor; bir decode adımı halkada 164 ms, switch üzerinden 156 ms sürdü.
 
 ### 3.3. Trafik {#results-traffic}
 
-Sonuçların neden örtüştüğünü ilk Spark'ın ağ sayaçları gösteriyor: ağ, iki topolojide de aynı işi yaptı.
+İlk Spark'ın ağ sayaçları sonuçların neden örtüştüğünü gösteriyor: iki topolojide de aynı işi yaptı. 8K ve 32K prompt'larda iki topolojide de prompt token'ı başına 5.6–5.7 MB gönderdi. 32K prompt, bağlantılarını iki topolojide de 7.6 s meşgul etti; tepe hız halkada 196 Gb/s, switch üzerinden 195 Gb/s oldu. Halkada bu baytların %99'u port 0'dan, yani sıradaki Spark'a doğru çıktı.
 
-| | Halka | Switch |
-|---|---|---|
-| Prompt token'ı başına gönderilen veri, 8K ve 32K prompt'lar | 5.6–5.7 MB | 5.6–5.7 MB |
-| 32K'lık bir prompt için aktarım süresi | 7.6 s | 7.6 s |
-| Prefill sırasında en yüksek hız | 196 Gb/s | 195 Gb/s |
-
-*Aktarım süresi: prefill sırasında gönderilen bitlerin 195 Gb/s'ye bölümü.*
-
-Halkada bu prompt'lara ait baytların %99'u, sıradaki Spark'a giden 0 numaralı porttan çıktı. Bu aynı zamanda zorlu bir testtir: aktarımlar Ergo'nun prefill süresinin yaklaşık %43'ünü doldurur; TP4 çalışmasındaki modellerde bu oran %5–12'ydi. Daha yavaş bir yol, ilk token süresinde doğrudan görülürdü.
+Bu aynı zamanda zorlu bir test. Aktarımlar Ergo'nun prefill süresinin yaklaşık %43'ünü dolduruyor; TP4 çalışmasındaki modellerde bu oran %5–12'ydi. Bu nedenle daha yavaş bir yol, doğrudan ilk token süresine yansırdı.
 
 ---
 
 ## 4. RoCEnante: Switch Ne Katabilir? {#rocenante}
 
-**Buraya kadar ne yaptık?** Bu noktaya kadarki bütün sonuçlarda Spark'lar arasındaki trafiğin tamamını NVIDIA'nın iletişim kütüphanesi NCCL taşıdı. Bu, bu çalışmaya özel bir tercih değildir; bir modeli birden fazla Spark'ta çalıştırmanın olağan yolu budur. vLLM ve SGLang, aksi belirtilmedikçe all-reduce işlemlerini NCCL'e verir; TP4 çalışmasındaki iki model de böyle çalıştı. NCCL ile halka ve switch aynı performansı gösterir.
+Bölüm 3'teki her şeyde, vLLM ve SGLang'in aksi belirtilmedikçe Spark'lar arasındaki bütün trafik için kullandığı NCCL kullanıldı. NVIDIA, Ekim 2026'da küçük all-reduce işlemlerini NCCL'den devralan bir kütüphane olan **RoCEnante** ile sekiz Spark'lık sonuçlar yayımladı ([Running Frontier-Class AI Models Across 8 NVIDIA DGX Spark Nodes](https://developer.nvidia.com/blog/running-frontier-class-ai-models-across-8-nvidia-dgx-spark-nodes/)). Kütüphane [FlashInfer](https://github.com/flashinfer-ai/flashinfer)'ın bir parçası; NVIDIA onu "NCCL'in yerini almaz; desteklenen varsayılan seçenek NCCL'dir" diye tanımlıyor. RoCEnante, bütün Spark çiftleri arasında doğrudan bir yol ister: switch'te bu yol vardır, sekiz Spark'lık halkada yoktur. Bu nedenle Ergo'yu switch üzerinden RoCEnante ile de çalıştırdık.
 
-**Yeni olan ne?** Küçük mesajlar için artık tek seçenek NCCL değil. NVIDIA, Ekim 2026'da sekiz Spark'lık cluster desteğiyle birlikte **RoCEnante** ile elde ettiği sonuçları yayımladı ([Running Frontier-Class AI Models Across 8 NVIDIA DGX Spark Nodes](https://developer.nvidia.com/blog/running-frontier-class-ai-models-across-8-nvidia-dgx-spark-nodes/)). RoCEnante, küçük all-reduce işlemlerini NCCL'den devralan bir kütüphanedir ve vLLM'in zaten kullandığı GPU çekirdek (kernel) kütüphanesi [FlashInfer](https://github.com/flashinfer-ai/flashinfer)'ın bir parçasıdır. NVIDIA, switch'e bağlı sekiz Spark'ta onunla %45 daha iyi decode ölçeklemesi bildiriyor. NVIDIA bu kütüphaneyi hâlâ değerlendiriyor ve onu "NCCL'in yerini almaz; desteklenen varsayılan seçenek NCCL'dir" diye tanımlıyor.
+### 4.1. Küçük mesajlarda hızlı, büyüklerde yavaş {#one-shot}
 
-**Burada neden önemli?** RoCEnante, bütün Spark çiftleri arasında doğrudan bir yol ister. Switch bunu sağlar, sekiz Spark'lık halka sağlamaz. Her şeyi hızlandırsaydı switch, halkanın yetişemeyeceği bir üstünlük kazanır, Bölüm 3'teki sonuç da yalnızca onu kullanmayan cluster'lar için geçerli olurdu. Bu nedenle bu bölümde üç soruya yanıt arıyoruz:
+Halka all-reduce'ta her Spark veriyi komşusuna aktarır; sekiz Spark'ta bu, art arda on dört kez olur. RoCEnante'de ise her Spark girdisinin tamamını aynı anda diğer yedisine gönderir ve her biri aldıklarını kendisi toplar. On dört adım yerine tek değişim olur, ancak her Spark mesajın 1.75 katı yerine 7 katını gönderir.
 
-1. RoCEnante, NCCL'den farklı olarak ne yapar (Bölüm 4.1)?
-2. Hangi mesajlarda daha hızlıdır ve bir model böyle mesajları ne zaman gönderir (Bölüm 4.2)?
-3. Ergo, halkaya ve şimdiye kadar ölçülen switch'li kuruluma göre ondan ne kadar kazanır (Bölüm 4.3)?
+Bu nedenle RoCEnante, sürenin çoğu beklemeyle geçtiğinde, yani küçük mesajlarda kazanır; sürenin çoğu veriyi taşımakla geçtiğinde ise kaybeder. Sekiz Spark'ımızda switch üzerinden 96 KB'lık bir all-reduce, RoCEnante ile 56 µs, NCCL ile 107 µs sürdü. 768 KB'ta 288 µs'ye karşı 194 µs sürdü. İkisi yaklaşık 400 KB'ta eşitleniyor.
 
-Bölüm 4.4 NVIDIA'nın sonuçlarını aynı bakışla ele alıyor, Bölüm 4.6 ise sonucu veriyor.
+Ergo'nun mesajlarının boyutu, aynı anda kaç token işlediğine bağlıdır. 64 katmanının her biri, token başına 16 KB ve 32 KB'lık iki all-reduce yapar. **Tek istek için üretimde** her adım altı token işler: sonuncusu ve beş tahmin; bu nedenle mesajlar 96 ve 192 KB'tır. **Prompt okurken** ise prompt'un tamamı aynı anda işlenir; bu nedenle 1K'lık bir prompt bile 16 ve 32 MB gönderir.
 
-### 4.1. On dört adım yerine tek değişim {#one-shot}
+**RoCEnante nasıl açıldı?** NVIDIA'nın yazısı RoCEnante'nin nasıl kullanılacağını anlatmıyor, standart vLLM de onu henüz çağırmıyor ([açık talep](https://github.com/vllm-project/vllm/issues/72483)). Bu çalışmada kullanılan reçete bağlantıyı birlikte getiriyor: Lightfoundry/dgx8-ergo projesindeki [`roce_comm.py`](https://github.com/Lightfoundry/dgx8-ergo/blob/main/patches/ergo_opt/roce_comm.py), vLLM başlarken yüklenir ve 4 MB'a kadar olan mesajları RoCEnante'ye verir. `ERGO_ROCE_AR=1` (all-reduce) ve `ERGO_ROCE_AG=1` (all-gather) ayarları onu açar. Bu çalışmadaki diğer bütün sonuçlarda ikisi de 0'dır.
 
-Halka all-reduce'ta veri komşudan komşuya geçer. Ağaçta birkaç düzey yukarı ve aşağı taşınır. RoCEnante ikisini de yapmaz: her Spark girdisinin tamamını aynı anda diğerlerinin hepsine gönderir ve her biri aldıklarının tamamını kendisi toplar.
+### 4.2. Ergo ile sonuçlar {#ergo-rocenante}
 
-| Sekiz Spark arasında all-reduce | Halka (NCCL) | RoCEnante |
-|---|---|---|
-| Art arda adım sayısı | 14 | 1 değişim |
-| Her Spark'ın gönderdiği veri | Mesajın 1.75 katı | Mesajın 7 katı |
-| Erişmesi gereken | Sıradaki Spark | Diğer yedisinin tamamı |
+Bütün testleri switch üzerinden, RoCEnante açıkken ve başka hiçbir şeyi değiştirmeden tekrarladık:
 
-Beklemeden kazandırır, bedelini veriyle öder. Mesaj küçük olduğu sürece buna değer. Sekiz Spark'lık halkada Spark'ların çoğu arasında doğrudan bir yol yoktur; bu nedenle RoCEnante bu hâliyle switch gerektirir.
-
-### 4.2. Belirleyici olan mesajın boyutudur {#message-size}
-
-Switch üzerinden sekiz Spark arasında tek bir all-reduce işlemini RoCEnante ve NCCL ile ölçtük:
-
-| Mesaj | RoCEnante (µs) | NCCL (µs) | NCCL'in seçimi |
-|---|---|---|---|
-| 8 KB | 37 | 60 | ağaç |
-| 16 KB | 37 | 86 | ağaç |
-| 32 KB | 37 | 98 | halka |
-| 96 KB | 56 | 107 | halka |
-| 192 KB | 88 | 128 | halka |
-| 384 KB | 159 | 163 | halka |
-| 768 KB | 288 | 194 | halka |
-| 2 MB | 725 | 304 | halka |
-
-*İşlem başına ortalama süre, BF16, dört NCCL kanalı. NCCL'in seçimi kendi kaydından alınmıştır.*
-
-RoCEnante küçük mesajlarda yaklaşık iki kat hızlıdır. İkisi yaklaşık 400 KB'ta eşitlenir, bunun üzerinde NCCL daha hızlıdır. Bu, Bölüm 4.1'deki değiş tokuşun kendisidir: küçük bir mesajda sürenin çoğu on dört adımı beklemekle geçer, RoCEnante ise yalnızca bir kez bekler. Büyük bir mesajda sürenin çoğu veriyi taşımakla geçer, RoCEnante ise dört kat fazla veri taşır.
-
-**Önemli olan prompt'un uzunluğu değil, mesajın boyutudur.** Boyut, modelin aynı anda kaç token üzerinde çalıştığına bağlıdır. Model cevap üretirken her adımda yalnızca en yeni token'ları işler; bu nedenle mesajlar çok uzun bir prompt'tan sonra bile küçük kalır. Prompt'u okurken ise tamamını ya da binlerce token'ını aynı anda işler. Uzun bir prompt'ta mesajlar megabaytlarca büyüklüktedir; yalnızca çok kısa bir prompt'ta küçük kalırlar.
-
-Tablo, switch'in tek başına NCCL'e ne kazandırdığını da gösteriyor: 16 KB'a kadar olan mesajlarda ağaç. Ergo'nun mesajları daha büyüktür, bu nedenle NCCL iki topolojide de aynı halkayı çalıştırır.
-
-### 4.3. Ergo: Ne bekliyorduk, ne ölçtük? {#ergo-rocenante}
-
-**RoCEnante nasıl açıldı?** NVIDIA'nın yazısı nasıl kullanılacağını anlatmıyor, standart vLLM de onu henüz çağırmıyor ([açık talep](https://github.com/vllm-project/vllm/issues/72483)). Kütüphanenin kendisi, FlashInfer'ın parçası olarak vLLM imajında zaten bulunuyor. Eksik olan bağlantıdır; bu çalışmada kullanılan reçete bunu birlikte getiriyor: Lightfoundry/dgx8-ergo projesindeki [`roce_comm.py`](https://github.com/Lightfoundry/dgx8-ergo/blob/main/patches/ergo_opt/roce_comm.py), vLLM başlarken yüklenen ve 4 MB'a kadar olan mesajları RoCEnante'ye veren bir Python dosyasıdır. Reçetedeki iki ayar onu açar: all-reduce için `ERGO_ROCE_AR=1`, all-gather için `ERGO_ROCE_AG=1`. Bu çalışmadaki diğer bütün sonuçlarda ikisi de 0'dır.
-
-**Beklentiyi mesaj boyutları belirliyor.** Ergo, 64 katmanının her birinde iki all-reduce yapar. Attention bloğundan sonraki, token başına 16 KB taşır; uzmanlardan sonraki ise yönlendirilen ve paylaşılan uzmanları birlikte topladığı için token başına 32 KB taşır. DSpark ile her üretim adımında istek başına altı token işlenir: sonuncusu ve beş tahmin. Bölüm 4.2'deki sürelerle bundan şu çıkar:
-
-| Ergo ne yapıyor? | Aynı anda işlenen token | Mesajlar | NCCL'e göre RoCEnante, mesaj başına | Beklentimiz |
+| Switch üzerinden | TTFT, NCCL | TTFT, RoCEnante | Decode, NCCL (token/s) | Decode, RoCEnante (token/s) |
 |---|---|---|---|---|
-| 1 istek için üretim | 6 | 96 ve 192 KB | 51 ve 40 µs daha hızlı | Adımlar yaklaşık 6 ms kısalır |
-| 4 istek için üretim | 24 | 384 ve 768 KB | 4 µs daha hızlı ve 94 µs daha yavaş | Kazanç yok, adımlar en fazla 6 ms uzar |
-| 1K veya daha uzun bir prompt'u okuma | 1,000–8,192 | 16 MB ve üzeri | Kullanılmaz | Değişmez |
+| 128 token | 0.49 s | 0.46 s | 43.6 | 44.3 |
+| 1K | 0.86 s | 0.87 s | 28.7 | 30.4 |
+| 8K | 4.27 s | 4.27 s | 27.3 | 29.4 |
+| 32K | 17.70 s | 17.60 s | 24.8 | 29.1 |
+| 2 × 128 token | 0.61 s | 0.59 s | 31.3 | 31.0 |
+| 4 × 128 token | 0.73 s | 0.75 s | 21.6 | 21.8 |
+| 8 × 128 token | 0.86 s | 0.92 s | 16.4 | 15.0 |
+| 4 × 8K | 17.63 s | 17.42 s | 14.7 | 15.4 |
 
-*Adım başına: 64 katman × iki farkın toplamı. Reçete, 4 MB'a kadar olan mesajlarda RoCEnante'yi kullanır, daha büyüklerini NCCL'e bırakır.*
+*Bölüm 3'teki gibi medyan değerler. NCCL kullanan halka, NCCL kullanan switch gibi performans gösterir (Bölüm 3).*
 
-**Sonra ölçtük.** Uzun prompt testlerini switch üzerinden, RoCEnante açıkken ve başka hiçbir şeyi değiştirmeden tekrarladık:
+Sonuçlar mesaj boyutlarını izliyor:
 
-| | TTFT, halka (s) | TTFT, switch (s) | TTFT, switch + RoCEnante (s) | Decode, halka (token/s) | Decode, switch (token/s) | Decode, switch + RoCEnante (token/s) |
-|---|---|---|---|---|---|---|
-| P1: 1K, 1 istek | 0.90 | 0.86 | 0.87 | 27.2 | 28.7 | 30.4 |
-| P2: 8K, 1 istek | 4.30 | 4.27 | 4.27 | 27.4 | 27.3 | 29.5 |
-| P3: 32K, 1 istek | 17.89 | 17.70 | 17.60 | 26.5 | 24.8 | 29.1 |
-| P4: aynı anda 4 × 8K | 17.76 | 17.63 | 17.42 | 14.4 | 14.7 | 15.4 |
+- **Tek istek için üretim hızlanıyor.** Bir decode adımı 90 ms yerine 80 ms sürdü (medyan); her prompt uzunluğundan sonra %11 daha kısa. Prompt ne kadar uzun olursa olsun mesajlar 96 ve 192 KB'tır; RoCEnante en hızlı burada.
+- **Birden fazla istek için üretim hızlanmıyor.** Her istek bir adıma altı token ekler; bu nedenle dört istekte mesajlar 384 ve 768 KB'tır, yani ikisinin eşit olduğu noktanın çevresinde: bir adım NCCL ile 156 ms, RoCEnante ile 159 ms sürdü. Sekiz istekte mesajlar 768 KB ve 1.5 MB'tır; burada NCCL daha hızlıdır ve decode RoCEnante ile %9 daha yavaştı.
+- **1K token ve daha uzun prompt'ları okuma değişmiyor**, fark yaklaşık %1 içinde. Bu mesajlar 4 MB sınırının çok üzerindedir; bu nedenle iki koşuda da onları NCCL taşır.
 
-Sonuçlar üç durumda da beklentiyle örtüşüyor:
+Değiş tokuşun kendisi ağ sayaçlarında görülüyor. Ergo tek istek için üretim yaparken ilk Spark RoCEnante ile yaklaşık 14 Gb/s, NCCL ile 7 Gb/s gönderdi: daha çok veri, daha az bekleme.
 
-- **Prompt okuma: beklendiği gibi değişmedi.** İlk token süresi, NCCL kullanan switch'e göre yaklaşık %1 içinde kaldı. Bu mesajlar RoCEnante için fazla büyüktür; iki koşuda da onları NCCL taşır.
-- **Tek istek için üretim: beklendiği gibi ve her prompt uzunluğunda hızlandı.** Decode adımı süresi 90 ms'den 80 ms'ye, yani %11 düştü (medyan). Halkada da 90 ms'dir. Uzun bir prompt'tan sonra da mesajlar kısa bir prompt'tan sonraki kadar küçük olduğundan kazanç üç testte de görülüyor: 1K'dan sonra 10 ms, 8K'dan sonra 11 ms, 32K'dan sonra 6 ms. Bu, tablodaki 6 ms kadar veya daha fazladır; tablo, RoCEnante'nin yine devraldığı all-gather işlemlerini içermez.
-- **Dört istek için üretim: beklendiği gibi kazanç yok.** Bir adım 159 ms sürdü; NCCL ile 156 ms'ydi. Mesajlar, RoCEnante'nin daha hızlı olduğu sınırı aşmıştır.
+**Çok kısa prompt'larda ilk token daha erken geliyor.** Tek istekte ilk token, 8 token'lık bir prompt'tan sonra 106 ms daha erken (218 ms'ye karşı 112 ms), 120 token'dan sonra 32 ms daha erken geldi. 200 ile 256 token arasında %7–10 daha geç geldi; 300 token'dan itibaren ikisi %3 içinde:
 
-Burada doğru ölçüt adım başına süredir. Saniyedeki token sayısı, modelin tahmin edilen token'ların kaçını kabul ettiğine de bağlıdır; bu metinden metne değişir ve hızın neden P1'de %6, P3'te %17 arttığını açıklar.
+<p><img src="{{ '/papers/dgx-spark-8node-switchless-ring-tensor-parallel/images/rocenante-short-prompts.png' | relative_url }}" alt="8 ile 400 token arasındaki prompt'larda ilk token süresi, RoCEnante ile ve RoCEnante olmadan switch" width="560"/></p>
+<sub><i>Şekil 4: Prompt uzunluğuna göre ilk token süresi, tek istek, on bir isteğin medyanı.</i></sub>
 
-**Küçük mesajların görüldüğü diğer durum çok kısa prompt'lardır.** Bunları 8 ile 400 token arasındaki prompt'larla ve aynı anda tek istekle ayrıca test ettik:
+Yavaş kısım mesaj boyutlarını izliyor. 200 ile 256 token arasında attention bloğundan sonraki mesajlar 3–4 MB'tır: reçete bunları hâlâ RoCEnante'ye verir, oysa bu boyutta NCCL daha hızlıdır. 256 token'ın üzerinde 4 MB sınırını aşarlar ve işi NCCL devralır. 120 token'a kadarki kazanç, all-reduce sürelerinin açıkladığından daha büyük: bu süreler 8 token'da birkaç milisaniye verirken ölçülen fark 106 ms.
 
-| Prompt | TTFT, NCCL ile switch (ms) | TTFT, switch + RoCEnante (ms) | Fark |
-|---|---|---|---|
-| 8 token | 218 | 112 | −%49 |
-| 32 token | 288 | 183 | −%36 |
-| 64 token | 337 | 257 | −%24 |
-| 120 token | 408 | 376 | −%8 |
-| 200 token | 423 | 451 | +%7 |
-| 256 token | 473 | 520 | +%10 |
-| 300 token | 431 | 418 | −%3 |
-| 400 token | 503 | 487 | −%3 |
+### 4.3. NVIDIA'nın sonuçları {#nvidia-results}
 
-*Her uzunluk için on bir isteğin medyanı.*
+NVIDIA daha büyük bir kazanç ölçtü. Qwen3.8-27B (NVFP4), tek istek, 8K'lık bir prompt ve spekülatif kod çözme olmadan, sekiz Spark tek bir Spark'ın decode hızının switch üzerinden 3.05 katına, halkada 3.38 katına, RoCEnante ile switch üzerinden 4.43 katına ulaştı. RoCEnante olmadan halka orada da switch'in gerisinde kalmıyor; Bölüm 3'teki gibi.
 
-Yön yine beklendiği gibi: prompt ne kadar kısaysa kazanç o kadar büyük. 200 ve 256 token'da attention bloğundan sonraki mesajlar 3–4 MB'tır. Reçete bunları hâlâ RoCEnante'ye verir, oysa bu boyutta NCCL daha hızlıdır; bu nedenle prompt daha uzun sürer. 256 token'ın üzerinde mesajlar 4 MB sınırını aşar, işi NCCL devralır ve fark %3'ü geçmez. En kısa prompt'lardaki kazanç, Bölüm 4.2'deki sürelerin tek başına açıkladığından daha büyüktür; bir kısmı, motorun bu kadar küçük geçişleri çalıştırma biçiminden kaynaklanır.
+Kazancın Ergo'daki %11'den büyük olmasının iki nedeni var. Spekülatif kod çözme olmadan her adım altı yerine tek token işler; bu nedenle mesajlar daha da küçüktür. 27B'lik bir model de mesajlar arasında daha az hesap yapar; bu nedenle all-reduce işlemleri her adımın daha büyük bir kısmını oluşturur. NVIDIA, modelinin kuantize edilmemiş sürümü için yaklaşık %18 bildiriyor.
 
-**Değiş tokuşun kendisi ağ sayaçlarında görülüyor.** Ergo tek istek için üretim yaparken ilk Spark, RoCEnante ile yaklaşık 14 Gb/s, NCCL ile 7 Gb/s gönderdi: daha az beklemek için daha çok veri. Prompt okurken iki koşuda da aynı miktarda veri gönderdi.
+### 4.4. Sonuç: RoCEnante ne zaman fark yaratır? {#rocenante-conclusion}
 
-### 4.4. NVIDIA'nın sonuçlarına bu açıdan bakış {#nvidia-results}
+**NCCL ile sekiz Spark'lık halka ve switch aynı performansı gösterir. RoCEnante ile switch, yalnızca modelin küçük mesajlar gönderdiği durumlarda daha hızlıdır: tek istek için üretimde ve çok kısa prompt'larda. Birden fazla istekte veya uzun prompt'larda kazanç sağlamaz.**
 
-NVIDIA'nın ölçümlerinde Qwen3.8-27B (NVFP4) modeli, tek istek ve 8K'lık bir prompt kullanılıyor; spekülatif kod çözme kapalı. RoCEnante'nin en çok işe yaradığı durum budur: en küçük mesajlar ve aralarında az hesaplama.
-
-| Sekiz Spark, tek Spark'a göre decode | Ölçekleme |
-|---|---|
-| Switch, RoCEnante olmadan | 3.05× |
-| Halka | 3.38× |
-| Switch, RoCEnante ile | 4.43× |
-
-*NVIDIA'nın yazısındaki Şekil 1 ve Tablo 2'den.*
-
-RoCEnante olmadan NVIDIA'nın halkası da switch'in gerisinde kalmıyor; bu, çok daha küçük bir modelle Bölüm 3'teki sonuçla örtüşüyor. RoCEnante ile switch, NVIDIA'nın testinde %45, Ergo'da ise adım başına yaklaşık %11 kazanıyor. Ergo'nun mesajları daha büyüktür ve mesajlar arasında daha uzun süre hesap yapar. NVIDIA, kendi modelinin kuantize edilmemiş sürümü için yaklaşık %18 bildiriyor.
-
-### 4.5. Destek ve halkalar için gelecekte ne var? {#nvidia-support}
-
-NVIDIA dört Spark için halka, sekiz Spark için ise switch öneriyor: cluster'ı bölebilmek, all-to-all iş yüklerini çalıştırmak ve RoCEnante'yi kullanmak için. Araçları da bu çizgiyi izliyor: [NVIDIA Sync](https://docs.nvidia.com/sync/latest/cluster-assistant.html)'in Cluster Assistant'ı switch üzerinden sekiz Spark'a kadar, halkada ise yalnızca dört Spark'a kadar kurulum yapıyor. Sekiz Spark'lık halka çalışır, ancak elle yapılandırılır.
-
-Tek değişimle çalışan kolektif işlemler sonsuza dek switch'e bağlı değil. NVIDIA'nın açık kaynaklı çıkarım sunucusu araştırma prototipi [Hyperflare](https://github.com/NVIDIA/hyperflare-inference/blob/main/docs/multi-host.md), paketleri aradaki Spark'lara ilettirerek RoCEnante'yi on altı Spark'a kadar fiziksel halkada çalıştırıyor. Belgelerinde şimdilik yalnızca dört Spark'lık halkalar test edilmiş olarak geçiyor.
-
-### 4.6. Sonuç: RoCEnante ne zaman fark yaratır? {#rocenante-conclusion}
-
-**Bir modeli çalıştırmanın olağan yolu olan NCCL ile sekiz Spark'lık halka ve switch aynı performansı gösterir. RoCEnante, model aynı anda az sayıda token üzerinde çalıştığında switch'e üstünlük sağlar: tek bir istek veya çok az istek için üretim yaparken ve çok kısa prompt'ları okurken.**
-
-| Spark'lar ne yapıyor? | NCCL ile halka veya switch | RoCEnante ile switch |
-|---|---|---|
-| Tek istek için üretim | aynı | daha hızlı: Ergo'da adımlar %11 daha kısa, NVIDIA'nın daha küçük bir modelle yaptığı testte %45 daha iyi ölçekleme |
-| Çok kısa bir prompt'u okuma | aynı | Ergo'da yaklaşık 120 token'a kadar daha hızlı |
-| Aynı anda birkaç istek için üretim | aynı | Ergo'da dört istekten itibaren kazanç yok |
-| 1K token veya daha uzun bir prompt'u okuma | aynı | kazanç yok: mesajlar fazla büyük |
-
-RoCEnante switch'i genel olarak hızlandırmaz, halkayı da yavaşlatmaz. Cluster çoğunlukla aynı anda tek bir kullanıcıya hizmet veriyorsa veya çok kısa prompt'ları yanıtlıyorsa ve her an önemliyse switch seçmek için bir nedendir. Uzun prompt'larda veya aynı anda birden fazla kullanıcıda Bölüm 3'teki karşılaştırmayı değiştirmez.
+Cluster çoğunlukla aynı anda tek bir kullanıcıya hizmet veriyorsa ve saniyedeki her token önemliyse, switch seçmek için bir nedendir. Aynı anda birden fazla kullanıcıda veya uzun prompt'larda Bölüm 3'teki karşılaştırmayı değiştirmez.
 
 ---
 
@@ -304,7 +227,7 @@ Sekiz Spark'lık bir halka, yeniden kablolamadan dörder Spark'lık iki halkaya 
 
 İmajı yeniden derlemek veya NCCL'e yama uygulamak gerekmez.
 
-**Destek:** NVIDIA, doğrudan kablolamayı en fazla dört Spark için destekler (Bölüm 4.5); bu nedenle sekiz Spark'lık halka elle yapılandırılır.
+**Destek:** NVIDIA dört Spark için halka, sekiz Spark için switch öneriyor. [NVIDIA Sync](https://docs.nvidia.com/sync/latest/cluster-assistant.html)'in Cluster Assistant'ı switch üzerinden sekiz Spark'a kadar, halkada ise yalnızca dört Spark'a kadar kurulum yapıyor; bu nedenle sekiz Spark'lık halka elle yapılandırılır.
 
 ---
 
@@ -313,6 +236,8 @@ Sekiz Spark'lık bir halka, yeniden kablolamadan dörder Spark'lık iki halkaya 
 NVIDIA dışında, sekiz Spark'lık bir halkada model çalıştıran bir proje biliyoruz:
 
 - **[SparkRing](https://github.com/FujitsuPolycom/sparkring)**, NCCL'in yerine, veriyi aradaki Spark'lar üzerinden iletebilen kendi kütüphanesini kullanıyor. 32K bağlamla, TP8'de DeepSeek-V4.1-Flash için 1 / 4 / 8 istekte toplam 74 / 174 / 259 token/s, GLM-5.3 için 46 / 94 / 129 token/s bildiriyor. Kardeş projesi [net-sircl](https://github.com/FujitsuPolycom/net-sircl) NCCL'i koruyup ona bir ağ eklentisi ekliyor; sekiz Spark'ta bir modelle değil, kolektif işlemlerle test edilmiş.
+
+RoCEnante gibi tek değişimle çalışan kolektif işlemler sonsuza dek switch'e bağlı değil. NVIDIA'nın açık kaynaklı çıkarım sunucusu araştırma prototipi [Hyperflare](https://github.com/NVIDIA/hyperflare-inference/blob/main/docs/multi-host.md), paketleri aradaki Spark'lara ilettirerek RoCEnante'yi on altı Spark'a kadar fiziksel halkada çalıştırıyor; belgelerinde şimdilik dört Spark'lık halkalar test edilmiş olarak geçiyor.
 
 Dörtten büyük başka halkalar da var: burada kullanılan NCCL ayarlarından ikisine (`NCCL_IB_MERGE_NICS=0` ve `NCCL_IB_SUBNET_AWARE_ROUTING=1`) ihtiyaç duyan [altı Spark'lık bir halka](https://forums.developer.nvidia.com/t/377435) ve [beş Spark'lık bir halka](https://github.com/HawkBearPig/dgpp/issues/232).
 
@@ -340,7 +265,7 @@ Tensör paralelliğinde her Spark'ın yalnızca komşularına erişmesi yeterlid
 | Halka adresleri | eugr/spark-vllm-docker `setup-cluster.sh --topology ring`, commit `e8969e2`, MTU 9000 |
 | Uzun prompt'lar | [netinfermon](https://github.com/openzeka/netinfermon) bağlantı hızı planı, seed 20261013 |
 | RoCEnante | Reçetedeki gibi: `ERGO_ROCE_AR=1`, `ERGO_ROCE_AG=1`, 4 MB'a kadar; FlashInfer 0.7.4; 21 Aralık 2026'da ölçüldü |
-| Kısa prompt'lar | [LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark) |
+| Kısa prompt'lar | [LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark); Şekil 4'teki prompt uzunluğu testi: ham token prompt'ları, her uzunlukta on bir istek |
 | Sistemler | 8× DGX Spark, çekirdek 6.17.0-1029-nvidia, sürücü 580.173.02 |
 
 ## Kaynaklar {#resources}
