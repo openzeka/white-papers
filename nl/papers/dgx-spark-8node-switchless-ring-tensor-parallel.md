@@ -34,10 +34,10 @@ toc: true
 
 ## Managementsamenvatting {#executive-summary}
 
-- **Acht DGX Sparks in een ring draaien TP8 zonder switch, en we zien geen betekenisvol prestatieverschil.** Met Amazon Ergo, een model met 1.1 biljoen parameters, bleef de tijd tot het eerste token (TTFT) bij prompts van 1K tot 32K tokens binnen 5% van de switch, en vanaf 8K binnen ongeveer 1%. De decodesnelheid verschilde hoogstens 7%, in beide richtingen.
+- **Acht DGX Sparks in een ring draaien TP8 even snel als via een switch van 200 Gb/s.** Met Amazon Ergo, een model met 1.1 biljoen parameters, bleef de tijd tot het eerste token (TTFT) van 128 tot 32K tokens binnen 5% van de switch, en vanaf 8K binnen ongeveer 1%. Een decodestap duurde op beide 90 ms.
 - **Door het ontwerp verwachten we ook geen verschil.** Voor grote berichten gebruikt NCCL ook via een switch al een ring-all-reduce, zodat elke Spark alleen met zijn buren in een logische ring communiceert. Een fysieke ring geeft elk van die overdrachten een eigen kabel. Dat geldt voor acht Sparks net zo goed als voor vier.
 - **Expertparallellisme kan op de ring draaien.** De TP4-paper noemt expertparallellisme over Sparks als reden om een switch te houden. Dat is de vorm die een all-to-all nodig heeft. Binnen één tensorparallelle groep is alleen een all-reduce nodig, en zo draaide Ergo hier (sectie 5).
-- **RoCEnante van NVIDIA verandert dit voor kleine berichten.** Deze nieuwere bibliotheek neemt kleine berichten van NCCL over en heeft een switch nodig. Voor één verzoek maakte ze de generatiestappen van Ergo 11% korter, en bij prompts tot ongeveer 120 tokens kwam het eerste token eerder. Bij vier verzoeken tegelijk of tijdens het lezen van lange prompts maakte ze geen verschil (sectie 4).
+- **RoCEnante, een nieuwere bibliotheek van NVIDIA, maakt een switch alleen sneller bij kleine berichten.** Ze heeft een switch nodig. Met één verzoek maakte ze de decodestappen van Ergo 11% korter, en heel korte prompts begonnen eerder. Bij meerdere verzoeken, of prompts van 1K tokens en meer, leverde ze geen winst op (sectie 4).
 - **Voor flexibiliteit is een switch nog steeds nodig:** twee modellen op elk vier Sparks, 200 Gb/s-toegang tot opslag, of all-to-all-workloads.
 
 ---
@@ -46,7 +46,7 @@ toc: true
 
 De TP4-paper vond geen netwerkknelpunt in een ring van vier Sparks en liet grotere ringen buiten de tests. De redenering daar (sectie 3) hangt niet af van het aantal Sparks. Bij tensorparallellisme tellen de Sparks hun deelresultaten bij elkaar op in een *all-reduce*. De **ring-all-reduce** van NCCL, de bibliotheek die dit uitvoert, werkt in stappen: in elke stap stuurt elke Spark gegevens naar de volgende Spark en ontvangt hij gegevens van de vorige. Een andere Spark heeft hij nooit nodig.
 
-- **Prefill** verplaatst grote berichten. Daarvoor gebruikt NCCL de ring-all-reduce ook wanneer er een switch is: op acht Sparks zagen we dat het voor elk bericht vanaf 32 KB de ring koos (sectie 4.2). Elke Spark praat dan al alleen met zijn logische buren, en de switch stuurt elke overdracht slechts naar hen door. Vervangt u de switch door rechtstreekse kabels, dan blijven het aantal bytes, het aantal stappen en de linksnelheid gelijk.
+- **Prefill** verplaatst grote berichten. Daarvoor gebruikt NCCL de ring-all-reduce ook wanneer er een switch is: op acht Sparks toont het logboek de ring voor elk bericht vanaf 32 KB. Elke Spark praat dan al alleen met zijn logische buren, en de switch stuurt elke overdracht slechts naar hen door. Vervangt u de switch door rechtstreekse kabels, dan blijven het aantal bytes, het aantal stappen en de linksnelheid gelijk.
 - **Decode** verplaatst kleine berichten, ver onder wat beide topologieën aankunnen. Bij Ergo zijn ze voor één verzoek 96 en 192 KB, dus gebruikt NCCL ook daarvoor de ring, met of zonder switch. Op de ring bereikt elke overdracht de volgende Spark via één kabel, zonder switch ertussen.
 
 **Een fysieke ring introduceert dus geen inherent knelpunt voor tensorparallelle inferentie, niet bij prefill en niet bij decode.**
@@ -70,7 +70,12 @@ De extra stappen en gegevens komen doordat er acht Sparks zijn, niet doordat de 
 
 ## 2. Proefopzet {#test-design}
 
-De tests volgen de [TP4-paper]({{ '/papers/dgx-spark-switchless-ring-tensor-parallel/#test-tools' | relative_url }}): hetzelfde testprogramma met lange prompts, met één opwarmronde en drie meetrondes. Dezelfde acht Sparks werden eerst als ring bekabeld en daarna op een switch aangesloten, met hetzelfde image, dezelfde modelbestanden en dezelfde engine-instellingen. Alleen de kabels, de adressen en de NCCL-instellingen veranderden.
+De tests volgen de [TP4-paper]({{ '/papers/dgx-spark-switchless-ring-tensor-parallel/#test-tools' | relative_url }}):
+
+- **Korte prompts:** 128 tokens in en 128 uit, met 1, 2, 4 en 8 verzoeken tegelijk en tien rondes per niveau.
+- **Lange prompts:** 1K, 8K en 32K tokens met één verzoek, en vier prompts van 8K tegelijk; 1,024 tokens uit, één opwarmronde en drie meetrondes.
+
+Alle resultaten zijn medianen. Dezelfde acht Sparks werden eerst als ring bekabeld en daarna op een switch aangesloten, met hetzelfde image, dezelfde modelbestanden en dezelfde engine-instellingen. Alleen de kabels, de adressen en de NCCL-instellingen veranderden.
 
 | Onderdeel | Waarde |
 |---|---|
@@ -81,193 +86,111 @@ De tests volgen de [TP4-paper]({{ '/papers/dgx-spark-switchless-ring-tensor-para
 | Ring | Acht direct-attach-kabels, poort 0 → poort 1 van de volgende Spark; 196 Gb/s gemeten op elke kabel |
 | Switch | MikroTik CRS804, één 200G-poort per Spark; 196 Gb/s gemeten per Spark |
 
-Elk verzoek dat voor deze paper is gemeten, gaf zijn volledige uitvoer terug. Volgens de tellers van de engine haalde geen enkel verzoek tokens uit de prefix-cache.
+De test met korte prompts liep twee keer via de switch; beide runs tellen mee, behalve het niveau met 8 verzoeken van de eerste, waarin één Spark 20 seconden zijn beheerverbinding verloor. Elk verzoek dat voor deze paper is gemeten, gaf zijn volledige uitvoer terug. Volgens de tellers van de engine haalde geen enkel verzoek tokens uit de prefix-cache.
 
 ---
 
 ## 3. Resultaten {#results}
 
-### 3.1. Lange prompts {#results-long}
+### 3.1. Eén verzoek {#results-long}
 
-| Mediaan van drie rondes | TTFT, ring (s) | TTFT, switch (s) | Decode, ring (tokens/s) | Decode, switch (tokens/s) |
+| Prompt | TTFT, ring | TTFT, switch | Decode, ring (tokens/s) | Decode, switch (tokens/s) |
 |---|---|---|---|---|
-| P1: 1K, 1 verzoek | 0.90 | 0.86 | 27.2 | 28.7 |
-| P2: 8K, 1 verzoek | 4.30 | 4.27 | 27.4 | 27.3 |
-| P3: 32K, 1 verzoek | 17.89 | 17.70 | 26.5 | 24.8 |
-| P4: 4 × 8K tegelijk | 17.76 | 17.63 | 14.4 | 14.7 |
+| 128 tokens | 0.51 s | 0.48 s | 36.0 | 34.9 |
+| 1K | 0.90 s | 0.86 s | 27.2 | 28.7 |
+| 8K | 4.30 s | 4.27 s | 27.4 | 27.3 |
+| 32K | 17.89 s | 17.70 s | 26.5 | 24.8 |
 
-*1,024 uitvoertokens per verzoek. P4: TTFT tot het laatste van de vier verzoeken zijn eerste token heeft; decode per verzoek.*
+*Medianen. Uitvoer: 128 tokens na een prompt van 128 tokens, 1,024 tokens na de andere.*
 
-<p><img src="{{ '/papers/dgx-spark-8node-switchless-ring-tensor-parallel/images/long-prompts.png' | relative_url }}" alt="Tijd tot het eerste token en decodesnelheid voor P1 tot en met P4, ring en switch" width="820"/></p>
-<sub><i>Figuur 2: Tijd tot het eerste token en decodesnelheid, ring en switch.</i></sub>
+<p><img src="{{ '/papers/dgx-spark-8node-switchless-ring-tensor-parallel/images/results-one-request.png' | relative_url }}" alt="Tijd tot het eerste token en decodesnelheid met één verzoek bij 128, 1K, 8K en 32K tokens, ring en switch" width="820"/></p>
+<sub><i>Figuur 2: Eén verzoek tegelijk, ring en switch.</i></sub>
 
-Vanaf 8K tokens is de TTFT binnen ongeveer 1% gelijk; bij 1K is het verschil 0.04 s. De decodesnelheid verschilt hoogstens 7%, en geen van beide topologieën is steeds sneller. Bij speculatieve decodering hangt de snelheid van een verzoek af van hoeveel voorspelde tokens het model accepteert, en dat verschilt per tekst. De tijd per decodestap, die daar niet van afhangt, geeft hetzelfde beeld: bij de tests met één verzoek een mediaan van 90 ms op beide topologieën, en bij P4 164 ms op de ring tegenover 156 ms via de switch.
+**De tijd tot het eerste token is gelijk.** Bij elke promptlengte ligt hij binnen 5%, en vanaf 8K binnen ongeveer 1%. Bijna al het netwerkverkeer ontstaat bij het lezen van een prompt, en dat verkeer was op beide topologieën gelijk (sectie 3.3).
 
-### 3.2. Korte prompts {#results-short}
+**Ook de tijd per decodestap is gelijk: een mediaan van 90 ms op beide.** De decodesnelheid in tokens per seconde varieert meer, door speculatieve decodering. Een stap levert zoveel tokens op als het model van zijn vijf voorspellingen accepteert, en dat verschilt per run, zelfs voor dezelfde tekst. In twee runs via de switch werd dezelfde korte prompt met 27 en met 44 tokens per seconde gedecodeerd. Bij slechts 128 uitvoertokens bepaalt dit toeval de eerste rij. Bij 1,024 uitvoertokens middelt het uit, en verschillen ring en switch hoogstens 7%, in beide richtingen.
 
-Voor korte prompts vergelijken we de ring met het gepubliceerde [resultaat in de LLM Inference Benchmark Explorer]({{ '/llm-inference-benchmarks/amazon-ergo/8x-dgx-spark/mxfp4-vllm-tp8-spec5/' | relative_url }}) voor hetzelfde model, hetzelfde recipe en dezelfde acht Sparks via de switch. Dat is op 7 december 2026 gemeten met hetzelfde protocol (128 uitvoertokens, tien rondes per niveau, gemiddelden).
+### 3.2. Meerdere verzoeken tegelijk {#results-short}
 
-| Gelijktijdige verzoeken | TTFT, ring (ms) | TTFT, switch (ms) | Snelheid, ring (tokens/s) | Snelheid, switch (tokens/s) |
+| Verzoeken tegelijk | TTFT, ring | TTFT, switch | Decode, ring (tokens/s) | Decode, switch (tokens/s) |
 |---|---|---|---|---|
-| 1 | 497 | 485 | 32.4 | 34.9 |
-| 2 | 645 | 703 | 26.7 | 23.8 |
-| 4 | 807 | 807 | 19.0 | 18.9 |
-| 8 | 989 | 996 | 13.8 | 14.0 |
+| 2 × 128 tokens | 0.63 s | 0.70 s | 31.0 | 23.8 |
+| 4 × 128 tokens | 0.75 s | 0.81 s | 21.2 | 18.9 |
+| 8 × 128 tokens | 0.89 s | 1.00 s | 15.0 | 14.0 |
+| 4 × 8K | 17.76 s | 17.63 s | 14.4 | 14.7 |
 
-*Snelheid: uitvoertokens per seconde en per verzoek over het hele verzoek, inclusief de tijd tot het eerste token, zoals in het gepubliceerde resultaat.*
+*Medianen per verzoek. Bij 4 × 8K is de TTFT de tijd tot het laatste van de vier verzoeken zijn eerste token heeft.*
 
-<p><img src="{{ '/papers/dgx-spark-8node-switchless-ring-tensor-parallel/images/short-prompts.png' | relative_url }}" alt="Tijd tot het eerste token en snelheid bij 1, 2, 4 en 8 gelijktijdige korte verzoeken, ring en switch" width="820"/></p>
-<sub><i>Figuur 3: Korte prompts bij 1, 2, 4 en 8 gelijktijdige verzoeken, ring en switch.</i></sub>
+<p><img src="{{ '/papers/dgx-spark-8node-switchless-ring-tensor-parallel/images/results-concurrent.png' | relative_url }}" alt="Tijd tot het eerste token en decodesnelheid met 1, 2, 4 en 8 gelijktijdige verzoeken van 128 tokens, ring en switch" width="820"/></p>
+<sub><i>Figuur 3: Prompts van 128 tokens met 1, 2, 4 en 8 verzoeken tegelijk, ring en switch.</i></sub>
 
-Bij één verzoek is de switch sneller, bij twee de ring, en bij vier en acht verzoeken blijft het verschil binnen 2%. Zulke verschillen, in beide richtingen, zijn normaal tussen twee runs.
+Bij meerdere korte prompts is de tijd tot het eerste token op de ring 7–11% korter, en is decode 7–30% sneller. Bij vier lange prompts liggen beide binnen 2%, en duurde een decodestap 164 ms op de ring en 156 ms via de switch.
 
 ### 3.3. Het verkeer {#results-traffic}
 
-De netwerktellers van de eerste Spark laten zien waarom de resultaten overeenkomen: het netwerk deed op beide topologieën hetzelfde werk.
+De netwerktellers van de eerste Spark laten zien waarom de resultaten overeenkomen: hij deed op beide topologieën hetzelfde werk. Bij de prompts van 8K en 32K verstuurde hij op beide 5.6–5.7 MB per prompttoken, en de prompt van 32K hield zijn links op beide 7.6 s bezig, met een piek van 196 Gb/s op de ring en 195 Gb/s via de switch. Op de ring verliet 99% van deze bytes de Spark via poort 0, richting de volgende Spark.
 
-| | Ring | Switch |
-|---|---|---|
-| Verstuurd per prompttoken, prompts van 8K en 32K | 5.6–5.7 MB | 5.6–5.7 MB |
-| Transmissietijd voor een prompt van 32K | 7.6 s | 7.6 s |
-| Hoogste snelheid tijdens prefill | 196 Gb/s | 195 Gb/s |
-
-*Transmissietijd: de bits die tijdens prefill zijn verstuurd, gedeeld door 195 Gb/s.*
-
-Op de ring verliet 99% van de bytes van deze prompts de Spark via poort 0, richting de volgende Spark. Dit is ook een veeleisende test: de overdrachten vullen ongeveer 43% van de prefilltijd van Ergo, tegenover 5–12% bij de modellen uit de TP4-paper. Een tragere route zou direct zichtbaar zijn in de tijd tot het eerste token.
+Dit is ook een veeleisende test. De overdrachten vullen ongeveer 43% van de prefilltijd van Ergo, tegenover 5–12% bij de modellen van de TP4-paper, dus een trager pad zou direct zichtbaar zijn in de tijd tot het eerste token.
 
 ---
 
 ## 4. RoCEnante: wat een switch kan toevoegen {#rocenante}
 
-**Wat we tot nu toe deden.** Alle resultaten tot hier gebruiken NCCL, de communicatiebibliotheek van NVIDIA, voor al het verkeer tussen de Sparks. Dat is geen bijzondere keuze voor deze paper. Het is de normale manier om een model over meerdere Sparks te draaien: vLLM en SGLang geven hun all-reduces aan NCCL, tenzij anders ingesteld, en zo draaiden ook beide modellen van de TP4-paper. Met NCCL presteren de ring en de switch gelijk.
+Alles in sectie 3 gebruikt NCCL, dat vLLM en SGLang voor al het verkeer tussen de Sparks gebruiken, tenzij anders ingesteld. In oktober 2026 publiceerde NVIDIA resultaten met acht Sparks met **RoCEnante**, een bibliotheek die de kleine all-reduces van NCCL overneemt ([Running Frontier-Class AI Models Across 8 NVIDIA DGX Spark Nodes](https://developer.nvidia.com/blog/running-frontier-class-ai-models-across-8-nvidia-dgx-spark-nodes/)). Ze maakt deel uit van [FlashInfer](https://github.com/flashinfer-ai/flashinfer), en NVIDIA noemt haar "geen vervanging voor NCCL, dat de ondersteunde standaard blijft". Ze heeft een rechtstreeks pad nodig tussen elk paar Sparks: een switch heeft dat, een ring van acht niet. Daarom draaiden we Ergo ook via de switch met RoCEnante.
 
-**Wat er nieuw is.** NCCL is niet langer de enige optie voor kleine berichten. In oktober 2026 publiceerde NVIDIA, samen met de ondersteuning voor clusters van acht Sparks, resultaten met **RoCEnante**, een bibliotheek die de kleine all-reduces van NCCL overneemt ([Running Frontier-Class AI Models Across 8 NVIDIA DGX Spark Nodes](https://developer.nvidia.com/blog/running-frontier-class-ai-models-across-8-nvidia-dgx-spark-nodes/)). Ze maakt deel uit van [FlashInfer](https://github.com/flashinfer-ai/flashinfer), een bibliotheek met GPU-kernels die vLLM al gebruikt. Op acht Sparks achter een switch meldt NVIDIA er een 45% betere decodeschaling mee. NVIDIA evalueert haar nog en noemt haar "geen vervanging voor NCCL, dat de ondersteunde standaard blijft".
+### 4.1. Snel bij kleine berichten, traag bij grote {#one-shot}
 
-**Waarom dat hier telt.** RoCEnante heeft een rechtstreeks pad nodig tussen elk paar Sparks. Een switch biedt dat, een ring van acht niet. Zou ze alles sneller maken, dan had de switch een voordeel dat de ring niet kan volgen, en gold het resultaat van sectie 3 alleen voor clusters zonder RoCEnante. Daarom stelt deze sectie drie vragen:
+In een ring-all-reduce geeft elke Spark gegevens door aan zijn buur, bij acht Sparks veertien keer na elkaar. Bij RoCEnante stuurt elke Spark zijn hele invoer in één keer naar alle zeven andere, en telt elke Spark zelf op wat hij ontvangt. Dat is één uitwisseling in plaats van veertien stappen, maar elke Spark verstuurt 7 keer het bericht in plaats van 1.75 keer.
 
-1. Wat doet RoCEnante anders dan NCCL (sectie 4.1)?
-2. Bij welke berichten is ze sneller, en wanneer verstuurt een model zulke berichten (sectie 4.2)?
-3. Hoeveel wint Ergo ermee, vergeleken met de ring en met de switch zoals tot nu toe gemeten (sectie 4.3)?
+RoCEnante wint dus wanneer het wachten de meeste tijd kost, zoals bij kleine berichten, en verliest wanneer het verplaatsen van de gegevens dat doet. Op onze acht Sparks via de switch duurde een all-reduce van 96 KB 56 µs met RoCEnante en 107 µs met NCCL. Bij 768 KB was het 288 µs tegenover 194 µs. Bij ongeveer 400 KB zijn de twee gelijk.
 
-Sectie 4.4 bekijkt daarna de resultaten van NVIDIA in hetzelfde licht, en sectie 4.6 geeft de conclusie.
+De grootte van de berichten van Ergo volgt uit hoeveel tokens het tegelijk verwerkt. Elk van zijn 64 lagen doet twee all-reduces, van 16 KB en 32 KB per token. **Genereren voor één verzoek** verwerkt zes tokens per stap, het laatste token en vijf voorspellingen, dus de berichten zijn 96 en 192 KB. **Een prompt lezen** verwerkt de hele prompt in één keer, dus een prompt van 1K verstuurt al 16 en 32 MB.
 
-### 4.1. Eén uitwisseling in plaats van veertien stappen {#one-shot}
+**Hoe RoCEnante is ingeschakeld.** Het artikel van NVIDIA zegt niet hoe u RoCEnante gebruikt, en de standaardversie van vLLM roept haar nog niet aan ([openstaand verzoek](https://github.com/vllm-project/vllm/issues/72483)). Het recipe dat in deze paper wordt gebruikt, levert de koppeling mee: [`roce_comm.py`](https://github.com/Lightfoundry/dgx8-ergo/blob/main/patches/ergo_opt/roce_comm.py) van Lightfoundry/dgx8-ergo, dat bij het starten van vLLM wordt geladen en berichten tot 4 MB aan RoCEnante geeft. De instellingen `ERGO_ROCE_AR=1` (all-reduces) en `ERGO_ROCE_AG=1` (all-gathers) schakelen haar in. Bij alle andere resultaten in deze paper staan beide op 0.
 
-In een ring-all-reduce gaan gegevens van buur naar buur. In een boom gaan ze enkele niveaus omhoog en omlaag. RoCEnante doet geen van beide: elke Spark stuurt zijn hele invoer in één keer naar alle andere, en elke Spark telt alles wat hij ontvangt zelf op.
+### 4.2. Resultaten met Ergo {#ergo-rocenante}
 
-| All-reduce over acht Sparks | Ring (NCCL) | RoCEnante |
-|---|---|---|
-| Stappen na elkaar | 14 | 1 uitwisseling |
-| Gegevens die elke Spark verstuurt | 1.75 × het bericht | 7 × het bericht |
-| Moet bereiken | de volgende Spark | alle zeven andere |
+We herhaalden alle tests via de switch met RoCEnante ingeschakeld, en verder veranderde er niets:
 
-Dat bespaart wachten en kost gegevens. Zolang het bericht klein is, loont dat. In een ring van acht is er tussen de meeste Sparks geen rechtstreeks pad, dus in deze vorm heeft RoCEnante een switch nodig.
-
-### 4.2. De grootte van het bericht beslist {#message-size}
-
-We maten één all-reduce over de acht Sparks via de switch, met RoCEnante en met NCCL:
-
-| Bericht | RoCEnante (µs) | NCCL (µs) | Keuze van NCCL |
-|---|---|---|---|
-| 8 KB | 37 | 60 | boom |
-| 16 KB | 37 | 86 | boom |
-| 32 KB | 37 | 98 | ring |
-| 96 KB | 56 | 107 | ring |
-| 192 KB | 88 | 128 | ring |
-| 384 KB | 159 | 163 | ring |
-| 768 KB | 288 | 194 | ring |
-| 2 MB | 725 | 304 | ring |
-
-*Gemiddelde tijd per bewerking, BF16, vier NCCL-kanalen. De keuze van NCCL zoals gemeld in het eigen logboek.*
-
-Bij kleine berichten is RoCEnante ongeveer twee keer zo snel. Bij ongeveer 400 KB zijn de twee gelijk, en daarboven is NCCL sneller. Dat is de afweging van sectie 4.1: bij een klein bericht gaat de meeste tijd zitten in het wachten op de veertien stappen, en RoCEnante wacht maar één keer. Bij een groot bericht gaat de meeste tijd zitten in het verplaatsen van de gegevens, en RoCEnante verplaatst er vier keer zoveel.
-
-**Het gaat om de grootte van het bericht, niet om de lengte van de prompt.** Die grootte hangt af van hoeveel tokens het model tegelijk verwerkt. Tijdens het genereren verwerkt elke stap alleen de nieuwste tokens, dus blijven de berichten ook na een heel lange prompt klein. Tijdens het lezen van een prompt verwerkt het model de hele prompt, of duizenden tokens ervan, in één keer. Bij een lange prompt zijn de berichten vele megabytes groot; alleen bij een heel korte prompt blijven ze klein.
-
-De tabel laat ook zien wat een switch NCCL op zichzelf oplevert: een boom voor berichten tot 16 KB. De berichten van Ergo zijn groter, dus draait NCCL op beide topologieën dezelfde ring.
-
-### 4.3. Ergo: wat we verwachten en wat we maten {#ergo-rocenante}
-
-**Hoe RoCEnante is ingeschakeld.** Het artikel van NVIDIA zegt niet hoe u haar gebruikt, en de standaardversie van vLLM roept haar nog niet aan ([openstaand verzoek](https://github.com/vllm-project/vllm/issues/72483)). De bibliotheek zelf zit al in het vLLM-image, als onderdeel van FlashInfer. Wat ontbreekt is de koppeling, en het recipe dat in deze paper wordt gebruikt levert die mee: [`roce_comm.py`](https://github.com/Lightfoundry/dgx8-ergo/blob/main/patches/ergo_opt/roce_comm.py) van Lightfoundry/dgx8-ergo, een Python-bestand dat bij het starten van vLLM wordt geladen en berichten tot 4 MB aan RoCEnante geeft. Twee instellingen van het recipe schakelen haar in: `ERGO_ROCE_AR=1` voor all-reduces en `ERGO_ROCE_AG=1` voor all-gathers. Bij alle andere resultaten in deze paper staan beide op 0.
-
-**De verwachting volgt uit de berichtgroottes.** Ergo doet twee all-reduces in elk van zijn 64 lagen. Die na het attentionblok bevat 16 KB per token, en die na de experts 32 KB per token, omdat ze de gerouteerde en de gedeelde experts samen optelt. In een generatiestap met DSpark levert elk verzoek zes tokens: het laatste en vijf voorspellingen. Met de tijden uit sectie 4.2 geeft dat:
-
-| Wat Ergo doet | Tokens tegelijk | Berichten | RoCEnante tegenover NCCL, per bericht | Onze verwachting |
+| Via de switch | TTFT, NCCL | TTFT, RoCEnante | Decode, NCCL (tokens/s) | Decode, RoCEnante (tokens/s) |
 |---|---|---|---|---|
-| Genereren voor 1 verzoek | 6 | 96 en 192 KB | 51 en 40 µs sneller | stappen ongeveer 6 ms korter |
-| Genereren voor 4 verzoeken | 24 | 384 en 768 KB | 4 µs sneller en 94 µs trager | geen winst, stappen tot 6 ms langer |
-| Een prompt van 1K of meer lezen | 1,000 tot 8,192 | 16 MB en meer | niet gebruikt | geen verandering |
+| 128 tokens | 0.49 s | 0.46 s | 43.6 | 44.3 |
+| 1K | 0.86 s | 0.87 s | 28.7 | 30.4 |
+| 8K | 4.27 s | 4.27 s | 27.3 | 29.4 |
+| 32K | 17.70 s | 17.60 s | 24.8 | 29.1 |
+| 2 × 128 tokens | 0.61 s | 0.59 s | 31.3 | 31.0 |
+| 4 × 128 tokens | 0.73 s | 0.75 s | 21.6 | 21.8 |
+| 8 × 128 tokens | 0.86 s | 0.92 s | 16.4 | 15.0 |
+| 4 × 8K | 17.63 s | 17.42 s | 14.7 | 15.4 |
 
-*Per stap: 64 lagen × de som van beide verschillen. Het recipe gebruikt RoCEnante voor berichten tot 4 MB en laat grotere aan NCCL over.*
+*Medianen, zoals in sectie 3. De ring met NCCL presteert als de switch met NCCL (sectie 3).*
 
-**Daarna maten we het.** We herhaalden de tests met lange prompts via de switch met RoCEnante ingeschakeld, en verder veranderde er niets:
+De resultaten volgen de berichtgroottes:
 
-| | TTFT, ring (s) | TTFT, switch (s) | TTFT, switch + RoCEnante (s) | Decode, ring (tokens/s) | Decode, switch (tokens/s) | Decode, switch + RoCEnante (tokens/s) |
-|---|---|---|---|---|---|---|
-| P1: 1K, 1 verzoek | 0.90 | 0.86 | 0.87 | 27.2 | 28.7 | 30.4 |
-| P2: 8K, 1 verzoek | 4.30 | 4.27 | 4.27 | 27.4 | 27.3 | 29.5 |
-| P3: 32K, 1 verzoek | 17.89 | 17.70 | 17.60 | 26.5 | 24.8 | 29.1 |
-| P4: 4 × 8K tegelijk | 17.76 | 17.63 | 17.42 | 14.4 | 14.7 | 15.4 |
+- **Genereren voor één verzoek is sneller.** Een decodestap duurde 80 ms in plaats van 90 ms (medianen), 11% minder, na prompts van elke lengte. De berichten zijn 96 en 192 KB, hoe lang de prompt ook was, en daar is RoCEnante het snelst.
+- **Genereren voor meerdere verzoeken is dat niet.** Elk verzoek voegt zes tokens aan een stap toe, dus bij vier verzoeken zijn de berichten 384 en 768 KB, rond het punt waarop de twee gelijk zijn: een stap duurde 159 ms, tegenover 156 ms met NCCL. Bij acht verzoeken zijn ze 768 KB en 1.5 MB, waar NCCL sneller is, en decode was met RoCEnante 9% trager.
+- **Het lezen van prompts van 1K tokens en meer verandert niet**, binnen ongeveer 1%. Deze berichten liggen ver boven de grens van 4 MB, dus vervoert NCCL ze in beide runs.
 
-De resultaten volgen in alle drie de gevallen de verwachting:
+De netwerktellers laten de afweging zelf zien. Terwijl Ergo voor één verzoek genereerde, verstuurde de eerste Spark ongeveer 14 Gb/s met RoCEnante en 7 Gb/s met NCCL: meer gegevens, en minder wachten.
 
-- **Prompts lezen: geen verandering, zoals verwacht.** De tijd tot het eerste token blijft binnen ongeveer 1% van de switch met NCCL. Deze berichten zijn te groot voor RoCEnante, dus vervoert NCCL ze in beide runs.
-- **Genereren voor één verzoek: sneller, zoals verwacht, en bij elke promptlengte.** De tijd per decodestap daalde van 90 ms naar 80 ms, oftewel 11% (medianen). Op de ring is het ook 90 ms. Na een lange prompt zijn de berichten even klein als na een korte, dus de winst is in alle drie de tests zichtbaar: 10 ms na 1K, 11 ms na 8K en 6 ms na 32K. Dat is evenveel als de 6 ms uit de tabel of meer; in de tabel ontbreken de all-gathers, die RoCEnante ook overneemt.
-- **Genereren voor vier verzoeken: geen winst, zoals verwacht.** Een stap duurde 159 ms, tegenover 156 ms met NCCL. De berichten zijn voorbij het punt gegroeid waarop RoCEnante sneller is.
+**Heel korte prompts beginnen eerder.** Met één verzoek kwam het eerste token na een prompt van 8 tokens 106 ms eerder (112 tegenover 218 ms) en na 120 tokens 32 ms eerder. Tussen 200 en 256 tokens kwam het 7–10% later, en vanaf 300 tokens liggen de twee binnen 3%:
 
-De tijd per stap is hier de eerlijke maat. Het aantal tokens per seconde hangt ook af van hoeveel voorspelde tokens het model accepteert. Dat verschilt per tekst en verklaart waarom het in P1 met 6% steeg en in P3 met 17%.
+<p><img src="{{ '/papers/dgx-spark-8node-switchless-ring-tensor-parallel/images/rocenante-short-prompts.png' | relative_url }}" alt="Tijd tot het eerste token bij prompts van 8 tot 400 tokens, switch met en zonder RoCEnante" width="560"/></p>
+<sub><i>Figuur 4: Tijd tot het eerste token per promptlengte, één verzoek, medianen van elf verzoeken.</i></sub>
 
-**Heel korte prompts zijn het andere geval met kleine berichten.** Die testten we daarom apart, met prompts van 8 tot 400 tokens en één verzoek tegelijk:
+Het tragere deel volgt de berichtgroottes. Tussen 200 en 256 tokens zijn de berichten na het attentionblok 3 tot 4 MB: het recipe geeft ze nog aan RoCEnante, terwijl NCCL bij die grootte sneller is. Boven 256 tokens passeren ze de grens van 4 MB, en neemt NCCL het over. De winst tot 120 tokens is groter dan de all-reducetijden verklaren: die geven bij 8 tokens een paar milliseconden, tegenover 106 ms gemeten.
 
-| Prompt | TTFT, switch met NCCL (ms) | TTFT, switch + RoCEnante (ms) | Verschil |
-|---|---|---|---|
-| 8 tokens | 218 | 112 | −49% |
-| 32 tokens | 288 | 183 | −36% |
-| 64 tokens | 337 | 257 | −24% |
-| 120 tokens | 408 | 376 | −8% |
-| 200 tokens | 423 | 451 | +7% |
-| 256 tokens | 473 | 520 | +10% |
-| 300 tokens | 431 | 418 | −3% |
-| 400 tokens | 503 | 487 | −3% |
+### 4.3. De resultaten van NVIDIA {#nvidia-results}
 
-*Medianen van elf verzoeken per lengte.*
+NVIDIA mat een grotere winst. Met Qwen3.8-27B (NVFP4), één verzoek, een prompt van 8K en zonder speculatieve decodering decodeerden acht Sparks via de switch 3.05 keer zo snel als één Spark, op de ring 3.38 keer en via de switch met RoCEnante 4.43 keer. Zonder RoCEnante blijft de ring ook daar niet achter bij de switch, zoals in sectie 3.
 
-De richting is ook hier zoals verwacht: hoe korter de prompt, hoe groter de winst. Bij 200 en 256 tokens zijn de berichten na het attentionblok 3 tot 4 MB. Het recipe geeft ze nog aan RoCEnante, terwijl NCCL bij die grootte sneller is, dus duurt de prompt langer. Boven 256 tokens passeren ze de grens van 4 MB, neemt NCCL het over en blijft het verschil binnen 3%. De winst bij de kortste prompts is groter dan de tijden uit sectie 4.2 alleen verklaren; een deel komt door de manier waarop de engine zulke kleine verwerkingsstappen uitvoert.
+De winst is om twee redenen groter dan de 11% van Ergo. Zonder speculatieve decodering verwerkt elke stap één token in plaats van zes, dus zijn de berichten nog kleiner. En een model van 27B rekent er minder tussen, dus nemen de all-reduces een groter deel van elke stap in. Voor de niet-gekwantiseerde versie van zijn model meldt NVIDIA ongeveer 18%.
 
-**De netwerktellers laten de afweging zelf zien.** Terwijl Ergo voor één verzoek genereerde, verstuurde de eerste Spark ongeveer 14 Gb/s met RoCEnante en 7 met NCCL: meer gegevens, om minder te wachten. Tijdens het lezen van prompts verstuurde hij in beide runs evenveel.
+### 4.4. Conclusie: wanneer RoCEnante verschil maakt {#rocenante-conclusion}
 
-### 4.4. De resultaten van NVIDIA in dit licht {#nvidia-results}
+**Met NCCL presteren een ring van acht en een switch gelijk. Met RoCEnante is de switch alleen sneller waar het model kleine berichten verstuurt: bij het genereren voor één verzoek en bij heel korte prompts. Bij meerdere verzoeken of lange prompts levert ze geen winst op.**
 
-De metingen van NVIDIA gebruiken Qwen3.8-27B (NVFP4) met één verzoek, een prompt van 8K en zonder speculatieve decodering. Dat is het geval waarin RoCEnante het meest helpt: de kleinste berichten, met weinig rekenwerk ertussen.
-
-| Acht Sparks, decode tegenover één Spark | Schaling |
-|---|---|
-| Switch, zonder RoCEnante | 3.05× |
-| Ring | 3.38× |
-| Switch, met RoCEnante | 4.43× |
-
-*Uit figuur 1 en tabel 2 van het artikel van NVIDIA.*
-
-Zonder RoCEnante blijft ook de ring van NVIDIA niet achter bij de switch, wat met een veel kleiner model overeenkomt met sectie 3. Met RoCEnante wint de switch 45% in de test van NVIDIA en ongeveer 11% per stap met Ergo. De berichten van Ergo zijn groter, en het rekent er langer tussen. Voor de niet-gekwantiseerde versie van zijn model meldt NVIDIA zelf ongeveer 18%.
-
-### 4.5. Ondersteuning, en wat er voor ringen aankomt {#nvidia-support}
-
-NVIDIA raadt voor vier Sparks een ring aan en voor acht een switch, om het cluster te kunnen splitsen, all-to-all-workloads te draaien en RoCEnante te gebruiken. De eigen tools volgen die lijn: de Cluster Assistant van [NVIDIA Sync](https://docs.nvidia.com/sync/latest/cluster-assistant.html) stelt via een switch tot acht Sparks in, maar in een ring slechts tot vier. Een ring van acht werkt, maar wordt met de hand geconfigureerd.
-
-Collectives in één uitwisseling zijn niet voor altijd aan een switch gebonden. [Hyperflare](https://github.com/NVIDIA/hyperflare-inference/blob/main/docs/multi-host.md), het opensource-onderzoeksprototype van een inferentieserver van NVIDIA, draait RoCEnante op een fysieke ring door de tussenliggende Sparks de pakketten te laten doorgeven, tot zestien Sparks. De documentatie noemt tot nu toe alleen ringen van vier als getest.
-
-### 4.6. Conclusie: wanneer RoCEnante verschil maakt {#rocenante-conclusion}
-
-**Met NCCL, de normale manier om een model te draaien, presteren een ring van acht en een switch gelijk. RoCEnante geeft de switch een voordeel wanneer het model aan weinig tokens tegelijk werkt: bij het genereren voor één verzoek, of heel weinig, en bij het lezen van heel korte prompts.**
-
-| Wat de Sparks doen | Ring of switch, met NCCL | Switch met RoCEnante |
-|---|---|---|
-| Genereren voor één verzoek | gelijk | sneller: 11% kortere stappen met Ergo, 45% betere schaling in de test van NVIDIA met een kleiner model |
-| Een heel korte prompt lezen | gelijk | sneller met Ergo tot ongeveer 120 tokens |
-| Genereren voor meerdere verzoeken tegelijk | gelijk | geen winst met Ergo vanaf vier verzoeken |
-| Een prompt van 1K tokens of meer lezen | gelijk | geen winst: de berichten zijn te groot |
-
-RoCEnante maakt een switch niet in het algemeen sneller, en een ring niet trager. Ze is een reden om voor een switch te kiezen als het cluster meestal één gebruiker tegelijk bedient, of heel korte prompts beantwoordt, en elk moment telt. Voor lange prompts, of voor meerdere gebruikers tegelijk, verandert ze niets aan de vergelijking van sectie 3.
+Het is een reden om voor een switch te kiezen als het cluster meestal één gebruiker tegelijk bedient en elke token per seconde telt. Voor meerdere gebruikers tegelijk, of voor lange prompts, verandert het niets aan de vergelijking van sectie 3.
 
 ---
 
@@ -304,7 +227,7 @@ De [Installatiehandleiding voor een ring van 8 DGX Sparks zonder switch]({{ '/pa
 
 Er wordt geen image opnieuw gebouwd en NCCL wordt niet gepatcht.
 
-**Ondersteuning:** NVIDIA ondersteunt rechtstreekse bekabeling voor maximaal vier Sparks (sectie 4.5), dus een ring van acht wordt met de hand geconfigureerd.
+**Ondersteuning:** NVIDIA raadt voor vier Sparks een ring aan en voor acht een switch. De Cluster Assistant van [NVIDIA Sync](https://docs.nvidia.com/sync/latest/cluster-assistant.html) stelt via een switch tot acht Sparks in, maar in een ring slechts tot vier, dus een ring van acht wordt met de hand geconfigureerd.
 
 ---
 
@@ -313,6 +236,8 @@ Er wordt geen image opnieuw gebouwd en NCCL wordt niet gepatcht.
 Naast NVIDIA kennen we één project dat modellen op een ring van acht Sparks draait:
 
 - **[SparkRing](https://github.com/FujitsuPolycom/sparkring)** vervangt NCCL door een eigen bibliotheek, die gegevens via de tussenliggende Sparks kan doorgeven. Met een context van 32K meldt het in totaal 74 / 174 / 259 tokens/s bij 1 / 4 / 8 verzoeken met DeepSeek-V4.1-Flash op TP8, en 46 / 94 / 129 met GLM-5.3. Het zusterproject [net-sircl](https://github.com/FujitsuPolycom/net-sircl) behoudt NCCL en voegt een netwerkplug-in toe; op acht Sparks is het getest met collectieve bewerkingen, niet met een model.
+
+Collectives in één uitwisseling, zoals RoCEnante, zijn niet voor altijd aan een switch gebonden. [Hyperflare](https://github.com/NVIDIA/hyperflare-inference/blob/main/docs/multi-host.md), het opensource-onderzoeksprototype van een inferentieserver van NVIDIA, draait RoCEnante op een fysieke ring door de tussenliggende Sparks de pakketten te laten doorgeven, tot zestien Sparks; de documentatie noemt tot nu toe alleen ringen van vier als getest.
 
 Er bestaan ook andere ringen van meer dan vier: een [ring van zes](https://forums.developer.nvidia.com/t/377435) die twee van de hier gebruikte NCCL-instellingen nodig had (`NCCL_IB_MERGE_NICS=0` en `NCCL_IB_SUBNET_AWARE_ROUTING=1`), en een [ring van vijf](https://github.com/HawkBearPig/dgpp/issues/232).
 
@@ -340,7 +265,7 @@ Bij tensorparallellisme hoeft elke Spark alleen zijn buren te bereiken, en dat v
 | Ringadressen | eugr/spark-vllm-docker `setup-cluster.sh --topology ring`, commit `e8969e2`, MTU 9000 |
 | Lange prompts | [netinfermon](https://github.com/openzeka/netinfermon), testprogramma voor linksnelheid, seed 20261013 |
 | RoCEnante | Zoals in het recipe: `ERGO_ROCE_AR=1`, `ERGO_ROCE_AG=1`, tot 4 MB; FlashInfer 0.7.4; gemeten op 21 december 2026 |
-| Korte prompts | [LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark) |
+| Korte prompts | [LLM Benchmark Tool](https://github.com/openzeka/llm-benchmark); promptlengtetest van figuur 4: ruwe tokenprompts, elf verzoeken per lengte |
 | Systemen | 8× DGX Spark, kernel 6.17.0-1029-nvidia, driver 580.173.02 |
 
 ## Bronnen {#resources}
