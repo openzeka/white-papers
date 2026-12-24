@@ -1,0 +1,14 @@
+{
+  "object": "list",
+  "data": [
+    {
+      "id": "RadixArk/Qwen3.8-Flash-Next-NVFP4-DFlash2-TP2",
+      "object": "model",
+      "created": 1797410826,
+      "owned_by": "sglang",
+      "root": "RadixArk/Qwen3.8-Flash-Next-NVFP4-DFlash2-TP2",
+      "parent": null,
+      "max_model_len": 262144
+    }
+  ]
+}

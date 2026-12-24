@@ -25,6 +25,14 @@
 # Check with: python3 _tools/check_changelog.py
 
 - date: 2026-12-24
+  type: paper
+  page: jetson-agx-thor-multinode-tp2-inference
+  text:
+    en: "Running DeepSeek-V4-Flash-Vision-Exp and GLM-5.3-Flash with tensor parallelism (TP=2) on two Jetson AGX Thor modules over 4×25GbE without RDMA: setup, SM110 patch stack, measured performance and capacity limits."
+    tr: "İki Jetson AGX Thor modülü üzerinde 4×25GbE ile RDMA olmadan tensor paralelliği (TP=2) kullanarak DeepSeek-V4-Flash-Vision-Exp ve GLM-5.3-Flash çalıştırma: kurulum, SM110 yama yığını, ölçülen performans ve kapasite sınırları."
+    nl: "DeepSeek-V4-Flash-Vision-Exp en GLM-5.3-Flash draaien met tensorparallellisme (TP=2) op twee Jetson AGX Thor-modules via 4×25GbE zonder RDMA: installatie, SM110-patchstack, gemeten prestaties en capaciteitsgrenzen."
+
+- date: 2026-12-24
   type: benchmarks
   run: glm-5.3-flash_2thor_fp4_vllm_dflash2
   text:

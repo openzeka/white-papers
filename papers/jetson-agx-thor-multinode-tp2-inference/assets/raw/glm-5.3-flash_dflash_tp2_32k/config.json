@@ -1,0 +1,32 @@
+{
+  "model": "glm-5.3-flash",
+  "input_tokens": 128,
+  "input_mode": "prompts.txt",
+  "prompt_chars": null,
+  "output_tokens": 128,
+  "force_output_length": true,
+  "seed": 0,
+  "run_id": "3073cd",
+  "max_retries": 0,
+  "concurrency_levels": [
+    1,
+    2,
+    4
+  ],
+  "measured_rounds": 10,
+  "warmup_rounds": 1,
+  "measured_tokens": {
+    "1": {
+      "input_mean": 85.7,
+      "output_mean": 128
+    },
+    "2": {
+      "input_mean": 80.15,
+      "output_mean": 128
+    },
+    "4": {
+      "input_mean": 78.875,
+      "output_mean": 128
+    }
+  }
+}

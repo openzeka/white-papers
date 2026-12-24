@@ -42,6 +42,7 @@ Benchmarks, deployment guides, and architecture studies based on real AI infrast
 | [Kimi K3 Inference Benchmark on DGX-B300](https://whitepapers.openzeka.com/papers/kimi-k3-dgx-b300-inference-benchmark/) | vLLM vs SGLang and direct vs speculative decoding | NVIDIA DGX-B300, 8× Blackwell Ultra, TP=8 |
 | [4×25GbE Networking and NCCL Low-Latency Optimization on Jetson AGX Thor](https://whitepapers.openzeka.com/papers/jetson-agx-thor-4x25gbe-nccl-latency/) | Two-node cluster: 4×25GbE bandwidth tuning, AF_XDP verification, and hardware interrupt coalescing that cuts small-message NCCL all-reduce latency by about 7× | 2× NVIDIA Jetson AGX Thor |
 | [Scaling Qwen3.8-Flash-Next NVFP4 on NVIDIA Jetson AGX Thor](https://whitepapers.openzeka.com/papers/qwen3.8-flash-next-agx-thor-scaling/) | Qwen3.8-Flash-Next NVFP4 scaling on Jetson AGX Thor: single-device NEXTN vs. DFlash2 and 2×Thor TP=2 with PLE in GPU, up to 16 concurrent users | 1×/2× NVIDIA Jetson AGX Thor |
+| [Multi-Node LLM Inference on Jetson AGX Thor](https://whitepapers.openzeka.com/papers/jetson-agx-thor-multinode-tp2-inference/) | DeepSeek-V4-Flash-Vision-Exp and GLM-5.3-Flash at TP=2 on 2×Thor without RDMA: setup, SM110 patches, measured performance and memory budget | 2× NVIDIA Jetson AGX Thor |
 | [LLM Inference Benchmark Explorer](https://whitepapers.openzeka.com/llm-inference-benchmarks/) | Interactive table of every LLM configuration we have measured: filter, set your own latency and speed targets, read the supported concurrency and estimated user capacity | DGX Spark (1–8 nodes), DGX B300, RTX PRO 6000, Jetson Thor |
 | [CV Inference Benchmark Explorer](https://whitepapers.openzeka.com/cv-inference-benchmarks/) | Interactive computer-vision benchmark: sustained FPS per device and model, and how many cameras it carries at your target FPS | DGX Spark (GB10), Jetson AGX Thor, Jetson Orin Nano, RTX 3060, RTX 3090 |
 | [VLM Inference Benchmark Explorer](https://whitepapers.openzeka.com/vlm-inference-benchmarks/) | Interactive vision-language model benchmark: how many cameras each configuration keeps up with at your target response time, by image size | Jetson AGX Thor, DGX Spark, RTX PRO 6000 Blackwell, Jetson AGX Orin 32GB, Jetson Orin NX 16GB |
@@ -167,6 +168,16 @@ tested at. The timeline is a projection, not a running system.
 ---
 
 # Featured Research
+
+## Multi-Node LLM Inference on Jetson AGX Thor
+
+**DeepSeek-V4-Flash-Vision-Exp and GLM-5.3-Flash · Pure TP=2 over 4×25GbE without RDMA · SM110 patches and memory budget**
+
+This study deploys two large MoE models that do not fit on a single Jetson AGX Thor — DeepSeek-V4-Flash-Vision-Exp (156.3 GiB) and GLM-5.3-Flash (164.6 GiB) — with pure tensor parallelism on two Thors over a direct 4×25GbE link. It documents the SM110 kernel and patch stacks, NFSv3/local model placement and launch sequence, and measures C1–C8 with the LLM Benchmark Tool: DeepSeek-V4 reaches 28.75 tok/s per user at C1 and 89.92 tok/s total at C8, while GLM-5.3-Flash reaches 19.86 tok/s at C1 and 71.72 tok/s total at C8; live TP traffic stays near 0.6 Gbps, making small-message latency, not bandwidth, the network limit.
+
+**[Read the Jetson AGX Thor multi-node TP=2 study →](https://whitepapers.openzeka.com/papers/jetson-agx-thor-multinode-tp2-inference/)**
+
+---
 
 ## Scaling Qwen3.8-Flash-Next NVFP4 on NVIDIA Jetson AGX Thor
 

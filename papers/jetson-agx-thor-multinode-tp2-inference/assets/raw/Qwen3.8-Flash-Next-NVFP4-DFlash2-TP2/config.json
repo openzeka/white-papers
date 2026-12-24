@@ -1,0 +1,42 @@
+{
+  "model": "RadixArk/Qwen3.8-Flash-Next-NVFP4-DFlash2-TP2",
+  "input_tokens": 128,
+  "input_mode": "prompts.txt",
+  "prompt_chars": null,
+  "output_tokens": 128,
+  "force_output_length": true,
+  "seed": 0,
+  "run_id": "9100e8",
+  "max_retries": 0,
+  "concurrency_levels": [
+    1,
+    2,
+    4,
+    8,
+    16
+  ],
+  "measured_rounds": 10,
+  "warmup_rounds": 1,
+  "measured_tokens": {
+    "1": {
+      "input_mean": 132.7,
+      "output_mean": 128
+    },
+    "2": {
+      "input_mean": 127.25,
+      "output_mean": 128
+    },
+    "4": {
+      "input_mean": 125.95,
+      "output_mean": 128
+    },
+    "8": {
+      "input_mean": 125.2625,
+      "output_mean": 128
+    },
+    "16": {
+      "input_mean": 125.18125,
+      "output_mean": 128
+    }
+  }
+}

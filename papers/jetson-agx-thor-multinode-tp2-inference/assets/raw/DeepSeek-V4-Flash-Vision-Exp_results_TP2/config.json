@@ -1,0 +1,37 @@
+{
+  "model": "DeepSeek-V4-Flash-Vision-Exp",
+  "input_tokens": 128,
+  "input_mode": "prompts.txt",
+  "prompt_chars": null,
+  "output_tokens": 128,
+  "force_output_length": true,
+  "seed": 0,
+  "run_id": "783263",
+  "max_retries": 0,
+  "concurrency_levels": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "measured_rounds": 10,
+  "warmup_rounds": 1,
+  "measured_tokens": {
+    "1": {
+      "input_mean": 153.1,
+      "output_mean": 128
+    },
+    "2": {
+      "input_mean": 147.85,
+      "output_mean": 128
+    },
+    "4": {
+      "input_mean": 146.3,
+      "output_mean": 128
+    },
+    "8": {
+      "input_mean": 145.3125,
+      "output_mean": 128
+    }
+  }
+}
