@@ -193,8 +193,8 @@ field and checks every stored file's sha256.
 
 | Stored in `_tools/model_meta/` | What it is |
 |---|---|
-| `models/<model>/config.json` | the model's `config.json`, byte-identical to Hugging Face at a pinned commit |
-| `models/<model>/model.json` | repo, revision, sha256 of the config, and the HF model info (dates, licence, base model, parameter counts) |
+| `models/<model>/config.json` | the model's `config.json`, byte-identical to Hugging Face at a pinned commit. Native Mistral repos publish `params.json` instead; `fetch-model` stores that as `params.json` and records `config_file` in `model.json` |
+| `models/<model>/model.json` | repo, revision, architecture file, sha256, and the HF model info (dates, licence, base model, parameter counts) |
 | `checkpoints/<org>--<name>.json` | a served checkpoint: pinned revision, every weight file and its size, declared quantization |
 | `runs/<row-id>/models.json` | the result folder's own record of what the run served |
 

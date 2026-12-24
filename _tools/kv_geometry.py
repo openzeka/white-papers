@@ -47,6 +47,9 @@ META = os.path.join(ROOT, "_tools/model_meta")
 MODELS = os.path.join(META, "models")
 CHECKPOINTS = os.path.join(META, "checkpoints")
 RUNS = os.path.join(META, "runs")
+# Architecture descriptors kept per model, in order of preference. Most repos
+# publish config.json; native Mistral releases publish params.json instead.
+ARCH_FILES = ("config.json", "params.json")
 
 # vLLM keeps two recurrent-state pages per request when prefix caching is on
 # (its default): MambaSpec.max_memory_usage_bytes, mamba_cache_mode "align".
@@ -61,17 +64,36 @@ class Unsupported(Exception):
 
 # ------------------------------------------------------------ Hugging Face I/O
 
-def _get(url, raw=False):
+def _fetch(url):
+    """Bytes at url, or None when it does not exist (404)."""
     req = urllib.request.Request(url)
     if os.environ.get("HF_TOKEN"):
         req.add_header("Authorization", "Bearer " + os.environ["HF_TOKEN"])
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
-            body = r.read()
+            return r.read()
     except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            return None
         hint = " (gated or private: set HF_TOKEN)" if exc.code in (401, 403) else ""
         raise SystemExit(f"Hugging Face refused {url}: HTTP {exc.code}{hint}")
+
+
+def _get(url, raw=False):
+    body = _fetch(url)
+    if body is None:
+        raise SystemExit(f"Hugging Face has no file at {url}")
     return body if raw else json.loads(body)
+
+
+def _fetch_arch(repo, revision):
+    """The repo's architecture descriptor: config.json, else params.json."""
+    for name in ARCH_FILES:
+        raw = _fetch(f"https://huggingface.co/{repo}/resolve/{revision}/{name}")
+        if raw is not None:
+            json.loads(raw)                              # must parse
+            return name, raw
+    raise SystemExit(f"{repo}: no architecture descriptor ({' or '.join(ARCH_FILES)}) at {revision[:10]}")
 
 
 def _api(repo, revision=None, blobs=False):
@@ -115,13 +137,18 @@ def checkpoint_path(repo):
     return os.path.join(CHECKPOINTS, repo.replace("/", "--") + ".json")
 
 
+def arch_file(meta):
+    """The architecture file a model's model.json refers to."""
+    return meta.get("config_file") or "config.json"
+
+
 def load_meta(model):
-    """model.json plus the parsed config.json, or None when not fetched."""
+    """model.json plus the parsed architecture descriptor, or None when not fetched."""
     d = model_dir(model)
     if not os.path.exists(os.path.join(d, "model.json")):
         return None
     meta = _load(os.path.join(d, "model.json"))
-    meta["config"] = _load(os.path.join(d, "config.json"))
+    meta["config"] = _load(os.path.join(d, arch_file(meta)))
     return meta
 
 
@@ -151,16 +178,18 @@ def _model_info(info):
 def fetch_model(model, repo, revision=None):
     info = _api(repo, revision)
     rev = info["sha"]
-    raw = _get(f"https://huggingface.co/{repo}/resolve/{rev}/config.json", raw=True)
-    json.loads(raw)                                      # must parse
+    name, raw = _fetch_arch(repo, rev)
     d = model_dir(model)
     os.makedirs(d, exist_ok=True)
-    with open(os.path.join(d, "config.json"), "wb") as fh:
+    with open(os.path.join(d, name), "wb") as fh:
         fh.write(raw)                                    # byte-identical, never re-serialised
-    _dump(os.path.join(d, "model.json"), OrderedDict([
-        ("model", model), ("repo", repo), ("revision", rev),
-        ("config_sha256", hashlib.sha256(raw).hexdigest()), ("fetched", _today()),
-        ("hf", _model_info(info))]))
+    meta = OrderedDict([("model", model), ("repo", repo), ("revision", rev)])
+    if name != "config.json":
+        meta["config_file"] = name
+    meta["config_sha256"] = hashlib.sha256(raw).hexdigest()
+    meta["fetched"] = _today()
+    meta["hf"] = _model_info(info)
+    _dump(os.path.join(d, "model.json"), meta)
     return rev
 
 
@@ -176,13 +205,23 @@ def fetch_checkpoint(repo, revision=None):
     if not files:
         raise SystemExit(f"{repo}: no top-level .safetensors files — cannot size it")
     quant = {}
-    try:
-        cfg = _get(f"https://huggingface.co/{repo}/resolve/{rev}/config.json")
+    cfg = None
+    for name in ARCH_FILES:
+        raw = _fetch(f"https://huggingface.co/{repo}/resolve/{rev}/{name}")
+        if raw is not None:
+            cfg = json.loads(raw)
+            break
+    if cfg is not None:
         qc = cfg.get("quantization_config") or _text(cfg).get("quantization_config") or {}
-        quant = OrderedDict(method=qc.get("quant_method"),
-                            kv_cache=qc.get("kv_cache_quant_algo") or qc.get("kv_cache_scheme"))
-    except SystemExit:
-        pass
+        if qc:
+            quant = OrderedDict(method=qc.get("quant_method"),
+                                kv_cache=qc.get("kv_cache_quant_algo") or qc.get("kv_cache_scheme"))
+        else:                                            # native Mistral params.json
+            moe, dsa = cfg.get("moe") or {}, cfg.get("dsa") or {}
+            method = moe.get("experts_fake_quant")
+            kv = "fp8" if dsa.get("fp8_kv_cache") else None
+            if method or kv:
+                quant = OrderedDict(method=method, kv_cache=kv)
     _dump(checkpoint_path(repo), OrderedDict([
         ("repo", repo), ("revision", rev), ("fetched", _today()),
         ("safetensors_bytes", sum(f["size"] for f in files)), ("quantization", quant),
@@ -230,18 +269,26 @@ def verify(online=False):
         return ["_tools/model_meta/models/ is missing"]
     for name in sorted(os.listdir(MODELS)):
         d = os.path.join(MODELS, name)
-        if not os.path.exists(os.path.join(d, "model.json")) or not os.path.exists(os.path.join(d, "config.json")):
-            problems.append(f"models/{name}: needs both model.json and config.json")
+        mp = os.path.join(d, "model.json")
+        if not os.path.exists(mp):
+            problems.append(f"models/{name}: needs model.json")
             continue
-        m = _load(os.path.join(d, "model.json"))
+        m = _load(mp)
+        fn = arch_file(m)
+        if fn not in ARCH_FILES:
+            problems.append(f"models/{name}: unsupported architecture file {fn!r}")
+            continue
+        if not os.path.exists(os.path.join(d, fn)):
+            problems.append(f"models/{name}: needs model.json and {fn}")
+            continue
         if slug(m["model"]) != name:
             problems.append(f"models/{name}: model.json names {m['model']!r}, whose folder would be {slug(m['model'])}")
-        if _sha(os.path.join(d, "config.json")) != m.get("config_sha256"):
-            problems.append(f"models/{name}/config.json does not match its recorded sha256 — edited by hand?")
+        if _sha(os.path.join(d, fn)) != m.get("config_sha256"):
+            problems.append(f"models/{name}/{fn} does not match its recorded sha256 — edited by hand?")
         if online:
-            raw = _get(f"https://huggingface.co/{m['repo']}/resolve/{m['revision']}/config.json", raw=True)
+            raw = _get(f"https://huggingface.co/{m['repo']}/resolve/{m['revision']}/{fn}", raw=True)
             if hashlib.sha256(raw).hexdigest() != m["config_sha256"]:
-                problems.append(f"models/{name}: Hugging Face serves different config bytes at {m['revision'][:10]}")
+                problems.append(f"models/{name}: Hugging Face serves different {fn} bytes at {m['revision'][:10]}")
     for repo, ck in load_checkpoints().items():
         if ck["safetensors_bytes"] != sum(f["size"] for f in ck.get("files", [])):
             problems.append(f"checkpoints/{repo}: safetensors_bytes is not the sum of its files")
@@ -278,7 +325,8 @@ def _num(x):
 
 
 def nlayers(c):
-    n = c.get("num_hidden_layers") or len(c.get("layers_block_type") or c.get("layer_types") or [])
+    n = (c.get("num_hidden_layers") or c.get("n_layers")
+         or len(c.get("layers_block_type") or c.get("layer_types") or []))
     if not n:
         raise Unsupported("the config gives no layer count")
     return n
@@ -304,8 +352,14 @@ def layer_kinds(c):
         return ["full" if i + 1 in full else "linear" for i in range(n)]
     if "local_layer_ids" in c:                          # Inkling
         return ["sliding" if i in set(c["local_layer_ids"]) else "full" for i in range(n)]
-    if "hybrid_layer_pattern" in c:                     # MiMo: 1 = sliding, 0 = full
-        return ["sliding" if p == 1 else "full" for p in c["hybrid_layer_pattern"][:n]]
+    if "hybrid_layer_pattern" in c:
+        pat = c["hybrid_layer_pattern"]
+        if isinstance(pat, list) and all(p in (0, 1) for p in pat):   # MiMo: 1 = sliding, 0 = full
+            return ["sliding" if p == 1 else "full" for p in pat[:n]]
+        # Other hybrid stacks (Mistral params.json: M/*/E/-) mix recurrent,
+        # attention and MoE blocks; counting them as dense full-attention layers
+        # would overstate the cache.
+        raise Unsupported(f"hybrid_layer_pattern symbols {sorted(set(pat))}")
     if c.get("attn_type_list"):                         # MiniMax: 1 = softmax, 0 = lightning
         if any(t != 1 for t in c["attn_type_list"]):
             raise Unsupported("MiniMax lightning-attention layers")

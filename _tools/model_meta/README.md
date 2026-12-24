@@ -8,7 +8,9 @@ a mismatch. **Do not edit anything here by hand** — fetch it again.
 
 ```
 models/<model>/config.json       the model's config.json, byte-identical to Hugging Face
-models/<model>/model.json        repo, pinned revision, sha256 of config.json, HF model info
+models/<model>/params.json       alternative architecture file for native Mistral repos
+                                 (no config.json); model.json then records config_file
+models/<model>/model.json        repo, pinned revision, architecture file, sha256, HF model info
 checkpoints/<org>--<name>.json   a checkpoint a run served: pinned revision, files and sizes,
                                  declared quantization
 runs/<row-id>/models.json        the benchmark tool's record of what that run served

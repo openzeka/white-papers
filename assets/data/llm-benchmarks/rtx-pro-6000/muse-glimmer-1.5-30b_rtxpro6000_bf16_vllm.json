@@ -2,7 +2,7 @@
   "id": "muse-glimmer-1.5-30b_rtxpro6000_bf16_vllm",
   "model": "Muse-Glimmer-1.5-30B",
   "params": "30B",
-  "intelligence_index": null,
+  "intelligence_index": 60.5,
   "device": "RTX PRO 6000",
   "quantization": "BF16",
   "engine": "vLLM",

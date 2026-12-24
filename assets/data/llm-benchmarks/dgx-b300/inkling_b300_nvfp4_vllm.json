@@ -2,7 +2,7 @@
   "id": "inkling_b300_nvfp4_vllm",
   "model": "Inkling",
   "params": "952B",
-  "intelligence_index": 27.8,
+  "intelligence_index": 28.6,
   "device": "DGX B300",
   "quantization": "NVFP4",
   "engine": "vLLM",

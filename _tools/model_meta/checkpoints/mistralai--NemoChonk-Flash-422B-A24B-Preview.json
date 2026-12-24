@@ -1,0 +1,75 @@
+{
+  "repo": "mistralai/NemoChonk-Flash-422B-A24B-Preview",
+  "revision": "5941d164b2d55751022d52304750b9878eafac29",
+  "fetched": "2026-12-24",
+  "safetensors_bytes": 258266030870,
+  "quantization": {
+    "method": "mxfp4",
+    "kv_cache": "fp8"
+  },
+  "hf": {
+    "created": "2026-12-16T13:27:53.000Z",
+    "last_modified": "2026-12-18T17:04:41.000Z",
+    "gated": false,
+    "license": "other",
+    "base_model": null,
+    "library": null,
+    "pipeline_tag": "image-text-to-text",
+    "safetensors_parameters": null,
+    "parameters_by_dtype": null
+  },
+  "files": [
+    {
+      "path": "consolidated-00001-of-00013.safetensors",
+      "size": 19994874132
+    },
+    {
+      "path": "consolidated-00002-of-00013.safetensors",
+      "size": 19999163386
+    },
+    {
+      "path": "consolidated-00003-of-00013.safetensors",
+      "size": 19995240146
+    },
+    {
+      "path": "consolidated-00004-of-00013.safetensors",
+      "size": 19996607192
+    },
+    {
+      "path": "consolidated-00005-of-00013.safetensors",
+      "size": 19999163394
+    },
+    {
+      "path": "consolidated-00006-of-00013.safetensors",
+      "size": 19998591736
+    },
+    {
+      "path": "consolidated-00007-of-00013.safetensors",
+      "size": 19996606784
+    },
+    {
+      "path": "consolidated-00008-of-00013.safetensors",
+      "size": 19996607224
+    },
+    {
+      "path": "consolidated-00009-of-00013.safetensors",
+      "size": 19994619376
+    },
+    {
+      "path": "consolidated-00010-of-00013.safetensors",
+      "size": 19999899902
+    },
+    {
+      "path": "consolidated-00011-of-00013.safetensors",
+      "size": 19996607192
+    },
+    {
+      "path": "consolidated-00012-of-00013.safetensors",
+      "size": 19997794772
+    },
+    {
+      "path": "consolidated-00013-of-00013.safetensors",
+      "size": 18300255634
+    }
+  ]
+}

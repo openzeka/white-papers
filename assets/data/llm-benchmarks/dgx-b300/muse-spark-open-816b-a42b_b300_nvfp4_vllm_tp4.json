@@ -2,7 +2,7 @@
   "id": "muse-spark-open-816b-a42b_b300_nvfp4_vllm_tp4",
   "model": "Muse-Spark-Open-816B-A42B",
   "params": "816B",
-  "intelligence_index": 46.1,
+  "intelligence_index": 47.1,
   "device": "DGX B300",
   "quantization": "NVFP4",
   "engine": "vLLM",

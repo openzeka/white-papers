@@ -2,7 +2,7 @@
   "id": "glm-5.3-flash_2thor_fp4_vllm_dflash2",
   "model": "GLM-5.3-Flash",
   "params": "321B",
-  "intelligence_index": null,
+  "intelligence_index": 51.0,
   "device": "2× Thor",
   "quantization": "FP4",
   "engine": "vLLM",

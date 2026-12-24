@@ -2,7 +2,7 @@
   "id": "glm-5.2_8spark_nvfp4_vllm_mtp5_256k",
   "model": "GLM-5.2",
   "params": "753B",
-  "intelligence_index": 42.4,
+  "intelligence_index": 43.1,
   "device": "8× DGX Spark",
   "quantization": "NVFP4",
   "engine": "vLLM",

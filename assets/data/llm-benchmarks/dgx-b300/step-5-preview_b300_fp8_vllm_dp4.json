@@ -2,7 +2,7 @@
   "id": "step-5-preview_b300_fp8_vllm_dp4",
   "model": "Step-5-Preview",
   "params": "604B",
-  "intelligence_index": 53.7,
+  "intelligence_index": 54.7,
   "device": "DGX B300",
   "quantization": "FP8",
   "engine": "vLLM",

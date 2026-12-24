@@ -2,7 +2,7 @@
   "id": "deepseek-v4.1-flash_8spark_fp8_vllm_tp8_1m",
   "model": "DeepSeek-V4.1-Flash",
   "params": "763B",
-  "intelligence_index": 56.8,
+  "intelligence_index": 57.4,
   "device": "8× DGX Spark",
   "quantization": "FP8",
   "engine": "vLLM",

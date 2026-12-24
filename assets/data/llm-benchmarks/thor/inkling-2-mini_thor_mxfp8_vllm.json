@@ -2,7 +2,7 @@
   "id": "inkling-2-mini_thor_mxfp8_vllm",
   "model": "Inkling-2-Mini",
   "params": "26.4B",
-  "intelligence_index": 41.6,
+  "intelligence_index": 43.2,
   "device": "Thor",
   "quantization": "MXFP8",
   "engine": "vLLM",

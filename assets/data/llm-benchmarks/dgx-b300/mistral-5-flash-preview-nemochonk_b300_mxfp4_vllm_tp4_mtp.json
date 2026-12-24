@@ -1,0 +1,57 @@
+{
+  "id": "mistral-5-flash-preview-nemochonk_b300_mxfp4_vllm_tp4_mtp",
+  "model": "Mistral 5 Flash Preview (NemoChonk)",
+  "params": "422B",
+  "intelligence_index": null,
+  "device": "DGX B300",
+  "quantization": "MXFP4",
+  "engine": "vLLM",
+  "mtp": true,
+  "mtp_k": 3,
+  "tp": 4,
+  "notes": "Model: mistralai/NemoChonk-Flash-422B-A24B-Preview. NemoChonk Flash, 24B active. MXFP4 experts, BF16 rest. 1M context. Speculative MTP k=3.",
+  "measured": "2026-12-23",
+  "sources": [],
+  "data_points": [
+    {
+      "c": 1,
+      "ttft_ms": 536.42,
+      "tps": 205.95
+    },
+    {
+      "c": 2,
+      "ttft_ms": 666.15,
+      "tps": 181.67
+    },
+    {
+      "c": 4,
+      "ttft_ms": 987.81,
+      "tps": 134.53
+    },
+    {
+      "c": 8,
+      "ttft_ms": 2737.07,
+      "tps": 132.97
+    },
+    {
+      "c": 16,
+      "ttft_ms": 6333.36,
+      "tps": 121.3
+    },
+    {
+      "c": 32,
+      "ttft_ms": 13804.13,
+      "tps": 131.52
+    }
+  ],
+  "dp": null,
+  "pp": null,
+  "kv_bytes_per_token": null,
+  "kv_window_bytes": null,
+  "kv_heads": null,
+  "model_context_length": 1048576,
+  "kv_replicated_bytes_per_token": null,
+  "kv_state_bytes": null,
+  "served_repo": "mistralai/NemoChonk-Flash-422B-A24B-Preview",
+  "weights_gb": 258.27
+}

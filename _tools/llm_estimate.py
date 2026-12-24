@@ -272,8 +272,7 @@ def load_measurements(rows_by_id, version=VERSION):
         if not row:
             base.setdefault("weights_gb", None)
             from kv_geometry import geometry, load_meta
-            cfg = json.loads((HERE / "model_meta" / "models" / llm_features.kg.slug(c["model"]) / "config.json").read_text())
-            base.update({k: v for k, v in geometry(cfg).items() if k.startswith("kv_")})
+            base.update({k: v for k, v in geometry(load_meta(c["model"])["config"]).items() if k.startswith("kv_")})
         feats = model_features(c["model"])
         cells = [dict(zip(doc["columns"], x)) for x in c["cells"]]
         out.append(dict(key=c["key"], row=row, model=Model(base, feats, c["kv_cache_dtype"], c.get("prefill_chunk"), version), cells=cells,

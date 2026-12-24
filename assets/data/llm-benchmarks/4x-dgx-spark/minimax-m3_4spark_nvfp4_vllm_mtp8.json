@@ -2,7 +2,7 @@
   "id": "minimax-m3_4spark_nvfp4_vllm_mtp8",
   "model": "MiniMax-M3",
   "params": "427B",
-  "intelligence_index": 34.0,
+  "intelligence_index": 34.8,
   "device": "4× DGX Spark",
   "quantization": "NVFP4",
   "engine": "vLLM",

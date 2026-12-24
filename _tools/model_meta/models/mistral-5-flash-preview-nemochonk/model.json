@@ -1,0 +1,19 @@
+{
+  "model": "Mistral 5 Flash Preview (NemoChonk)",
+  "repo": "mistralai/NemoChonk-Flash-422B-A24B-Preview",
+  "revision": "5941d164b2d55751022d52304750b9878eafac29",
+  "config_file": "params.json",
+  "config_sha256": "3221b7d58b504dac6e2761ea38259f5373edddf5edf35be4f7c6245cc1b7fc65",
+  "fetched": "2026-12-24",
+  "hf": {
+    "created": "2026-12-16T13:27:53.000Z",
+    "last_modified": "2026-12-18T17:04:41.000Z",
+    "gated": false,
+    "license": "other",
+    "base_model": null,
+    "library": null,
+    "pipeline_tag": "image-text-to-text",
+    "safetensors_parameters": null,
+    "parameters_by_dtype": null
+  }
+}

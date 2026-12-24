@@ -2,7 +2,7 @@
   "id": "minimax-m3_b300_mxfp8_vllm",
   "model": "MiniMax-M3",
   "params": "427B",
-  "intelligence_index": 34.0,
+  "intelligence_index": 34.8,
   "device": "DGX B300",
   "quantization": "MXFP8",
   "engine": "vLLM",

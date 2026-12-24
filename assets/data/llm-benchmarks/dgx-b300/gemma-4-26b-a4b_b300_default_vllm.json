@@ -2,7 +2,7 @@
   "id": "gemma-4-26b-a4b_b300_default_vllm",
   "model": "Gemma-4-26B-A4B-it",
   "params": "26B",
-  "intelligence_index": 17.4,
+  "intelligence_index": 17.9,
   "device": "DGX B300",
   "quantization": "BF16",
   "engine": "vLLM",

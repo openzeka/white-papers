@@ -2,7 +2,7 @@
   "id": "mimo-v2.6-pro-mopd_b300_fp4_vllm_tp4",
   "model": "MiMo-V2.6-Pro-MOPD",
   "params": "1.02T",
-  "intelligence_index": 59.3,
+  "intelligence_index": 60.4,
   "device": "DGX B300",
   "quantization": "FP4",
   "engine": "vLLM",
