@@ -912,6 +912,11 @@
       "path": "2x-thor/device.json",
       "runs": [
         {
+          "id": "glm-5.3-flash_2thor_fp4_vllm_dflash2",
+          "model": "GLM-5.3-Flash",
+          "path": "2x-thor/glm-5.3-flash_2thor_fp4_vllm_dflash2.json"
+        },
+        {
           "id": "qwen3.8-flash-next_2thor_nvfp4_sglang_dflash2",
           "model": "Qwen3.8-Flash-Next",
           "path": "2x-thor/qwen3.8-flash-next_2thor_nvfp4_sglang_dflash2.json"

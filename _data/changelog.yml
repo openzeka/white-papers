@@ -24,6 +24,14 @@
 # Running text names no company.
 # Check with: python3 _tools/check_changelog.py
 
+- date: 2026-12-24
+  type: benchmarks
+  run: glm-5.3-flash_2thor_fp4_vllm_dflash2
+  text:
+    en: "GLM-5.3-Flash on two Jetson AGX Thor modules: FP4 weights served with vLLM, TP2 with DFlash2 speculative decoding (k=7) and a 128K context, measured up to 8 concurrent requests."
+    tr: "GLM-5.3-Flash, iki Jetson AGX Thor modülü üzerinde: FP4 ağırlıklar vLLM ile sunuldu; TP2, DFlash2 spekülatif kod çözme (k=7) ve 128K bağlam ile 8 eşzamanlı isteğe kadar ölçüldü."
+    nl: "GLM-5.3-Flash op twee Jetson AGX Thor-modules: FP4-gewichten geserveerd met vLLM, TP2 met DFlash2-speculatieve decodering (k=7) en een context van 128K, gemeten tot 8 gelijktijdige verzoeken."
+
 - date: 2026-12-21
   type: benchmarks
   run: muse-glimmer-1.5-30b_rtxpro6000_bf16_vllm

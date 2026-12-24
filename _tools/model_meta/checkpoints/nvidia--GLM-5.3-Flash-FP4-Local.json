@@ -1,0 +1,196 @@
+{
+  "repo": "nvidia/GLM-5.3-Flash-FP4-Local",
+  "revision": "76348ddb2be2e35e39ecfc00e75dc07703f4f3d5",
+  "fetched": "2026-12-24",
+  "safetensors_bytes": 176710148760,
+  "quantization": {
+    "method": "modelopt",
+    "kv_cache": null
+  },
+  "hf": {
+    "created": "2026-10-08T16:19:57.000Z",
+    "last_modified": "2026-10-16T20:28:36.000Z",
+    "gated": false,
+    "license": "other",
+    "base_model": [
+      "zai-org/GLM-5.3-Flash"
+    ],
+    "library": "Model Optimizer",
+    "pipeline_tag": "image-text-to-text",
+    "safetensors_parameters": 341965141662,
+    "parameters_by_dtype": {
+      "BF16": 1159133440,
+      "U8": 331321704448,
+      "F8_E4M3": 8065253376,
+      "F32": 483934,
+      "U32": 9289728,
+      "U16": 1409276736
+    }
+  },
+  "files": [
+    {
+      "path": "model-00001-of-00040.safetensors",
+      "size": 4294380516
+    },
+    {
+      "path": "model-00002-of-00040.safetensors",
+      "size": 398331164
+    },
+    {
+      "path": "model-00003-of-00040.safetensors",
+      "size": 4187354632
+    },
+    {
+      "path": "model-00004-of-00040.safetensors",
+      "size": 4059621056
+    },
+    {
+      "path": "model-00005-of-00040.safetensors",
+      "size": 1204588600
+    },
+    {
+      "path": "model-00006-of-00040.safetensors",
+      "size": 3386693718
+    },
+    {
+      "path": "model-00007-of-00040.safetensors",
+      "size": 3386630980
+    },
+    {
+      "path": "model-00008-of-00040.safetensors",
+      "size": 3386784380
+    },
+    {
+      "path": "model-00009-of-00040.safetensors",
+      "size": 3386714856
+    },
+    {
+      "path": "model-00010-of-00040.safetensors",
+      "size": 3386642180
+    },
+    {
+      "path": "model-00011-of-00040.safetensors",
+      "size": 3386705796
+    },
+    {
+      "path": "model-00012-of-00040.safetensors",
+      "size": 3386704188
+    },
+    {
+      "path": "model-00013-of-00040.safetensors",
+      "size": 3386634084
+    },
+    {
+      "path": "model-00014-of-00040.safetensors",
+      "size": 3386785778
+    },
+    {
+      "path": "model-00015-of-00040.safetensors",
+      "size": 5080037446
+    },
+    {
+      "path": "model-00016-of-00040.safetensors",
+      "size": 5080062512
+    },
+    {
+      "path": "model-00017-of-00040.safetensors",
+      "size": 5080033556
+    },
+    {
+      "path": "model-00018-of-00040.safetensors",
+      "size": 5080002106
+    },
+    {
+      "path": "model-00019-of-00040.safetensors",
+      "size": 5080044836
+    },
+    {
+      "path": "model-00020-of-00040.safetensors",
+      "size": 5080015448
+    },
+    {
+      "path": "model-00021-of-00040.safetensors",
+      "size": 5080033720
+    },
+    {
+      "path": "model-00022-of-00040.safetensors",
+      "size": 5080007626
+    },
+    {
+      "path": "model-00023-of-00040.safetensors",
+      "size": 5080036888
+    },
+    {
+      "path": "model-00024-of-00040.safetensors",
+      "size": 5079998124
+    },
+    {
+      "path": "model-00025-of-00040.safetensors",
+      "size": 5080015080
+    },
+    {
+      "path": "model-00026-of-00040.safetensors",
+      "size": 5080002452
+    },
+    {
+      "path": "model-00027-of-00040.safetensors",
+      "size": 5080025960
+    },
+    {
+      "path": "model-00028-of-00040.safetensors",
+      "size": 5080010694
+    },
+    {
+      "path": "model-00029-of-00040.safetensors",
+      "size": 5080031820
+    },
+    {
+      "path": "model-00030-of-00040.safetensors",
+      "size": 5080122474
+    },
+    {
+      "path": "model-00031-of-00040.safetensors",
+      "size": 5080041150
+    },
+    {
+      "path": "model-00032-of-00040.safetensors",
+      "size": 5080082340
+    },
+    {
+      "path": "model-00033-of-00040.safetensors",
+      "size": 5080023370
+    },
+    {
+      "path": "model-00034-of-00040.safetensors",
+      "size": 5079989500
+    },
+    {
+      "path": "model-00035-of-00040.safetensors",
+      "size": 5080032548
+    },
+    {
+      "path": "model-00036-of-00040.safetensors",
+      "size": 5080044714
+    },
+    {
+      "path": "model-00037-of-00040.safetensors",
+      "size": 5080045746
+    },
+    {
+      "path": "model-00038-of-00040.safetensors",
+      "size": 5080051898
+    },
+    {
+      "path": "model-00039-of-00040.safetensors",
+      "size": 5080035462
+    },
+    {
+      "path": "model-00040-of-00040.safetensors",
+      "size": 5080022666
+    },
+    {
+      "path": "model-inputscales.safetensors",
+      "size": 4726696
+    }
+  ]
+}
