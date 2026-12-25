@@ -11,7 +11,7 @@ description: >-
   parallelism (TP=2) on two Jetson AGX Thor modules over 4×25GbE without RDMA:
   setup, SM110 patch stack, measured performance and capacity limits.
 permalink: /papers/jetson-agx-thor-multinode-tp2-inference/
-last_modified_date: 2026-12-24
+last_modified_date: 2026-12-25
 toc: true
 ---
 
@@ -42,7 +42,7 @@ toc: true
 > **Executive Summary:** In the previous network optimization study, MGBE interrupt coalescing had reduced small-message latency on the 4×25GbE link between two Jetson AGX Thor modules from ~0.84 ms to ~0.12 ms (NCCL 5 KB all-reduce); however, because Thor has no RDMA, whether Tensor Parallelism (TP=2) would be practical remained an open question. This study answers that question: two large MoE models that do not fit on a single Thor — **DeepSeek-V4-Flash-Vision-Exp** (156.3 GiB) and **GLM-5.3-Flash** (164.6 GiB / 176.71 GB) — were deployed on two Thors with **pure TP=2** as vLLM inference servers and measured through an OpenAI-compatible API.
 >
 > **Key Findings:**
-> - **TP=2 works and can serve without RDMA:** In the OpenAI API benchmark, DeepSeek-V4 reached **28.75 tok/s** per user at C1 and **89.92 tok/s** total at C8; GLM-5.3-Flash reached **19.86 tok/s** at C1 and **71.72 tok/s** total at C8 (in its fixed Turkish-prompt laboratory measurement, GLM-5.3-Flash reached **29.1–29.9 tok/s** at C1 and **150.8–159.9 tok/s** total at C8).
+> - **TP=2 works and can serve without RDMA:** In the OpenAI API benchmark, DeepSeek-V4 reached **28.75 tok/s** per user at C1 and **89.92 tok/s** total at C8; GLM-5.3-Flash reached **26.62 tok/s** at C1 and **63.30 tok/s** total at C8 (in its fixed Turkish-prompt laboratory measurement, GLM-5.3-Flash reached **29.1–29.9 tok/s** at C1 and **150.8–159.9 tok/s** total at C8).
 > - **Latency, not bandwidth, is decisive on the network:** Live TP=2 traffic uses only **~0.6 Gbps** at four concurrent requests (~2.4% of a 25 Gbps link). The main contribution of 4×25GbE to TP is the small-message latency brought down to ~0.12 ms by interrupt coalescing.
 > - **The real technical threshold is SM110 software support and the memory budget:** Neither model runs on stock vLLM/SGLang images; DeepSeek requires a community runtime, while GLM requires a local patch stack in three groups. Of the 122.8 GiB of usable memory per node, 87.4 GiB (DeepSeek) and 102.1 GiB (GLM) are allocated to weights and KV cache; the two models cannot run at the same time.
 
@@ -51,7 +51,7 @@ toc: true
 | Model | Setup | C1 per user (tok/s) | C1 total (tok/s) | C4 total (tok/s) | C8 total (tok/s) | C16 total (tok/s) |
 |---|---|---:|---:|---:|---:|---:|
 | **DeepSeek-V4-Flash-Vision-Exp** | TP=2 | **28.75** | 28.55 | 54.82 | **89.92** | — |
-| **GLM-5.3-Flash** | TP=2 | **19.86** | 19.41 | 54.30 | **71.72** | — |
+| **GLM-5.3-Flash** | TP=2 | **26.62** | 25.94 | 49.79 | **63.30** | — |
 | Qwen3.8-Flash-Next (reference) | TP=2 | **48.69** | 48.60 | 110.78 | 162.32 | **219.17** |
 
 > *Note:* Laboratory measurements of GLM-5.3-Flash taken under different conditions (fixed 123-token Turkish prompt, streaming) give **29.1–29.9 tok/s** at C1 and **150.8–159.9 tok/s** total at C8. The condition differences between the two measurement sets are explained in §6.5 and §7.4.
@@ -477,12 +477,12 @@ docker run -d --name glm53 --runtime nvidia --gpus all --ipc host --network host
 
 | C | Per-user TPS | Total TPS | TTFT mean (ms) | TTFT p90 (ms) | ITL mean (ms) | Decode TPS | Latency mean (s) | Successful requests |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | **19.86** | 19.41 | 437.8 | 538.5 | 48.44 | 20.64 | 6.59 | 10/10 |
-| 2 | 16.66 | 32.57 | 667.6 | 762.1 | 56.17 | 17.80 | 7.81 | 20/20 |
-| 4 | 14.24 | 54.30 | 785.1 | 829.4 | 65.99 | 15.15 | 9.17 | 40/40 |
-| 8 | 9.29 | **71.72** | 1118.3 | 1233.0 | 102.20 | 9.79 | 14.10 | 80/80 |
+| 1 | **26.62** | 25.94 | 403.2 | 474.2 | 35.65 | 28.05 | 4.93 | 10/10 |
+| 2 | 19.27 | 37.35 | 620.1 | 682.6 | 48.39 | 20.66 | 6.77 | 20/20 |
+| 4 | 13.49 | 49.79 | 816.8 | 912.1 | 70.83 | 14.12 | 9.82 | 40/40 |
+| 8 | 8.50 | **63.30** | 4571.9 | 7757.5 | 87.52 | 11.43 | 15.69 | 80/80 |
 
-- **Scaling and repeatability:** Total speed increases **3.69×** at C8 relative to C1 (2.80× at C4). It is consistent within ±5% with the previous 32K configuration (C1: 19.00 / C2: 17.30 / C4: 14.13).
+- **Scaling:** Total speed increases **2.44×** at C8 relative to C1 (1.92× at C4). The earlier 32K configuration measured 19.00 / 17.30 / 14.13 per user at C1–C4; the corrected run is faster at C1–C2 and comparable at C4, so the earlier ±5% agreement no longer holds.
 
 **Laboratory measurement set** (fixed 123-token Turkish prompt, 128 output tokens, `temperature=0`, `ignore_eos`, streaming, idle server):
 
@@ -493,7 +493,7 @@ docker run -d --name glm53 --runtime nvidia --gpus all --ipc host --network host
 | TTFT mean (ms) | 393–405 | 631–643 | 831–879 | 1317–1413 |
 
 - **External 2×DGX Spark NVFP4 reference (128/128, vLLM, different benchmark layout):** C1 25.95 tok/s (TTFT 395 ms), C4 14.47 tok/s, C8 11.88 tok/s (TTFT 4300 ms). In the laboratory run, 2× Thor outperformed this reference across C1–C8.
-- **Difference between the API measurement (19.86) and the laboratory measurement (29.1–29.9) for GLM-5.3-Flash:** The two sets use different prompt sets (~80 vs fixed 123 tokens), different reasoning token distributions and different measurement methodologies (10-round average vs repeated range), so they are reported separately.
+- **Difference between the API measurement (26.62) and the laboratory measurement (29.1–29.9) for GLM-5.3-Flash:** The two sets use different prompt sets (~80 vs fixed 123 tokens), different reasoning token distributions and different measurement methodologies (10-round average vs repeated range), so they are reported separately.
 
 ### 6.6 Limitations {#glm-limitations}
 
@@ -509,7 +509,7 @@ docker run -d --name glm53 --runtime nvidia --gpus all --ipc host --network host
 | Model | C1 per user | C1 total | C4 total | C8 total | C16 total | C1 TTFT | C1 ITL |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | DeepSeek-V4-Flash-Vision-Exp | 28.75 | 28.55 | 54.82 | **89.92** | — | 398.6 ms | 32.15 ms |
-| GLM-5.3-Flash | 19.86 | 19.41 | 54.30 | 71.72 | — | 437.8 ms | 48.44 ms |
+| GLM-5.3-Flash | 26.62 | 25.94 | 49.79 | 63.30 | — | 403.2 ms | 35.65 ms |
 | Qwen3.8-Flash-Next (ref.) | **48.69** | 48.60 | 110.78 | 162.32 | **219.17** | 274.9 ms | 18.54 ms |
 
 ![Total and per-user throughput]({{ '/papers/jetson-agx-thor-multinode-tp2-inference/assets/throughput-vs-concurrency.png' | relative_url }})
@@ -524,7 +524,7 @@ docker run -d --name glm53 --runtime nvidia --gpus all --ipc host --network host
 
 1. **RDMA-less TP=2 is practical:** With the right interrupt coalescing setting (16/32), 156–165 GiB models that do not fit on a single Thor can be served at production speeds on two nodes.
 2. **The bottleneck is not bandwidth but latency and SM110 software support:** Live TP traffic stays around ~0.6 Gbps, while model-specific kernel/patch stacks are mandatory for SM110.
-3. **Scaling varies by architecture:** The C8/C1 total speed increase is 3.15× for DeepSeek, 3.69× for GLM and 3.34× for Qwen (4.51× at C16). The ITL jump at C2 for DeepSeek (32 → 62 ms) reflects the Marlin + TCP-TP batching limit, while the ITL increase at C8 for GLM (102 ms) reflects the cost of eager mode.
+3. **Scaling varies by architecture:** The C8/C1 total speed increase is 3.15× for DeepSeek, 2.44× for GLM and 3.34× for Qwen (4.51× at C16). The ITL jump at C2 for DeepSeek (32 → 62 ms) reflects the Marlin + TCP-TP batching limit, while the ITL increase at C8 for GLM (88 ms) reflects the cost of eager mode.
 4. **The memory budget prevents running models concurrently:** Per node, 71–83% of the 122.8 GiB of memory is consumed by a single model.
 5. **The speed ordering reflects architecture and precision differences:** The Qwen > DeepSeek > GLM order reflects parameter count, precision format and input token length differences, not model quality.
 
@@ -544,7 +544,7 @@ docker run -d --name glm53 --runtime nvidia --gpus all --ipc host --network host
 - A single measurement session (10 rounds) was taken per model; power/thermal throttling under sustained load was not monitored.
 - The prompt set produces different input lengths across tokenizers.
 - Long context (128K–1M), vision throughput, tool-calling load and PP/EP alternatives are outside the scope of this study.
-- In GLM-5.3-Flash, the difference between the API measurement (19.86 tok/s) and the laboratory measurement (29.1–29.9 tok/s) has not been decomposed by component.
+- In GLM-5.3-Flash, the difference between the API measurement (26.62 tok/s) and the laboratory measurement (29.1–29.9 tok/s) has not been decomposed by component.
 
 ---
 
@@ -572,7 +572,7 @@ docker run -d --name glm53 --runtime nvidia --gpus all --ipc host --network host
 
 ### 9.1 Conclusion {#conclusion-summary}
 
-Large MoE models that do not fit on a single Jetson AGX Thor can be served on two Thors with **pure TP=2 without RDMA** when network latency is optimized (interrupt coalescing 16/32). The DeepSeek-V4-Flash-Vision-Exp (C1 28.75 / C8 total 89.92 tok/s) and GLM-5.3-Flash (C1 19.86 / C8 total 71.72 tok/s; lab C8 150.8–159.9 tok/s) setups confirm this. Three factors determine success: **low small-message latency**, **SM110-specific kernel/patch support** and **tight memory budget management**.
+Large MoE models that do not fit on a single Jetson AGX Thor can be served on two Thors with **pure TP=2 without RDMA** when network latency is optimized (interrupt coalescing 16/32). The DeepSeek-V4-Flash-Vision-Exp (C1 28.75 / C8 total 89.92 tok/s) and GLM-5.3-Flash (C1 26.62 / C8 total 63.30 tok/s; lab C8 150.8–159.9 tok/s) setups confirm this. Three factors determine success: **low small-message latency**, **SM110-specific kernel/patch support** and **tight memory budget management**.
 
 ### 9.2 Recommended Next Steps {#next-steps}
 

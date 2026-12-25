@@ -4,16 +4,16 @@
     {
       "id": "glm-5.3-flash-dflash2",
       "object": "model",
-      "created": 1797927450,
+      "created": 1798119128,
       "owned_by": "vllm",
       "root": "/models/glm53",
       "parent": null,
       "max_model_len": 131072,
       "permission": [
         {
-          "id": "modelperm-8ab8c52848655f48",
+          "id": "modelperm-a8925f6ae01c0157",
           "object": "model_permission",
-          "created": 1797927450,
+          "created": 1798119128,
           "allow_create_engine": false,
           "allow_sampling": true,
           "allow_logprobs": true,

@@ -63,6 +63,7 @@ MUTED = "#6b7280"
 # Per-point annotation offsets (dx, dy, ha) to avoid label collisions.
 PER_USER_OFFSETS = {
     ("dsv4", 2): (-10, -5, "right"),
+    ("glm", 1): (0, -16, "center"),
     ("glm", 2): (10, 2, "left"),
     ("dsv4", 4): (0, -16, "center"),
     ("glm", 4): (0, 9, "center"),
@@ -81,6 +82,7 @@ TTFT_OFFSETS = {
     ("glm", 1): (0, 9, "center"),
     ("glm", 2): (0, 9, "center"),
     ("glm", 4): (0, 9, "center"),
+    ("glm", 8): (0, 9, "center"),
     ("dsv4", 2): (0, -16, "center"),
     ("dsv4", 4): (0, -16, "center"),
     ("dsv4", 8): (0, -16, "center"),
@@ -235,7 +237,10 @@ def chart_latency(data, stats, out_dir: Path):
     setup_axes(axes[0], ylabel="TTFT (ms)")
     axes[0].set_title("TTFT — line: mean, band: mean to p90",
                       fontsize=11, fontweight="bold")
-    axes[0].set_ylim(0, 1350)
+    axes[0].set_yscale("log")
+    axes[0].set_ylim(200, 10000)
+    axes[0].set_yticks([300, 500, 1000, 2000, 5000, 8000])
+    axes[0].set_yticklabels(["300", "500", "1000", "2000", "5000", "8000"])
 
     setup_axes(axes[1], ylabel="ITL (ms)")
     axes[1].set_title("Inter-token latency (mean)", fontsize=11, fontweight="bold")
@@ -264,10 +269,10 @@ def chart_glm_spec(out_dir: Path):
         "DFlash2 K=7\n(lab)",
         "DFlash2 K=7\n(API)",
     ]
-    values = [6.87, 23.75, 29.5, 19.86]
+    values = [6.87, 23.75, 29.5, 26.62]
     lo = [0.0, 0.65, 0.4, 0.0]
     hi = [0.0, 0.65, 0.4, 0.0]
-    texts = ["6.87", "23.1–24.4", "29.1–29.9", "19.9"]
+    texts = ["6.87", "23.1–24.4", "29.1–29.9", "26.6"]
     colors = ["#9ca3af", "#f59e0b", "#16a34a", "#2563eb"]
 
     fig, ax = plt.subplots(figsize=(8.4, 4.9), constrained_layout=True)

@@ -12,7 +12,7 @@ description: >-
   GLM-5.3-Flash çalıştırma: kurulum, SM110 yama yığını, ölçülen performans ve
   kapasite sınırları.
 permalink: /papers/jetson-agx-thor-multinode-tp2-inference/
-last_modified_date: 2026-12-24
+last_modified_date: 2026-12-25
 toc: true
 ---
 
@@ -43,7 +43,7 @@ toc: true
 > **Yönetici Özeti:** Önceki ağ optimizasyonu çalışmasında, iki Jetson AGX Thor arasındaki 4×25GbE bağlantıda MGBE interrupt coalescing ile küçük mesaj gecikmesi ~0,84 ms'den ~0,12 ms'ye (NCCL 5 KB all-reduce) indirilmişti; ancak Thor'da RDMA bulunmadığı için Tensor Parallelism (TP=2) yaklaşımının pratikte verimli olup olmayacağı açık bir soru olarak kalmıştı. Bu çalışma bu soruyu yanıtlamaktadır: tek bir Thor'a sığmayan iki büyük MoE modeli — **DeepSeek-V4-Flash-Vision-Exp** (156,3 GiB) ve **GLM-5.3-Flash** (164,6 GiB / 176,71 GB) — iki Thor üzerinde **saf TP=2** ile vLLM inference server olarak devreye alınmış ve OpenAI uyumlu API üzerinden ölçülmüştür.
 >
 > **Temel Bulgular:**
-> - **RDMA olmadan TP=2 çalışır ve servis edilebilir:** OpenAI API benchmarkında DeepSeek-V4, C1'de kullanıcı başına **28,75 tok/s**, C8'de toplam **89,92 tok/s**; GLM-5.3-Flash ise C1'de **19,86 tok/s**, C8'de toplam **71,72 tok/s** hızlarına ulaşmıştır (GLM-5.3-Flash'ın sabit Türkçe promptlu laboratuvar ölçümünde C1 **29,1–29,9 tok/s**, C8 toplam **150,8–159,9 tok/s**).
+> - **RDMA olmadan TP=2 çalışır ve servis edilebilir:** OpenAI API benchmarkında DeepSeek-V4, C1'de kullanıcı başına **28,75 tok/s**, C8'de toplam **89,92 tok/s**; GLM-5.3-Flash ise C1'de **26,62 tok/s**, C8'de toplam **63,30 tok/s** hızlarına ulaşmıştır (GLM-5.3-Flash'ın sabit Türkçe promptlu laboratuvar ölçümünde C1 **29,1–29,9 tok/s**, C8 toplam **150,8–159,9 tok/s**).
 > - **Ağda belirleyici olan bant genişliği değil gecikmedir:** Canlı TP=2 trafiği 4 eşzamanlı istekte yalnızca **~0,6 Gbps** (25 Gbps hattın ~%2,4'ü) kullanır. 4×25GbE'nin TP'ye asıl katkısı, interrupt coalescing ile ~0,12 ms'ye düşürülen küçük mesaj gecikmesidir.
 > - **Asıl teknik eşik SM110 yazılım desteği ve bellek bütçesidir:** Her iki model de stok vLLM/SGLang imajlarıyla çalışmaz; DeepSeek topluluk runtime'ı, GLM ise 3 grupluk yerel yama yığını gerektirir. Düğüm başına 122,8 GiB kullanılabilir belleğin 87,4 GiB'ı (DeepSeek) ve 102,1 GiB'ı (GLM) ağırlık ve KV önbelleğine ayrılır; iki model aynı anda çalıştırılamaz.
 
@@ -52,7 +52,7 @@ toc: true
 | Model | Kurulum | C1 kullanıcı (tok/s) | C1 toplam (tok/s) | C4 toplam (tok/s) | C8 toplam (tok/s) | C16 toplam (tok/s) |
 |---|---|---:|---:|---:|---:|---:|
 | **DeepSeek-V4-Flash-Vision-Exp** | TP=2 | **28,75** | 28,55 | 54,82 | **89,92** | — |
-| **GLM-5.3-Flash** | TP=2 | **19,86** | 19,41 | 54,30 | **71,72** | — |
+| **GLM-5.3-Flash** | TP=2 | **26,62** | 25,94 | 49,79 | **63,30** | — |
 | Qwen3.8-Flash-Next (referans) | TP=2 | **48,69** | 48,60 | 110,78 | 162,32 | **219,17** |
 
 > *Not:* GLM-5.3-Flash için farklı koşullarda (sabit 123 token Türkçe prompt, streaming) alınan laboratuvar ölçümleri C1'de **29,1–29,9 tok/s**, C8 toplamda **150,8–159,9 tok/s** vermektedir. İki ölçüm seti arasındaki koşul farkları §6.5 ve §7.4'te açıklanmıştır.
@@ -478,12 +478,12 @@ docker run -d --name glm53 --runtime nvidia --gpus all --ipc host --network host
 
 | C | Kullanıcı başına TPS | Toplam TPS | TTFT ort. (ms) | TTFT p90 (ms) | ITL ort. (ms) | Decode TPS | Gecikme ort. (s) | Başarılı istek |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | **19,86** | 19,41 | 437,8 | 538,5 | 48,44 | 20,64 | 6,59 | 10/10 |
-| 2 | 16,66 | 32,57 | 667,6 | 762,1 | 56,17 | 17,80 | 7,81 | 20/20 |
-| 4 | 14,24 | 54,30 | 785,1 | 829,4 | 65,99 | 15,15 | 9,17 | 40/40 |
-| 8 | 9,29 | **71,72** | 1118,3 | 1233,0 | 102,20 | 9,79 | 14,10 | 80/80 |
+| 1 | **26,62** | 25,94 | 403,2 | 474,2 | 35,65 | 28,05 | 4,93 | 10/10 |
+| 2 | 19,27 | 37,35 | 620,1 | 682,6 | 48,39 | 20,66 | 6,77 | 20/20 |
+| 4 | 13,49 | 49,79 | 816,8 | 912,1 | 70,83 | 14,12 | 9,82 | 40/40 |
+| 8 | 8,50 | **63,30** | 4571,9 | 7757,5 | 87,52 | 11,43 | 15,69 | 80/80 |
 
-- **Ölçeklenme ve tekrarlanabilirlik:** C8'de toplam hız C1'e göre **3,69×** artar (C4'te 2,80×). Önceki 32K yapılandırmasıyla (C1: 19,00 / C2: 17,30 / C4: 14,13) ±%5 içinde tutarlıdır.
+- **Ölçeklenme:** C8'de toplam hız C1'e göre **2,44×** artar (C4'te 1,92×). Önceki 32K yapılandırması C1–C4'te kullanıcı başına 19,00 / 17,30 / 14,13 ölçtü; düzeltilmiş koşu C1–C2'de daha hızlı, C4'te ise benzerdir, dolayısıyla önceki ±%5 uyumu artık geçerli değildir.
 
 **Laboratuvar ölçüm seti** (sabit 123 token Türkçe prompt, 128 çıktı token, `temperature=0`, `ignore_eos`, streaming, boşta sunucu):
 
@@ -494,7 +494,7 @@ docker run -d --name glm53 --runtime nvidia --gpus all --ipc host --network host
 | TTFT ort. (ms) | 393–405 | 631–643 | 831–879 | 1317–1413 |
 
 - **Harici 2×DGX Spark NVFP4 referansı (128/128, vLLM, farklı benchmark düzeni):** C1 25,95 tok/s (TTFT 395 ms), C4 14,47 tok/s, C8 11,88 tok/s (TTFT 4300 ms). Laboratuvar koşusunda 2× Thor, C1–C8 aralığında bu referansın üzerinde performans göstermiştir.
-- **API ölçümü (19,86) ile laboratuvar ölçümü (29,1–29,9) farkı:** İki set farklı prompt setleri (~80 vs sabit 123 token), farklı reasoning token dağılımları ve farklı ölçüm metodolojileri (10 tur ortalama vs tekrarlı aralık) kullandığı için ayrı raporlanmaktadır.
+- **API ölçümü (26,62) ile laboratuvar ölçümü (29,1–29,9) farkı:** İki set farklı prompt setleri (~80 vs sabit 123 token), farklı reasoning token dağılımları ve farklı ölçüm metodolojileri (10 tur ortalama vs tekrarlı aralık) kullandığı için ayrı raporlanmaktadır.
 
 ### 6.6 Sınırlılıklar {#glm-limitations}
 
@@ -510,7 +510,7 @@ docker run -d --name glm53 --runtime nvidia --gpus all --ipc host --network host
 | Model | C1 kullanıcı | C1 toplam | C4 toplam | C8 toplam | C16 toplam | C1 TTFT | C1 ITL |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | DeepSeek-V4-Flash-Vision-Exp | 28,75 | 28,55 | 54,82 | **89,92** | — | 398,6 ms | 32,15 ms |
-| GLM-5.3-Flash | 19,86 | 19,41 | 54,30 | 71,72 | — | 437,8 ms | 48,44 ms |
+| GLM-5.3-Flash | 26,62 | 25,94 | 49,79 | 63,30 | — | 403,2 ms | 35,65 ms |
 | Qwen3.8-Flash-Next (ref.) | **48,69** | 48,60 | 110,78 | 162,32 | **219,17** | 274,9 ms | 18,54 ms |
 
 ![Toplam ve kullanıcı başına throughput]({{ '/papers/jetson-agx-thor-multinode-tp2-inference/assets/throughput-vs-concurrency.png' | relative_url }})
@@ -525,7 +525,7 @@ docker run -d --name glm53 --runtime nvidia --gpus all --ipc host --network host
 
 1. **RDMA'sız TP=2 pratikte verimlidir:** Doğru interrupt coalescing ayarıyla (16/32) tek Thor'a sığmayan 156–165 GiB'lık modeller iki düğümde üretim hızlarında servis edilebilir.
 2. **Darboğaz bant genişliği değil, gecikme ve SM110 yazılım desteğidir:** Canlı TP trafiği ~0,6 Gbps düzeyinde kalırken, modellerin çalışabilmesi için SM110'a özel kernel/yama yığınları zorunludur.
-3. **Ölçeklenme mimariye göre değişir:** C8/C1 toplam hız artışı DeepSeek'te 3,15×, GLM'de 3,69×, Qwen'de 3,34× (C16'da 4,51×) olmuştur. DeepSeek'te C2'deki ITL sıçraması (32 → 62 ms) Marlin + TCP-TP batching sınırını, GLM'de C8'deki ITL artışı (102 ms) eager modun maliyetini yansıtır.
+3. **Ölçeklenme mimariye göre değişir:** C8/C1 toplam hız artışı DeepSeek'te 3,15×, GLM'de 2,44×, Qwen'de 3,34× (C16'da 4,51×) olmuştur. DeepSeek'te C2'deki ITL sıçraması (32 → 62 ms) Marlin + TCP-TP batching sınırını, GLM'de C8'deki ITL artışı (88 ms) eager modun maliyetini yansıtır.
 4. **Bellek bütçesi eşzamanlı model barındırmayı engeller:** Düğüm başına 122,8 GiB belleğin %71–83'ü tek bir model tarafından tüketilir.
 5. **Hız sıralaması mimari ve nicelik farkını yansıtır:** Qwen > DeepSeek > GLM sıralaması model kalitesini değil; parametre boyutu, nicelik biçimi ve girdi token uzunluğu farklarını yansıtır.
 
@@ -545,7 +545,7 @@ docker run -d --name glm53 --runtime nvidia --gpus all --ipc host --network host
 - Her model için tek ölçüm oturumu (10 tur) alınmıştır; uzun süreli yük altında güç/termal throttling izlenmemiştir.
 - Prompt seti farklı tokenizer'larda farklı girdi uzunlukları üretmektedir.
 - Uzun bağlam (128K–1M), görsel throughput, tool-calling yükü ve PP/EP alternatifleri bu çalışmanın kapsamı dışındadır.
-- GLM-5.3-Flash'te API ölçümü (19,86 tok/s) ile laboratuvar ölçümü (29,1–29,9 tok/s) arasındaki farkın bileşen bazlı ayrıştırması yapılmamıştır.
+- GLM-5.3-Flash'te API ölçümü (26,62 tok/s) ile laboratuvar ölçümü (29,1–29,9 tok/s) arasındaki farkın bileşen bazlı ayrıştırması yapılmamıştır.
 
 ---
 
@@ -573,7 +573,7 @@ docker run -d --name glm53 --runtime nvidia --gpus all --ipc host --network host
 
 ### 9.1 Sonuç {#conclusion-summary}
 
-Tek bir Jetson AGX Thor'a sığmayan büyük MoE modelleri, ağ gecikmesi optimize edilmiş (interrupt coalescing 16/32) iki Thor üzerinde **RDMA olmadan saf TP=2 ile** servis edilebilir. DeepSeek-V4-Flash-Vision-Exp (C1 28,75 / C8 toplam 89,92 tok/s) ve GLM-5.3-Flash (C1 19,86 / C8 toplam 71,72 tok/s; lab C8 150,8–159,9 tok/s) kurulumları bunu doğrulamaktadır. Başarıyı belirleyen üç temel unsur **düşük küçük-mesaj gecikmesi**, **SM110'a özel kernel/yama desteği** ve **sıkı bellek bütçesi yönetimidir**.
+Tek bir Jetson AGX Thor'a sığmayan büyük MoE modelleri, ağ gecikmesi optimize edilmiş (interrupt coalescing 16/32) iki Thor üzerinde **RDMA olmadan saf TP=2 ile** servis edilebilir. DeepSeek-V4-Flash-Vision-Exp (C1 28,75 / C8 toplam 89,92 tok/s) ve GLM-5.3-Flash (C1 26,62 / C8 toplam 63,30 tok/s; lab C8 150,8–159,9 tok/s) kurulumları bunu doğrulamaktadır. Başarıyı belirleyen üç temel unsur **düşük küçük-mesaj gecikmesi**, **SM110'a özel kernel/yama desteği** ve **sıkı bellek bütçesi yönetimidir**.
 
 ### 9.2 Önerilen Sonraki Adımlar {#next-steps}
 

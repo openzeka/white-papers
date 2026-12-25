@@ -174,7 +174,7 @@ tested at. The timeline is a projection, not a running system.
 
 **DeepSeek-V4-Flash-Vision-Exp and GLM-5.3-Flash · Pure TP=2 over 4×25GbE without RDMA · SM110 patches and memory budget**
 
-This study deploys two large MoE models that do not fit on a single Jetson AGX Thor — DeepSeek-V4-Flash-Vision-Exp (156.3 GiB) and GLM-5.3-Flash (164.6 GiB) — with pure tensor parallelism on two Thors over a direct 4×25GbE link. It documents the SM110 kernel and patch stacks, NFSv3/local model placement and launch sequence, and measures C1–C8 with the LLM Benchmark Tool: DeepSeek-V4 reaches 28.75 tok/s per user at C1 and 89.92 tok/s total at C8, while GLM-5.3-Flash reaches 19.86 tok/s at C1 and 71.72 tok/s total at C8; live TP traffic stays near 0.6 Gbps, making small-message latency, not bandwidth, the network limit.
+This study deploys two large MoE models that do not fit on a single Jetson AGX Thor — DeepSeek-V4-Flash-Vision-Exp (156.3 GiB) and GLM-5.3-Flash (164.6 GiB) — with pure tensor parallelism on two Thors over a direct 4×25GbE link. It documents the SM110 kernel and patch stacks, NFSv3/local model placement and launch sequence, and measures C1–C8 with the LLM Benchmark Tool: DeepSeek-V4 reaches 28.75 tok/s per user at C1 and 89.92 tok/s total at C8, while GLM-5.3-Flash reaches 26.62 tok/s at C1 and 63.30 tok/s total at C8; live TP traffic stays near 0.6 Gbps, making small-message latency, not bandwidth, the network limit.
 
 **[Read the Jetson AGX Thor multi-node TP=2 study →](https://whitepapers.openzeka.com/papers/jetson-agx-thor-multinode-tp2-inference/)**
 
