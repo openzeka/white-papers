@@ -1,0 +1,14 @@
+{
+  "object": "list",
+  "data": [
+    {
+      "id": "zai-org/GLM-5.4",
+      "object": "model",
+      "created": 1798174094,
+      "owned_by": "vllm-frontend-rs",
+      "root": "zai-org/GLM-5.4",
+      "parent": null,
+      "max_model_len": 786432
+    }
+  ]
+}

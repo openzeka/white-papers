@@ -334,6 +334,14 @@ def nlayers(c):
 
 def layer_kinds(c):
     """One of full / sliding / linear / none per decoder layer."""
+    # Loop transformers (GLM-5.4): a block of layers runs several cycles and
+    # reuses its cache, with its own sliding window, so the per-entry
+    # layer_types list is not one independent cache per layer. Counting every
+    # entry as full attention would overstate the cache; refuse instead.
+    loop = [k for k in ("loop_cycles", "loop_layers", "loop_prelude_layers",
+                        "loop_coda_layers", "loop_swa_window") if c.get(k)]
+    if loop:
+        raise Unsupported(f"loop-transformer layer reuse ({', '.join(sorted(loop))})")
     n = nlayers(c)
     if c.get("layer_types"):
         m = {"full_attention": "full", "deepseek_sparse_attention": "full", "attention": "full",

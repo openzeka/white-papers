@@ -2,8 +2,8 @@
   "attribution": {
     "intelligence_index": "ai-leaderboard.dev — https://www.ai-leaderboard.dev",
     "intelligence_index_snapshot": {
-      "fetched": "2026-12-24",
-      "script": "index-bdmnlpkm.js",
+      "fetched": "2026-12-25",
+      "script": "index-DduMm8nW.js",
       "method": "ai-leaderboard.dev method as of 2026-11-26"
     },
     "note": "The intelligence_index field is computed from data published by ai-leaderboard.dev, with its method, and requires attribution wherever it is shown. Every other field is OpenZeka's own measurement."
@@ -908,6 +908,11 @@
           "id": "mistral-5-flash-preview-nemochonk_b300_mxfp4_vllm_tp4_mtp",
           "model": "Mistral 5 Flash Preview (NemoChonk)",
           "path": "dgx-b300/mistral-5-flash-preview-nemochonk_b300_mxfp4_vllm_tp4_mtp.json"
+        },
+        {
+          "id": "glm-5.4_b300_mxfp8_vllm_tp4_dflash2",
+          "model": "GLM-5.4",
+          "path": "dgx-b300/glm-5.4_b300_mxfp8_vllm_tp4_dflash2.json"
         }
       ]
     },

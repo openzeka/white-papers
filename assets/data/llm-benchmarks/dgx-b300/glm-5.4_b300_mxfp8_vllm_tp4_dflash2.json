@@ -1,0 +1,67 @@
+{
+  "id": "glm-5.4_b300_mxfp8_vllm_tp4_dflash2",
+  "model": "GLM-5.4",
+  "params": "754B",
+  "intelligence_index": 67.6,
+  "device": "DGX B300",
+  "quantization": "MXFP8",
+  "engine": "vLLM",
+  "mtp": true,
+  "mtp_k": 5,
+  "tp": 4,
+  "notes": "DFlash2 k=5, 768K context. Model: zai-org/GLM-5.4",
+  "measured": "2026-12-25",
+  "sources": [],
+  "data_points": [
+    {
+      "c": 1,
+      "ttft_ms": 96.18,
+      "tps": 240.12
+    },
+    {
+      "c": 2,
+      "ttft_ms": 116.23,
+      "tps": 182.63
+    },
+    {
+      "c": 4,
+      "ttft_ms": 124.24,
+      "tps": 145.68
+    },
+    {
+      "c": 8,
+      "ttft_ms": 193.4,
+      "tps": 101.28
+    },
+    {
+      "c": 16,
+      "ttft_ms": 239.44,
+      "tps": 77.6
+    },
+    {
+      "c": 32,
+      "ttft_ms": 302.86,
+      "tps": 61.79
+    },
+    {
+      "c": 64,
+      "ttft_ms": 971.89,
+      "tps": 18.62
+    },
+    {
+      "c": 128,
+      "ttft_ms": 9880.29,
+      "tps": 14.63
+    }
+  ],
+  "dp": null,
+  "pp": null,
+  "kv_bytes_per_token": null,
+  "kv_window_bytes": null,
+  "kv_heads": null,
+  "model_context_length": 1048576,
+  "kv_replicated_bytes_per_token": null,
+  "kv_state_bytes": null,
+  "served_repo": "zai-org/GLM-5.4",
+  "weights_gb": 780.24
+}

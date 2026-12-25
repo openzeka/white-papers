@@ -1,0 +1,22 @@
+{
+  "model": "GLM-5.4",
+  "repo": "zai-org/GLM-5.4",
+  "revision": "e123c583d8cea643b7fec941d9b4b925a4ca4c2b",
+  "config_sha256": "373d86231c3e19337c4bb57c3482efc528404b27e43b3335ef8f583d6718fd1f",
+  "fetched": "2026-12-25",
+  "hf": {
+    "created": "2026-12-01T12:44:53.000Z",
+    "last_modified": "2026-12-23T15:32:13.000Z",
+    "gated": false,
+    "license": "other",
+    "base_model": null,
+    "library": "transformers",
+    "pipeline_tag": "text-generation",
+    "safetensors_parameters": 753985860610,
+    "parameters_by_dtype": {
+      "BF16": 2759649282,
+      "F8_E4M3": 751226191872,
+      "F32": 19456
+    }
+  }
+}

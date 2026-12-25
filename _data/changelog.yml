@@ -24,6 +24,14 @@
 # Running text names no company.
 # Check with: python3 _tools/check_changelog.py
 
+- date: 2026-12-25
+  type: benchmarks
+  run: glm-5.4_b300_mxfp8_vllm_tp4_dflash2
+  text:
+    en: "GLM-5.4 on a DGX B300: MXFP8 weights served with vLLM at TP4, with DFlash2 speculative decoding (k=5) and a 768K context, measured up to 128 concurrent requests."
+    tr: "GLM-5.4, bir DGX B300 üzerinde: MXFP8 ağırlıklar vLLM ile TP4'te sunuldu; DFlash2 spekülatif kod çözme (k=5) ve 768K bağlam ile 128 eşzamanlı isteğe kadar ölçüldü."
+    nl: "GLM-5.4 op een DGX B300: MXFP8-gewichten geserveerd met vLLM op TP4, met DFlash2-speculatieve decodering (k=5) en een context van 768K, gemeten tot 128 gelijktijdige verzoeken."
+
 - date: 2026-12-24
   type: benchmarks
   run: mistral-5-flash-preview-nemochonk_b300_mxfp4_vllm_tp4_mtp

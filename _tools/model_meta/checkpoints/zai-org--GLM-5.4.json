@@ -1,0 +1,1155 @@
+{
+  "repo": "zai-org/GLM-5.4",
+  "revision": "e123c583d8cea643b7fec941d9b4b925a4ca4c2b",
+  "fetched": "2026-12-25",
+  "safetensors_bytes": 780238652828,
+  "quantization": {
+    "method": "mxfp8",
+    "kv_cache": null
+  },
+  "hf": {
+    "created": "2026-12-01T12:44:53.000Z",
+    "last_modified": "2026-12-23T15:32:13.000Z",
+    "gated": false,
+    "license": "other",
+    "base_model": null,
+    "library": "transformers",
+    "pipeline_tag": "text-generation",
+    "safetensors_parameters": 753985860610,
+    "parameters_by_dtype": {
+      "BF16": 2759649282,
+      "F8_E4M3": 751226191872,
+      "F32": 19456
+    }
+  },
+  "files": [
+    {
+      "path": "model-00001-of-00282.safetensors",
+      "size": 4599024252
+    },
+    {
+      "path": "model-00002-of-00282.safetensors",
+      "size": 2759663768
+    },
+    {
+      "path": "model-00003-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00004-of-00282.safetensors",
+      "size": 2763977136
+    },
+    {
+      "path": "model-00005-of-00282.safetensors",
+      "size": 2765518784
+    },
+    {
+      "path": "model-00006-of-00282.safetensors",
+      "size": 2763977352
+    },
+    {
+      "path": "model-00007-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00008-of-00282.safetensors",
+      "size": 2763977000
+    },
+    {
+      "path": "model-00009-of-00282.safetensors",
+      "size": 2768638904
+    },
+    {
+      "path": "model-00010-of-00282.safetensors",
+      "size": 2763977336
+    },
+    {
+      "path": "model-00011-of-00282.safetensors",
+      "size": 2763977288
+    },
+    {
+      "path": "model-00012-of-00282.safetensors",
+      "size": 2767137520
+    },
+    {
+      "path": "model-00013-of-00282.safetensors",
+      "size": 2765478448
+    },
+    {
+      "path": "model-00014-of-00282.safetensors",
+      "size": 2763977336
+    },
+    {
+      "path": "model-00015-of-00282.safetensors",
+      "size": 2763977152
+    },
+    {
+      "path": "model-00016-of-00282.safetensors",
+      "size": 2768638728
+    },
+    {
+      "path": "model-00017-of-00282.safetensors",
+      "size": 2763977360
+    },
+    {
+      "path": "model-00018-of-00282.safetensors",
+      "size": 2763977336
+    },
+    {
+      "path": "model-00019-of-00282.safetensors",
+      "size": 2763977016
+    },
+    {
+      "path": "model-00020-of-00282.safetensors",
+      "size": 2765518896
+    },
+    {
+      "path": "model-00021-of-00282.safetensors",
+      "size": 2763977360
+    },
+    {
+      "path": "model-00022-of-00282.safetensors",
+      "size": 2763977296
+    },
+    {
+      "path": "model-00023-of-00282.safetensors",
+      "size": 2763976928
+    },
+    {
+      "path": "model-00024-of-00282.safetensors",
+      "size": 2768639016
+    },
+    {
+      "path": "model-00025-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00026-of-00282.safetensors",
+      "size": 2763977168
+    },
+    {
+      "path": "model-00027-of-00282.safetensors",
+      "size": 2768638712
+    },
+    {
+      "path": "model-00028-of-00282.safetensors",
+      "size": 2763977360
+    },
+    {
+      "path": "model-00029-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00030-of-00282.safetensors",
+      "size": 2763977032
+    },
+    {
+      "path": "model-00031-of-00282.safetensors",
+      "size": 2768638848
+    },
+    {
+      "path": "model-00032-of-00282.safetensors",
+      "size": 2763977360
+    },
+    {
+      "path": "model-00033-of-00282.safetensors",
+      "size": 2763977312
+    },
+    {
+      "path": "model-00034-of-00282.safetensors",
+      "size": 2763976928
+    },
+    {
+      "path": "model-00035-of-00282.safetensors",
+      "size": 2765519024
+    },
+    {
+      "path": "model-00036-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00037-of-00282.safetensors",
+      "size": 2763977192
+    },
+    {
+      "path": "model-00038-of-00282.safetensors",
+      "size": 2767028936
+    },
+    {
+      "path": "model-00039-of-00282.safetensors",
+      "size": 2763977336
+    },
+    {
+      "path": "model-00040-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00041-of-00282.safetensors",
+      "size": 2763977120
+    },
+    {
+      "path": "model-00042-of-00282.safetensors",
+      "size": 2768638768
+    },
+    {
+      "path": "model-00043-of-00282.safetensors",
+      "size": 2763977352
+    },
+    {
+      "path": "model-00044-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00045-of-00282.safetensors",
+      "size": 2763976984
+    },
+    {
+      "path": "model-00046-of-00282.safetensors",
+      "size": 2768638920
+    },
+    {
+      "path": "model-00047-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00048-of-00282.safetensors",
+      "size": 2763977280
+    },
+    {
+      "path": "model-00049-of-00282.safetensors",
+      "size": 2704947976
+    },
+    {
+      "path": "model-00050-of-00282.safetensors",
+      "size": 2759665944
+    },
+    {
+      "path": "model-00051-of-00282.safetensors",
+      "size": 2763977336
+    },
+    {
+      "path": "model-00052-of-00282.safetensors",
+      "size": 2763977152
+    },
+    {
+      "path": "model-00053-of-00282.safetensors",
+      "size": 2768638736
+    },
+    {
+      "path": "model-00054-of-00282.safetensors",
+      "size": 2763977360
+    },
+    {
+      "path": "model-00055-of-00282.safetensors",
+      "size": 2763977336
+    },
+    {
+      "path": "model-00056-of-00282.safetensors",
+      "size": 2763977016
+    },
+    {
+      "path": "model-00057-of-00282.safetensors",
+      "size": 2768638872
+    },
+    {
+      "path": "model-00058-of-00282.safetensors",
+      "size": 2763977352
+    },
+    {
+      "path": "model-00059-of-00282.safetensors",
+      "size": 2763977296
+    },
+    {
+      "path": "model-00060-of-00282.safetensors",
+      "size": 2763976928
+    },
+    {
+      "path": "model-00061-of-00282.safetensors",
+      "size": 2768639024
+    },
+    {
+      "path": "model-00062-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00063-of-00282.safetensors",
+      "size": 2763977168
+    },
+    {
+      "path": "model-00064-of-00282.safetensors",
+      "size": 2765518744
+    },
+    {
+      "path": "model-00065-of-00282.safetensors",
+      "size": 2763977360
+    },
+    {
+      "path": "model-00066-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00067-of-00282.safetensors",
+      "size": 2763977032
+    },
+    {
+      "path": "model-00068-of-00282.safetensors",
+      "size": 2768638848
+    },
+    {
+      "path": "model-00069-of-00282.safetensors",
+      "size": 2763977360
+    },
+    {
+      "path": "model-00070-of-00282.safetensors",
+      "size": 2763977312
+    },
+    {
+      "path": "model-00071-of-00282.safetensors",
+      "size": 2763976928
+    },
+    {
+      "path": "model-00072-of-00282.safetensors",
+      "size": 2768639000
+    },
+    {
+      "path": "model-00073-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00074-of-00282.safetensors",
+      "size": 2763977184
+    },
+    {
+      "path": "model-00075-of-00282.safetensors",
+      "size": 2768638624
+    },
+    {
+      "path": "model-00076-of-00282.safetensors",
+      "size": 2763976928
+    },
+    {
+      "path": "model-00077-of-00282.safetensors",
+      "size": 2763976920
+    },
+    {
+      "path": "model-00078-of-00282.safetensors",
+      "size": 2763976624
+    },
+    {
+      "path": "model-00079-of-00282.safetensors",
+      "size": 2768638632
+    },
+    {
+      "path": "model-00080-of-00282.safetensors",
+      "size": 2763977352
+    },
+    {
+      "path": "model-00081-of-00282.safetensors",
+      "size": 2763977336
+    },
+    {
+      "path": "model-00082-of-00282.safetensors",
+      "size": 2763976928
+    },
+    {
+      "path": "model-00083-of-00282.safetensors",
+      "size": 2765519016
+    },
+    {
+      "path": "model-00084-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00085-of-00282.safetensors",
+      "size": 2763977208
+    },
+    {
+      "path": "model-00086-of-00282.safetensors",
+      "size": 2768638672
+    },
+    {
+      "path": "model-00087-of-00282.safetensors",
+      "size": 2763977352
+    },
+    {
+      "path": "model-00088-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00089-of-00282.safetensors",
+      "size": 2763977072
+    },
+    {
+      "path": "model-00090-of-00282.safetensors",
+      "size": 2768638816
+    },
+    {
+      "path": "model-00091-of-00282.safetensors",
+      "size": 2763977352
+    },
+    {
+      "path": "model-00092-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00093-of-00282.safetensors",
+      "size": 2763976936
+    },
+    {
+      "path": "model-00094-of-00282.safetensors",
+      "size": 2768638960
+    },
+    {
+      "path": "model-00095-of-00282.safetensors",
+      "size": 2763977336
+    },
+    {
+      "path": "model-00096-of-00282.safetensors",
+      "size": 2763977232
+    },
+    {
+      "path": "model-00097-of-00282.safetensors",
+      "size": 2765518688
+    },
+    {
+      "path": "model-00098-of-00282.safetensors",
+      "size": 2763977360
+    },
+    {
+      "path": "model-00099-of-00282.safetensors",
+      "size": 2763977336
+    },
+    {
+      "path": "model-00100-of-00282.safetensors",
+      "size": 2763977096
+    },
+    {
+      "path": "model-00101-of-00282.safetensors",
+      "size": 2768638792
+    },
+    {
+      "path": "model-00102-of-00282.safetensors",
+      "size": 2763977360
+    },
+    {
+      "path": "model-00103-of-00282.safetensors",
+      "size": 2763977336
+    },
+    {
+      "path": "model-00104-of-00282.safetensors",
+      "size": 2763976960
+    },
+    {
+      "path": "model-00105-of-00282.safetensors",
+      "size": 2768638944
+    },
+    {
+      "path": "model-00106-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00107-of-00282.safetensors",
+      "size": 2763977240
+    },
+    {
+      "path": "model-00108-of-00282.safetensors",
+      "size": 2768638640
+    },
+    {
+      "path": "model-00109-of-00282.safetensors",
+      "size": 2763977352
+    },
+    {
+      "path": "model-00110-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00111-of-00282.safetensors",
+      "size": 2763977104
+    },
+    {
+      "path": "model-00112-of-00282.safetensors",
+      "size": 2765518800
+    },
+    {
+      "path": "model-00113-of-00282.safetensors",
+      "size": 2763977360
+    },
+    {
+      "path": "model-00114-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00115-of-00282.safetensors",
+      "size": 2763976976
+    },
+    {
+      "path": "model-00116-of-00282.safetensors",
+      "size": 2768638640
+    },
+    {
+      "path": "model-00117-of-00282.safetensors",
+      "size": 2763976920
+    },
+    {
+      "path": "model-00118-of-00282.safetensors",
+      "size": 2763976840
+    },
+    {
+      "path": "model-00119-of-00282.safetensors",
+      "size": 2759975368
+    },
+    {
+      "path": "model-00120-of-00282.safetensors",
+      "size": 2759663768
+    },
+    {
+      "path": "model-00121-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00122-of-00282.safetensors",
+      "size": 2763977136
+    },
+    {
+      "path": "model-00123-of-00282.safetensors",
+      "size": 2768638752
+    },
+    {
+      "path": "model-00124-of-00282.safetensors",
+      "size": 2763977352
+    },
+    {
+      "path": "model-00125-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00126-of-00282.safetensors",
+      "size": 2763976992
+    },
+    {
+      "path": "model-00127-of-00282.safetensors",
+      "size": 2768638904
+    },
+    {
+      "path": "model-00128-of-00282.safetensors",
+      "size": 2763977336
+    },
+    {
+      "path": "model-00129-of-00282.safetensors",
+      "size": 2763977288
+    },
+    {
+      "path": "model-00130-of-00282.safetensors",
+      "size": 2767667384
+    },
+    {
+      "path": "model-00131-of-00282.safetensors",
+      "size": 2761828624
+    },
+    {
+      "path": "model-00132-of-00282.safetensors",
+      "size": 2763977336
+    },
+    {
+      "path": "model-00133-of-00282.safetensors",
+      "size": 2763977152
+    },
+    {
+      "path": "model-00134-of-00282.safetensors",
+      "size": 2768638728
+    },
+    {
+      "path": "model-00135-of-00282.safetensors",
+      "size": 2763977360
+    },
+    {
+      "path": "model-00136-of-00282.safetensors",
+      "size": 2763977336
+    },
+    {
+      "path": "model-00137-of-00282.safetensors",
+      "size": 2763977016
+    },
+    {
+      "path": "model-00138-of-00282.safetensors",
+      "size": 2768638864
+    },
+    {
+      "path": "model-00139-of-00282.safetensors",
+      "size": 2763977360
+    },
+    {
+      "path": "model-00140-of-00282.safetensors",
+      "size": 2763977288
+    },
+    {
+      "path": "model-00141-of-00282.safetensors",
+      "size": 2763976928
+    },
+    {
+      "path": "model-00142-of-00282.safetensors",
+      "size": 2768639024
+    },
+    {
+      "path": "model-00143-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00144-of-00282.safetensors",
+      "size": 2763977168
+    },
+    {
+      "path": "model-00145-of-00282.safetensors",
+      "size": 2765518744
+    },
+    {
+      "path": "model-00146-of-00282.safetensors",
+      "size": 2763977360
+    },
+    {
+      "path": "model-00147-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00148-of-00282.safetensors",
+      "size": 2763977032
+    },
+    {
+      "path": "model-00149-of-00282.safetensors",
+      "size": 2768638848
+    },
+    {
+      "path": "model-00150-of-00282.safetensors",
+      "size": 2763977360
+    },
+    {
+      "path": "model-00151-of-00282.safetensors",
+      "size": 2763977312
+    },
+    {
+      "path": "model-00152-of-00282.safetensors",
+      "size": 2763976928
+    },
+    {
+      "path": "model-00153-of-00282.safetensors",
+      "size": 2768639000
+    },
+    {
+      "path": "model-00154-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00155-of-00282.safetensors",
+      "size": 2763977184
+    },
+    {
+      "path": "model-00156-of-00282.safetensors",
+      "size": 2768638624
+    },
+    {
+      "path": "model-00157-of-00282.safetensors",
+      "size": 2763976928
+    },
+    {
+      "path": "model-00158-of-00282.safetensors",
+      "size": 2763976920
+    },
+    {
+      "path": "model-00159-of-00282.safetensors",
+      "size": 2763976624
+    },
+    {
+      "path": "model-00160-of-00282.safetensors",
+      "size": 2768638632
+    },
+    {
+      "path": "model-00161-of-00282.safetensors",
+      "size": 2763977352
+    },
+    {
+      "path": "model-00162-of-00282.safetensors",
+      "size": 2763977336
+    },
+    {
+      "path": "model-00163-of-00282.safetensors",
+      "size": 2763976928
+    },
+    {
+      "path": "model-00164-of-00282.safetensors",
+      "size": 2765519016
+    },
+    {
+      "path": "model-00165-of-00282.safetensors",
+      "size": 2763977336
+    },
+    {
+      "path": "model-00166-of-00282.safetensors",
+      "size": 2763977216
+    },
+    {
+      "path": "model-00167-of-00282.safetensors",
+      "size": 2768638672
+    },
+    {
+      "path": "model-00168-of-00282.safetensors",
+      "size": 2763977352
+    },
+    {
+      "path": "model-00169-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00170-of-00282.safetensors",
+      "size": 2763977080
+    },
+    {
+      "path": "model-00171-of-00282.safetensors",
+      "size": 2768638808
+    },
+    {
+      "path": "model-00172-of-00282.safetensors",
+      "size": 2763977352
+    },
+    {
+      "path": "model-00173-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00174-of-00282.safetensors",
+      "size": 2763976944
+    },
+    {
+      "path": "model-00175-of-00282.safetensors",
+      "size": 2768638960
+    },
+    {
+      "path": "model-00176-of-00282.safetensors",
+      "size": 2763977336
+    },
+    {
+      "path": "model-00177-of-00282.safetensors",
+      "size": 2763977232
+    },
+    {
+      "path": "model-00178-of-00282.safetensors",
+      "size": 2765518688
+    },
+    {
+      "path": "model-00179-of-00282.safetensors",
+      "size": 2763977360
+    },
+    {
+      "path": "model-00180-of-00282.safetensors",
+      "size": 2763977336
+    },
+    {
+      "path": "model-00181-of-00282.safetensors",
+      "size": 2763977096
+    },
+    {
+      "path": "model-00182-of-00282.safetensors",
+      "size": 2768638792
+    },
+    {
+      "path": "model-00183-of-00282.safetensors",
+      "size": 2763977360
+    },
+    {
+      "path": "model-00184-of-00282.safetensors",
+      "size": 2763977336
+    },
+    {
+      "path": "model-00185-of-00282.safetensors",
+      "size": 2763976960
+    },
+    {
+      "path": "model-00186-of-00282.safetensors",
+      "size": 2768638944
+    },
+    {
+      "path": "model-00187-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00188-of-00282.safetensors",
+      "size": 2763977248
+    },
+    {
+      "path": "model-00189-of-00282.safetensors",
+      "size": 2768638640
+    },
+    {
+      "path": "model-00190-of-00282.safetensors",
+      "size": 2763977352
+    },
+    {
+      "path": "model-00191-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00192-of-00282.safetensors",
+      "size": 2763977112
+    },
+    {
+      "path": "model-00193-of-00282.safetensors",
+      "size": 2765518808
+    },
+    {
+      "path": "model-00194-of-00282.safetensors",
+      "size": 2763977352
+    },
+    {
+      "path": "model-00195-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00196-of-00282.safetensors",
+      "size": 2763976976
+    },
+    {
+      "path": "model-00197-of-00282.safetensors",
+      "size": 2768638632
+    },
+    {
+      "path": "model-00198-of-00282.safetensors",
+      "size": 2763976920
+    },
+    {
+      "path": "model-00199-of-00282.safetensors",
+      "size": 2763976848
+    },
+    {
+      "path": "model-00200-of-00282.safetensors",
+      "size": 2769831824
+    },
+    {
+      "path": "model-00201-of-00282.safetensors",
+      "size": 2759663752
+    },
+    {
+      "path": "model-00202-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00203-of-00282.safetensors",
+      "size": 2763977136
+    },
+    {
+      "path": "model-00204-of-00282.safetensors",
+      "size": 2768638744
+    },
+    {
+      "path": "model-00205-of-00282.safetensors",
+      "size": 2763977352
+    },
+    {
+      "path": "model-00206-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00207-of-00282.safetensors",
+      "size": 2763977000
+    },
+    {
+      "path": "model-00208-of-00282.safetensors",
+      "size": 2768638904
+    },
+    {
+      "path": "model-00209-of-00282.safetensors",
+      "size": 2763977336
+    },
+    {
+      "path": "model-00210-of-00282.safetensors",
+      "size": 2763977288
+    },
+    {
+      "path": "model-00211-of-00282.safetensors",
+      "size": 2768341776
+    },
+    {
+      "path": "model-00212-of-00282.safetensors",
+      "size": 2761154208
+    },
+    {
+      "path": "model-00213-of-00282.safetensors",
+      "size": 2763977336
+    },
+    {
+      "path": "model-00214-of-00282.safetensors",
+      "size": 2763977160
+    },
+    {
+      "path": "model-00215-of-00282.safetensors",
+      "size": 2768638728
+    },
+    {
+      "path": "model-00216-of-00282.safetensors",
+      "size": 2763977360
+    },
+    {
+      "path": "model-00217-of-00282.safetensors",
+      "size": 2763977336
+    },
+    {
+      "path": "model-00218-of-00282.safetensors",
+      "size": 2763977024
+    },
+    {
+      "path": "model-00219-of-00282.safetensors",
+      "size": 2768638864
+    },
+    {
+      "path": "model-00220-of-00282.safetensors",
+      "size": 2763977360
+    },
+    {
+      "path": "model-00221-of-00282.safetensors",
+      "size": 2763977296
+    },
+    {
+      "path": "model-00222-of-00282.safetensors",
+      "size": 2763976928
+    },
+    {
+      "path": "model-00223-of-00282.safetensors",
+      "size": 2768639016
+    },
+    {
+      "path": "model-00224-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00225-of-00282.safetensors",
+      "size": 2763977168
+    },
+    {
+      "path": "model-00226-of-00282.safetensors",
+      "size": 2765518744
+    },
+    {
+      "path": "model-00227-of-00282.safetensors",
+      "size": 2763977360
+    },
+    {
+      "path": "model-00228-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00229-of-00282.safetensors",
+      "size": 2763977032
+    },
+    {
+      "path": "model-00230-of-00282.safetensors",
+      "size": 2768638840
+    },
+    {
+      "path": "model-00231-of-00282.safetensors",
+      "size": 2763977360
+    },
+    {
+      "path": "model-00232-of-00282.safetensors",
+      "size": 2763977320
+    },
+    {
+      "path": "model-00233-of-00282.safetensors",
+      "size": 2763976928
+    },
+    {
+      "path": "model-00234-of-00282.safetensors",
+      "size": 2768639000
+    },
+    {
+      "path": "model-00235-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00236-of-00282.safetensors",
+      "size": 2763977192
+    },
+    {
+      "path": "model-00237-of-00282.safetensors",
+      "size": 2768638632
+    },
+    {
+      "path": "model-00238-of-00282.safetensors",
+      "size": 2763976928
+    },
+    {
+      "path": "model-00239-of-00282.safetensors",
+      "size": 2763976920
+    },
+    {
+      "path": "model-00240-of-00282.safetensors",
+      "size": 2763976624
+    },
+    {
+      "path": "model-00241-of-00282.safetensors",
+      "size": 2768638624
+    },
+    {
+      "path": "model-00242-of-00282.safetensors",
+      "size": 2763977352
+    },
+    {
+      "path": "model-00243-of-00282.safetensors",
+      "size": 2763977336
+    },
+    {
+      "path": "model-00244-of-00282.safetensors",
+      "size": 2763976928
+    },
+    {
+      "path": "model-00245-of-00282.safetensors",
+      "size": 2765519016
+    },
+    {
+      "path": "model-00246-of-00282.safetensors",
+      "size": 2763977336
+    },
+    {
+      "path": "model-00247-of-00282.safetensors",
+      "size": 2763977216
+    },
+    {
+      "path": "model-00248-of-00282.safetensors",
+      "size": 2768638672
+    },
+    {
+      "path": "model-00249-of-00282.safetensors",
+      "size": 2763977352
+    },
+    {
+      "path": "model-00250-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00251-of-00282.safetensors",
+      "size": 2763977080
+    },
+    {
+      "path": "model-00252-of-00282.safetensors",
+      "size": 2768638808
+    },
+    {
+      "path": "model-00253-of-00282.safetensors",
+      "size": 2763977352
+    },
+    {
+      "path": "model-00254-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00255-of-00282.safetensors",
+      "size": 2763976944
+    },
+    {
+      "path": "model-00256-of-00282.safetensors",
+      "size": 2768638960
+    },
+    {
+      "path": "model-00257-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00258-of-00282.safetensors",
+      "size": 2763977232
+    },
+    {
+      "path": "model-00259-of-00282.safetensors",
+      "size": 2765518680
+    },
+    {
+      "path": "model-00260-of-00282.safetensors",
+      "size": 2763977360
+    },
+    {
+      "path": "model-00261-of-00282.safetensors",
+      "size": 2763977336
+    },
+    {
+      "path": "model-00262-of-00282.safetensors",
+      "size": 2763977096
+    },
+    {
+      "path": "model-00263-of-00282.safetensors",
+      "size": 2768638792
+    },
+    {
+      "path": "model-00264-of-00282.safetensors",
+      "size": 2763977360
+    },
+    {
+      "path": "model-00265-of-00282.safetensors",
+      "size": 2763977336
+    },
+    {
+      "path": "model-00266-of-00282.safetensors",
+      "size": 2763976960
+    },
+    {
+      "path": "model-00267-of-00282.safetensors",
+      "size": 2768638936
+    },
+    {
+      "path": "model-00268-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00269-of-00282.safetensors",
+      "size": 2763977248
+    },
+    {
+      "path": "model-00270-of-00282.safetensors",
+      "size": 2841800056
+    },
+    {
+      "path": "model-00271-of-00282.safetensors",
+      "size": 2763977328
+    },
+    {
+      "path": "model-00272-of-00282.safetensors",
+      "size": 2763977344
+    },
+    {
+      "path": "model-00273-of-00282.safetensors",
+      "size": 2763977120
+    },
+    {
+      "path": "model-00274-of-00282.safetensors",
+      "size": 2765531072
+    },
+    {
+      "path": "model-00275-of-00282.safetensors",
+      "size": 2763976928
+    },
+    {
+      "path": "model-00276-of-00282.safetensors",
+      "size": 2763976920
+    },
+    {
+      "path": "model-00277-of-00282.safetensors",
+      "size": 2763976560
+    },
+    {
+      "path": "model-00278-of-00282.safetensors",
+      "size": 2768638496
+    },
+    {
+      "path": "model-00279-of-00282.safetensors",
+      "size": 2763976912
+    },
+    {
+      "path": "model-00280-of-00282.safetensors",
+      "size": 2763976856
+    },
+    {
+      "path": "model-00281-of-00282.safetensors",
+      "size": 2746996768
+    },
+    {
+      "path": "model-00282-of-00282.safetensors",
+      "size": 1463260208
+    }
+  ]
+}

@@ -118,12 +118,12 @@ class GeometryTests(unittest.TestCase):
         """Where nothing is sparse, what a step reads per token is what the cache stores per token."""
         for d in sorted((lf.HERE / 'model_meta' / 'models').iterdir()):
             cfg = le.json.loads((d / 'config.json').read_text())
-            f = lf.features(lf.kg._text(cfg))
-            if f['sparse_attention']:
-                continue
             try:
+                f = lf.features(lf.kg._text(cfg))
                 g = lf.kg.geometry(cfg)
             except lf.kg.Unsupported:
+                continue
+            if f['sparse_attention']:
                 continue
             tr = f['traffic']
             self.assertEqual(sum(tr['shared'].values()) + tr['copied'], g['kv_bytes_per_token'], d.name)
