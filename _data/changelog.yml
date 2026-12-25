@@ -25,6 +25,13 @@
 # Check with: python3 _tools/check_changelog.py
 
 - date: 2026-12-25
+  type: paper
+  page: jetson-agx-thor-4x25gbe-bonding-nccl
+  text:
+    en: "Build and load the Linux bonding module on Jetson AGX Thor from the kernel headers, combine the four 25GbE ports into one link, and set NCCL so that its transfers run over all four ports: measured network and NCCL results, and the effect on a TP=2 model."
+    tr: "Jetson AGX Thor'da Linux bağ birleştirme modülünü çekirdek başlıklarıyla derleyip yüklemek, dört 25GbE portunu tek bağda toplamak ve NCCL iletimlerinin dört port üzerinden gitmesini sağlamak: ölçülen ağ ve NCCL sonuçları ile bir TP=2 modele etkisi."
+    nl: "De Linux-bondingmodule op de Jetson AGX Thor bouwen en laden vanuit de kernelheaders, de vier 25GbE-poorten in één link combineren en NCCL zo instellen dat de overdrachten over alle vier de poorten lopen: gemeten netwerk- en NCCL-resultaten, en het effect op een TP=2-model."
+- date: 2026-12-25
   type: benchmarks
   run: glm-5.4_b300_mxfp8_vllm_tp4_dflash2
   text:

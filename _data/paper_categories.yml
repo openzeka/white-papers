@@ -125,6 +125,12 @@ categories:
           tr: "Jetson AGX Thor üzerinde Qwen3.8-Flash-Next NVFP4 ölçekleme: tek cihaz NEXTN vs. DFlash2 ve PLE GPU'da 2×Thor TP=2, 16 eşzamanlı kullanıcıya kadar"
           nl: "Qwen3.8-Flash-Next NVFP4 opschalen op Jetson AGX Thor: NEXTN vs. DFlash2 op één apparaat en 2×Thor TP=2 met PLE in GPU, tot 16 gelijktijdige gebruikers"
         platform: "1×/2× NVIDIA Jetson AGX Thor"
+      - id: jetson-agx-thor-4x25gbe-bonding-nccl
+        topic:
+          en: "Two-node Jetson AGX Thor cluster: bonding module built from the kernel headers, the four 25GbE ports in one link, NCCL settings for all four ports, and the measured effect on a TP=2 model"
+          tr: "İki düğümlü Jetson AGX Thor kümesi: çekirdek başlıklarından derlenen bağ birleştirme modülü, tek bağda toplanan dört 25GbE portu, dört port için NCCL ayarları ve bir TP=2 modelde ölçülen etki"
+          nl: "Een cluster van twee Jetson AGX Thor-nodes: de bondingmodule gebouwd vanuit de kernelheaders, de vier 25GbE-poorten in één link, NCCL-instellingen voor alle vier de poorten en het gemeten effect op een TP=2-model"
+        platform: "2× NVIDIA Jetson AGX Thor"
 
   - id: guides
     title:
