@@ -1,7 +1,7 @@
 ---
 title: Bonding the 4×25GbE Ports on Jetson AGX Thor Without a Kernel Build, and Making NCCL Use Them
 parent: White Papers
-nav_order: 27
+nav_order: 28
 lang: en
 page_id: jetson-agx-thor-4x25gbe-bonding-nccl
 date: 2026-12-25

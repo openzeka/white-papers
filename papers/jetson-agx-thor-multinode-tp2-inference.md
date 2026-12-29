@@ -1,7 +1,7 @@
 ---
 title: Multi-Node LLM Inference on Jetson AGX Thor
 parent: White Papers
-nav_order: 26
+nav_order: 27
 lang: en
 page_id: jetson-agx-thor-multinode-tp2-inference
 date: 2026-12-24

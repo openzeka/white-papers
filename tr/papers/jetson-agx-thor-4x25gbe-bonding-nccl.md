@@ -1,7 +1,7 @@
 ---
 title: Jetson AGX Thor'da Çekirdek Derlemesi Olmadan 4×25GbE Portlarını Tek Bağda Toplamak ve NCCL'in Bunları Kullanmasını Sağlamak
 parent: White Papers
-nav_order: 27
+nav_order: 28
 lang: tr
 page_id: jetson-agx-thor-4x25gbe-bonding-nccl
 date: 2026-12-25

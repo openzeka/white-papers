@@ -39,6 +39,7 @@ Benchmarks, deployment guides, and architecture studies based on real AI infrast
 | [System One in Production](https://whitepapers.openzeka.com/papers/system-one-production-readiness/) | Six typed-decision models from 0.6B to 27B with vLLM and SGLang: Turkish accuracy, confidence calibration, paraphrase consistency, multimodal limits, engine portability and production thresholds | NVIDIA DGX Spark (GB10) |
 | [DeepSeek-V4.1-Flash 4× DGX Spark Deployment](https://whitepapers.openzeka.com/papers/deepseek-v4.1-flash-4spark-deployment/) | 763B MoE model with TP4: vLLM build chain, SM121 patches, Engram-on-disk, DSpark speculative decoding | 4× NVIDIA DGX Spark (GB10) |
 | [DeepSeek-V4.1-Flash 8× DGX Spark TP8 Deployment](https://whitepapers.openzeka.com/papers/deepseek-v4.1-flash-8spark-deployment/) | 763B MoE model with TP8: 300K Engram-in-memory vs 1M Engram-on-disk, NCCL optimization, TP4 comparison | 8× NVIDIA DGX Spark (GB10) |
+| [GLM-5.4 754B NVFP4 on 8× DGX Spark: SM12x Patch Stack, Humming MoE and MTP](https://whitepapers.openzeka.com/papers/glm-5.4-nvfp4-8spark-deployment/) | 754B loop transformer with TP8: sm12x patches, Humming W4A16 MoE, MTP k=2, CUDA graphs, 262K context | 8× NVIDIA DGX Spark (GB10) |
 | [Kimi K3 Inference Benchmark on DGX-B300](https://whitepapers.openzeka.com/papers/kimi-k3-dgx-b300-inference-benchmark/) | vLLM vs SGLang and direct vs speculative decoding | NVIDIA DGX-B300, 8× Blackwell Ultra, TP=8 |
 | [4×25GbE Networking and NCCL Low-Latency Optimization on Jetson AGX Thor](https://whitepapers.openzeka.com/papers/jetson-agx-thor-4x25gbe-nccl-latency/) | Two-node cluster: 4×25GbE bandwidth tuning, AF_XDP verification, and hardware interrupt coalescing that cuts small-message NCCL all-reduce latency by about 7× | 2× NVIDIA Jetson AGX Thor |
 | [Scaling Qwen3.8-Flash-Next NVFP4 on NVIDIA Jetson AGX Thor](https://whitepapers.openzeka.com/papers/qwen3.8-flash-next-agx-thor-scaling/) | Qwen3.8-Flash-Next NVFP4 scaling on Jetson AGX Thor: single-device NEXTN vs. DFlash2 and 2×Thor TP=2 with PLE in GPU, up to 16 concurrent users | 1×/2× NVIDIA Jetson AGX Thor |
@@ -169,6 +170,16 @@ tested at. The timeline is a projection, not a running system.
 ---
 
 # Featured Research
+
+## GLM-5.4 754B NVFP4 on 8× DGX Spark
+
+**754B loop transformer · NVFP4 routed experts via Humming indexed GEMM (W4A16) · MTP k=2 with CUDA graphs · 19.11 TPS at C=1**
+
+This study brings up GLM-5.4 (754B), a loop transformer with NVFP4 routed experts, on eight DGX Sparks at TP8. The stock vLLM image has no `sm_121` cubins, so a compatibility image adds Triton sparse-MLA, capture-safe MoE fallbacks and native operation paths; Humming's indexed GEMM runs the FP4 weights with BF16 activations, and MTP k=2 with a Triton draft layer is served with CUDA graphs and a 262,144-token context. The measured 128-output-token benchmark reaches 19.11 TPS at C=1, 14.98 TPS at C=2 and 11.32 TPS at C=4, with 28.49 GiB of `fp8_ds_mla` KV cache and 40/40 valid requests at the highest concurrency.
+
+**[Read the GLM-5.4 8× DGX Spark deployment study →](https://whitepapers.openzeka.com/papers/glm-5.4-nvfp4-8spark-deployment/)**
+
+---
 
 ## Multi-Node LLM Inference on Jetson AGX Thor
 

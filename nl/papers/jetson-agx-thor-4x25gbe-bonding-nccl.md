@@ -1,7 +1,7 @@
 ---
 title: De 4×25GbE-poorten van de Jetson AGX Thor bonden zonder een kernelbuild, en NCCL ze laten gebruiken
 parent: White Papers
-nav_order: 27
+nav_order: 28
 lang: nl
 page_id: jetson-agx-thor-4x25gbe-bonding-nccl
 date: 2026-12-25

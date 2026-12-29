@@ -1,7 +1,7 @@
 ---
 title: 4×25GbE Networking and NCCL Low-Latency Optimization on Jetson AGX Thor
 parent: White Papers
-nav_order: 24
+nav_order: 25
 lang: en
 page_id: jetson-agx-thor-4x25gbe-nccl-latency
 date: 2026-12-21

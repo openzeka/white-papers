@@ -213,6 +213,12 @@ categories:
           tr: "763B MoE modelin 8× DGX Spark (GB10) üzerinde TP8 dağıtımı: iki yapılandırma (300K Engram-bellekte, 1M Engram-diskte), NCCL optimizasyonu, benchmark sonuçları ve TP4 karşılaştırması"
           nl: "MoE-model van 763B op 8× DGX Spark (GB10) met TP8: twee configuraties (300K Engram-in-memory, 1M Engram-on-disk), NCCL-optimalisatie, benchmarkresultaten en vergelijking met TP4"
         platform: "8× NVIDIA DGX Spark (GB10)"
+      - id: glm-5.4-nvfp4-8spark-deployment
+        topic:
+          en: "GLM-5.4 (754B, NVFP4) deployment on 8× DGX Spark (GB10) with TP8: sm12x patches, Humming W4A16 MoE, MTP k=2 and measured C=1/2/4 performance"
+          tr: "GLM-5.4 (754B, NVFP4) modelinin 8× DGX Spark (GB10) üzerinde TP8 dağıtımı: sm12x yamaları, Humming W4A16 MoE, MTP k=2 ve ölçülen C=1/2/4 performansı"
+          nl: "Deployment van GLM-5.4 (754B, NVFP4) op 8× DGX Spark (GB10) met TP8: sm12x-patches, Humming W4A16 MoE, MTP k=2 en gemeten C=1/2/4-prestaties"
+        platform: "8× NVIDIA DGX Spark (GB10)"
       - id: jetson-agx-thor-multinode-tp2-inference
         topic:
           en: "Two-node TP=2 deployment without RDMA for DeepSeek-V4-Flash-Vision-Exp and GLM-5.3-Flash: setup, SM110 patches, performance and memory budget"

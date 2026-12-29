@@ -24,6 +24,13 @@
 # Running text names no company.
 # Check with: python3 _tools/check_changelog.py
 
+- date: 2026-12-29
+  type: paper
+  page: glm-5.4-nvfp4-8spark-deployment
+  text:
+    en: "Deployment of GLM-5.4 (754B, NVFP4) on 8× DGX Spark: sm12x compatibility patches, Humming W4A16 MoE, MTP k=2, CUDA graphs, 262K context and measured C=1/2/4 performance."
+    tr: "GLM-5.4 (754B, NVFP4) modelinin 8× DGX Spark üzerinde dağıtımı: sm12x uyumluluk yamaları, Humming W4A16 MoE, MTP k=2, CUDA graph'lar, 262K bağlam ve ölçülen C=1/2/4 performansı."
+    nl: "Deployment van GLM-5.4 (754B, NVFP4) op 8× DGX Spark: sm12x-compatibiliteitspatches, Humming W4A16 MoE, MTP k=2, CUDA-graphs, 262K-context en gemeten C=1/2/4-prestaties."
 - date: 2026-12-25
   type: paper
   page: jetson-agx-thor-4x25gbe-bonding-nccl

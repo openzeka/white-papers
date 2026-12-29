@@ -1,7 +1,7 @@
 ---
 title: Qwen3.8-Flash-Next NVFP4 opschalen op NVIDIA Jetson AGX Thor
 parent: White Papers
-nav_order: 25
+nav_order: 26
 lang: nl
 page_id: qwen3.8-flash-next-agx-thor-scaling
 date: 2026-12-21

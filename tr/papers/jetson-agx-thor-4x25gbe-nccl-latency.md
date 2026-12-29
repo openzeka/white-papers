@@ -1,7 +1,7 @@
 ---
 title: Jetson AGX Thor'da 4×25GbE Ağ ve NCCL Düşük Gecikme Optimizasyonu
 parent: White Papers
-nav_order: 24
+nav_order: 25
 lang: tr
 page_id: jetson-agx-thor-4x25gbe-nccl-latency
 date: 2026-12-21
