@@ -2,9 +2,9 @@
   "attribution": {
     "intelligence_index": "ai-leaderboard.dev — https://www.ai-leaderboard.dev",
     "intelligence_index_snapshot": {
-      "fetched": "2026-12-25",
-      "script": "index-DduMm8nW.js",
-      "method": "ai-leaderboard.dev method as of 2026-11-26"
+      "fetched": "2026-12-29",
+      "script": "index-B1Yer_Pk.js",
+      "method": "ai-leaderboard.dev method as of 2026-12-29"
     },
     "note": "The intelligence_index field is computed from data published by ai-leaderboard.dev, with its method, and requires attribution wherever it is shown. Every other field is OpenZeka's own measurement."
   },
@@ -524,6 +524,11 @@
           "id": "amazon-ergo_8spark_mxfp4_vllm_dspark",
           "model": "Amazon-Ergo",
           "path": "8x-dgx-spark/amazon-ergo_8spark_mxfp4_vllm_dspark.json"
+        },
+        {
+          "id": "glm-5.4_8spark_nvfp4_vllm_mtp2",
+          "model": "GLM-5.4",
+          "path": "8x-dgx-spark/glm-5.4_8spark_nvfp4_vllm_mtp2.json"
         }
       ]
     },

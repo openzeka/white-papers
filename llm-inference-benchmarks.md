@@ -11,7 +11,7 @@ description: >-
   model, parameter count, device, quantization and concurrency, and set your
   own performance targets.
 permalink: /llm-inference-benchmarks/
-last_modified_date: 2026-12-18
+last_modified_date: 2026-12-29
 toc: false
 ---
 
@@ -179,10 +179,10 @@ because all of it has to be held in memory.
 
 **Intelligence Index** — a capability score from
 [ai-leaderboard.dev](https://www.ai-leaderboard.dev), 0 to 100; higher is
-better. It is 60% agentic coding (12 benchmarks of coding and agent work, such
-as Terminal-Bench, DeepSWE and SWE-bench Pro) and 40% scientific knowledge (7
-benchmarks of reasoning, science and knowledge work, such as HLE-Diamond, GPQA
-Diamond and GDPval). The benchmark results it combines come from the benchmark
+better. It is a variance-equalized blend of 60% agentic coding (13 benchmarks
+of coding and agent work, such as Terminal-Bench, DeepSWE, SWE-bench Pro and
+IFBench) and 40% scientific knowledge (7 benchmarks of reasoning, science and
+knowledge work, such as HLE-Diamond, GPQA Diamond and GDPval). The benchmark results it combines come from the benchmark
 publishers and the model makers; where a model has not been tested on a
 benchmark, that score is estimated from the ones it has. It describes the
 model, so every row of one model carries the same value, whatever the hardware.

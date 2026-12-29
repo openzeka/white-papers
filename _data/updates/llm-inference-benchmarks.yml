@@ -7,6 +7,12 @@
 # paper or explorer". Check with: python3 _tools/check_updates.py
 
 updates:
+  - date: 2026-12-29
+    type: method
+    text:
+      en: "The Intelligence Index now follows ai-leaderboard.dev's current method: a variance-equalized 60/40 blend of the Agentic Coding Index (13 benchmarks, with updated constituent weights and bridges) and the Scientific Knowledge Index, with missing benchmark scores estimated by Logit-CWLE. All values were recalculated."
+      tr: "Zekâ Endeksi artık ai-leaderboard.dev'in güncel yöntemini izliyor: Agentic Coding Index (13 benchmark, güncellenmiş bileşen ağırlıkları ve köprülerle) ile Scientific Knowledge Index'in varyansları eşitlenmiş %60/40 bileşimi ve eksik benchmark puanlarının Logit-CWLE ile tahmini. Tüm değerler yeniden hesaplandı."
+      nl: "De Intelligence Index volgt nu de huidige methode van ai-leaderboard.dev: een op variantie gelijkgetrokken 60/40-mengeling van de Agentic Coding Index (13 benchmarks, met bijgewerkte gewichten en bruggen) en de Scientific Knowledge Index, waarbij ontbrekende benchmarkscores met Logit-CWLE worden geschat. Alle waarden zijn opnieuw berekend."
   - date: 2026-12-16
     type: method
     sections: [long-prompt-estimates]

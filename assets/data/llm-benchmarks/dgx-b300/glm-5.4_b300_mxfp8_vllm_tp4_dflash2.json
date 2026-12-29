@@ -2,7 +2,7 @@
   "id": "glm-5.4_b300_mxfp8_vllm_tp4_dflash2",
   "model": "GLM-5.4",
   "params": "754B",
-  "intelligence_index": 67.6,
+  "intelligence_index": 60.6,
   "device": "DGX B300",
   "quantization": "MXFP8",
   "engine": "vLLM",

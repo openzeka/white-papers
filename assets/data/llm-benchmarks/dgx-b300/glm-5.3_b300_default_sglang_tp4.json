@@ -2,7 +2,7 @@
   "id": "glm-5.3_b300_default_sglang_tp4",
   "model": "GLM-5.3",
   "params": "753B",
-  "intelligence_index": 59.7,
+  "intelligence_index": 51.6,
   "device": "DGX B300",
   "quantization": "FP8",
   "engine": "SGLang",

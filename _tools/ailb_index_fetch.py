@@ -16,10 +16,11 @@ calculation. Only the raw scores come from the site; the formula is pinned here
 changes its layout or its method. Every run recomputes every row from one
 snapshot of the site.
 
-Intelligence Index = 60% Agentic Coding Index + 40% Scientific Knowledge Index.
-Missing benchmark scores are imputed from the scores a model does have
-(regressions between benchmarks across all models), then corrected by the
-site's model-ordering rules, and each sub-index is scaled to an anchor model.
+Intelligence Index = variance-equalized 60% Agentic Coding Index + 40%
+Scientific Knowledge Index. Missing benchmark scores are imputed with
+logit-transformed correlation-weighted linear equating (Logit-CWLE) between
+benchmarks across all models, then corrected by the site's model-ordering
+rules, and each sub-index is scaled to an anchor model.
 
 Never guesses. Models are matched by display name only. A model with no
 match gets null (a dash) and is listed with its near misses; if one of them is
@@ -44,21 +45,26 @@ import bench_store  # noqa: E402  (same folder; the LLM data store)
 SITE = "https://www.ai-leaderboard.dev/"
 UA = "Mozilla/5.0 (X11; Linux x86_64) benchmark-index-refresh"
 
-# ── The method, pinned. Copied from the site's script, 26 November 2026. ──────
-METHOD = "ai-leaderboard.dev method as of 2026-11-26"
+# ── The method, pinned. Copied from the site's script, 29 December 2026. ──────
+METHOD = "ai-leaderboard.dev method as of 2026-12-29"
 AGENTIC_WEIGHTS = collections.OrderedDict([
-    ("terminalbench-v4", 16), ("deepswe-v1-1", 15), ("swebench-pro", 7.5),
-    ("frontiercode-2-0", 11), ("code-migration", 9), ("sre-bench", 8),
-    ("code-arena-elo", 6.5), ("programbench", 6), ("vibe-code", 5.5),
-    ("terminalbench-v2-1", 8.5), ("scicode", 4), ("livecodebench", 3)])
-AGENTIC_ANCHOR, AGENTIC_ANCHOR_VALUE, AGENTIC_FALLBACK = "gpt-6-astra", 90.9, 1.34771489
+    ("deepswe-v1-1", 15), ("terminalbench-v4-1", 15), ("frontiercode-2-0", 12),
+    ("code-migration-v1-1", 10), ("sre-bench", 8), ("swebench-pro", 8),
+    ("terminalbench-v2-1", 7.5), ("code-arena-elo", 6), ("programbench", 6),
+    ("vibe-code-v1-1-1", 5), ("swe-sweep", 4), ("livecodebench", 2), ("ifbench", 1.5)])
+AGENTIC_TARGET_ONLY = {"swe-sweep", "ifbench"}
+AGENTIC_BRIDGES = ["terminalbench-lite", "terminalbench-v4", "code-migration",
+                   "vibe-code", "scicode", "bijan-benchmark"]
+AGENTIC_ANCHOR, AGENTIC_ANCHOR_VALUE, AGENTIC_FALLBACK = "gpt-6-astra", 90.9, 1.38885
 KNOWLEDGE_WEIGHTS = collections.OrderedDict([
     ("hle-diamond", 25), ("gdpval-aa", 18), ("terminal-bench-science", 17), ("scicode", 13),
     ("critpt-v2", 12), ("automationbench", 10), ("gpqa-diamond", 5)])
 KNOWLEDGE_ANCHOR, KNOWLEDGE_ANCHOR_VALUE, KNOWLEDGE_FALLBACK = "claude-opus-5-5", 81.0, 1.13286713
 HLE_BRIDGE = "humanitys-last-exam"          # stands in when HLE-Diamond is missing
-HARD = {"hle-diamond", "critpt-v2", "terminal-bench-science"}
-SPLIT = (60, 40)                            # agentic, knowledge
+SPLIT = (60, 40)                            # nominal agentic, knowledge weights
+VARIANCE_DEFAULTS = (24.37, 17.54)          # std fallbacks when fewer than 10 models have both
+INTELLIGENCE_ANCHOR, INTELLIGENCE_ANCHOR_VALUE, INTELLIGENCE_FALLBACK = (
+    "claude-opus-5-5", 80.0, 19.315)
 MIN_MODELS = 150                            # fewer parsed models means the parser broke
 
 # Our model name -> the site's model id, where name matching cannot decide.
@@ -180,106 +186,181 @@ def _fit(pairs):
     return f, p, my - p * mx, l
 
 
-def apply_rules(imp, keys, rules, aliases):
-    for _ in range(2):
-        for sup, inf in rules:
-            s, i = aliases.get(sup, sup), aliases.get(inf, inf)
-            if s not in imp or i not in imp:
-                continue
-            for k in keys:
-                t, b = imp[s].get(k), imp[i].get(k)
-                if not t or not b:
-                    continue
-                if b["imputed"] and b["score"] > t["score"]:
-                    b["score"] = t["score"]
-                if t["imputed"] and t["score"] < b["score"]:
-                    t["score"] = b["score"]
-
-
-def agentic_index(models, data):
-    keys = list(AGENTIC_WEIGHTS)
-    vals = {}
-    for m in models:
-        vals[m["id"]] = {}
-        for k in keys:
-            v = m["scores"].get(k)
-            if v is not None:
-                vals[m["id"]][k] = 100 / (1 + 10 ** ((1400 - v) / 400)) if k == "code-arena-elo" else v
-    # pairwise regressions in logit space
+def fit_regressions(vals, keys):
+    """Logit-CWLE regression matrix: keys[r][t] = {r2, weight, p, m}."""
     reg = {}
-    for a in keys:
-        for b in keys:
-            if a == b:
-                reg[a, b] = (1.0, lambda y: y)
+    for r in keys:
+        reg[r] = {}
+        for t in keys:
+            if r == t:
+                reg[r][t] = {"r2": 1.0, "weight": 1.0, "p": 1.0, "m": 0.0}
                 continue
-            pairs = [(logit(v[a]), logit(v[b])) for v in vals.values() if a in v and b in v]
+            pairs = [(logit(v[r]), logit(v[t])) for v in vals.values() if r in v and t in v]
             n = len(pairs)
-            shrink = max(0, n - 10) / (n + 15) if n > 10 else 0
-            if n >= 10:
+            is_lite = r == "terminalbench-lite"
+            need = 5 if is_lite else 10
+            if is_lite:
+                shrink = max(0.0, n - 3) / (n + 6) if n >= need else 0.0
+            else:
+                shrink = max(0.0, n - 10) / (n + 15) if n > 10 else 0.0
+            if n >= need:
                 f, p, c0, l = _fit(pairs)
                 if l >= 0.05 and 0 < p <= 5 and f >= 0.15:
-                    reg[a, b] = (f * f * shrink, (lambda p, c0: lambda y: p * y + c0)(p, c0))
+                    r2 = f * f
+                    reg[r][t] = {"r2": r2, "weight": r2 * shrink, "p": p, "m": c0}
                     continue
-            reg[a, b] = (0.0, lambda y: y)
-    # which targets are hard (median across models, top-5 of the trend set)
-    hard = {}
-    trend = set(data["trend"])
+            reg[r][t] = {"r2": 0.0, "weight": 0.0, "p": 1.0, "m": 0.0}
+    return reg
+
+
+def apply_rules(imp, keys, rules, aliases):
+    """The site's ordering-rule closure, applied to one benchmark at a time."""
+    nrules = [(aliases.get(sup, sup), aliases.get(inf, inf)) for sup, inf in rules]
+    nrules = [(s, i) for s, i in nrules if s in imp and i in imp]
+    for k in keys:
+        # 1. a superior that is imputed is raised to the best non-imputed score below it
+        floor = {}
+        for _ in range(len(nrules) + 1):
+            changed = False
+            for sup, inf in nrules:
+                a, b = imp[inf].get(k), imp[sup].get(k)
+                if not a or not b:
+                    continue
+                v = max(floor.get(inf, -math.inf), -math.inf if a["imputed"] else a["score"])
+                if v > floor.get(sup, -math.inf):
+                    floor[sup] = v
+                    changed = True
+            if not changed:
+                break
+        for mid, v in floor.items():
+            d = imp[mid].get(k)
+            if d and d["imputed"] and d["score"] < v:
+                d["score"] = v
+        # 2. an inferior that is imputed is lowered to its superior's score
+        for _ in range(len(nrules) + 1):
+            changed = False
+            for sup, inf in nrules:
+                a, b = imp[sup].get(k), imp[inf].get(k)
+                if not a or not b or not b["imputed"] or b["score"] <= a["score"]:
+                    continue
+                b["score"] = a["score"]
+                changed = True
+            if not changed:
+                break
+
+
+def _norm_agentic(k, v):
+    if v is None:
+        return None
+    if k == "code-arena-elo":
+        return 100 / (1 + 10 ** ((1400 - float(v)) / 400))
+    return float(v)
+
+
+def _hard_targets(vals, keys, trend):
+    out = {}
+    trend = set(trend)
     for k in keys:
         allv = sorted((v[k] for v in vals.values() if k in v), reverse=True)
         tr = sorted((v[k] for mid, v in vals.items() if k in v and mid in trend), reverse=True)
         med = allv[len(allv) // 2] if allv else 50
         top5 = sum(tr[:5]) / max(1, min(5, len(tr)))
-        hard[k] = med < 38 or top5 < 40
+        out[k] = med < 38 or top5 < 40
+    return out
 
-    def cap(mid, k, own):
-        a = max(own.get("swebench-pro") or 0, own.get("deepswe-v1-1") or 0)
-        if a >= 72:
-            return None
-        pool = []
-        for oid, ov in vals.items():
-            if oid == mid or k not in ov:
+
+def _cap_score(models, mid, key, own, vals):
+    a = max(own.get("swebench-pro") or 0, own.get("deepswe-v1-1") or 0)
+    tb = own.get("terminalbench-v4-1") or 0
+    fc = own.get("frontiercode-2-0") or 0
+    if a >= 72 or tb >= 50 or fc >= 35:
+        return None
+    pool = []
+    for e in models:
+        if not e or e["id"] == mid:
+            continue
+        ov = vals.get(e["id"])
+        if not ov or ov.get(key) is None:
+            continue
+        if a > 0:
+            ev = max(ov.get("swebench-pro") or 0, ov.get("deepswe-v1-1") or 0)
+            if 0 < ev <= a + 1.5 and ev >= a - 4:
+                pool.append(ov[key])
+        else:
+            ekeys = [k for k in own if k != "bijan-benchmark"
+                     and k not in AGENTIC_TARGET_ONLY and ov.get(k) is not None]
+            if not ekeys:
                 continue
-            if a > 0:
-                e = max(ov.get("swebench-pro") or 0, ov.get("deepswe-v1-1") or 0)
-                if 0 < e <= a + 1.5:
-                    pool.append(ov[k])
-            else:
-                mine = sum(own.values()) / max(1, len(own))
-                theirs = sum(ov.values()) / max(1, len(ov))
-                if theirs <= mine + 2:
-                    pool.append(ov[k])
-        if len(pool) < 2:
-            return None
-        pool.sort(reverse=True)
-        return pool[int(len(pool) * 0.2)] if len(pool) >= 6 else pool[0]
+            mine = sum(own[k] for k in ekeys) / len(ekeys)
+            theirs = sum(ov[k] for k in ekeys) / len(ekeys)
+            if theirs <= mine + 2 and theirs >= mine - 4:
+                pool.append(ov[key])
+    if len(pool) < 2:
+        return None
+    pool.sort(reverse=True)
+    return pool[int(len(pool) * 0.2)] if len(pool) >= 6 else pool[0]
 
+
+def agentic_index(models, data):
+    keys = list(AGENTIC_WEIGHTS)
+    allk = keys + AGENTIC_BRIDGES
+    vals = {}
+    for m in models:
+        vals[m["id"]] = {}
+        for k in allk:
+            v = m["scores"].get(k)
+            if v is not None:
+                nv = _norm_agentic(k, v)
+                if nv is not None:
+                    vals[m["id"]][k] = nv
+    reg = fit_regressions(vals, allk)
+    hard = _hard_targets(vals, keys, data["trend"])
     imp = {}
     for m in models:
-        own = vals[m["id"]]
-        if not own:
+        own = vals.get(m["id"]) or {}
+        present = [k for k in keys if k != "ifbench" and k in own]
+        src = list(present)
+        if "terminalbench-v2-1" not in own and "terminalbench-lite" in own:
+            src.append("terminalbench-lite")
+        if "terminalbench-v4-1" not in own and "terminalbench-v4" in own:
+            src.append("terminalbench-v4")
+        if "code-migration-v1-1" not in own and "code-migration" in own:
+            src.append("code-migration")
+        if "vibe-code-v1-1-1" not in own and "vibe-code" in own:
+            src.append("vibe-code")
+        if "scicode" in own and sum(1 for k in present if own.get(k, 0) > 0) <= 2:
+            src.append("scicode")
+        if not src:
             continue
-        few = len(own) <= 4
-        src = [k for k in own if own[k] > 0] or list(own)
+        few = len(src) <= 4
+        if "bijan-benchmark" in own:
+            src.append("bijan-benchmark")
+        d = [k for k in src if k not in AGENTIC_TARGET_ONLY]
+        f = [k for k in d if own.get(k, 0) > 0]
+        pool = f if f else (d if d else src)
         imp[m["id"]] = {}
         for k in keys:
             if k in own:
                 imp[m["id"]][k] = {"score": own[k], "imputed": False}
                 continue
             num = den = 0.0
-            for s in src:
-                w, f = reg[s, k]
-                if w > 0:
-                    num += w * f(logit(own[s]))
+            for s in pool:
+                r = reg[s].get(k)
+                if r and r["weight"] > 0:
+                    y = r["p"] * logit(own[s]) + r["m"]
+                    w = r["weight"] * 2 if s == "bijan-benchmark" else r["weight"]
+                    num += w * y
                     den += w
             v = unlogit(num / den) if den > 0 else 25.0
             if hard[k] and few:
-                c = cap(m["id"], k, own)
+                c = _cap_score(models, m["id"], k, own, vals)
                 if c is not None and v > c:
                     v = c
             imp[m["id"]][k] = {"score": max(0.0, min(100.0, v)), "imputed": True}
     apply_rules(imp, keys, data["rules"], data["aliases"])
     total = sum(AGENTIC_WEIGHTS.values())
-    raw = {mid: sum(AGENTIC_WEIGHTS[k] * d[k]["score"] for k in keys) / total for mid, d in imp.items()}
+    raw = {mid: sum(AGENTIC_WEIGHTS[k] * d[k]["score"] for k in keys) / total
+           for mid, d in imp.items()}
     anchor = raw.get(AGENTIC_ANCHOR)
     scale = AGENTIC_ANCHOR_VALUE / anchor if anchor and anchor > 0 else AGENTIC_FALLBACK
     return {mid: to_fixed1(max(0.5, v * scale)) for mid, v in raw.items()}, imp
@@ -303,42 +384,32 @@ def knowledge_index(models, data):
         for k in allk:
             v = m["scores"].get(k)
             if v is not None:
-                vals[m["id"]][k] = max(0.0, min(100.0, (v + 500) / 2500 * 100)) if k == "gdpval-aa" else v
-    reg = {}
-    for a in allk:
-        for b in allk:
-            if a == b:
-                reg[a, b] = (1.0, lambda y: y)
-                continue
-            bend = a not in HARD and b in HARD
-            tf = (lambda y: (max(0.0, y) / 100) ** 1.45 * 100) if bend else (lambda y: y)
-            pairs = [(tf(v[a]), v[b]) for v in vals.values() if a in v and b in v]
-            if len(pairs) >= 4:
-                f, p, c0, l = _fit(pairs)
-                if l >= 2 and 0 < p <= 4 and f >= 0.2:
-                    reg[a, b] = (f * f, (lambda p, c0, tf: lambda y: p * tf(y) + c0)(p, c0, tf))
-                    continue
-            ra, rb = data["bench_avg"].get(a) or 50, data["bench_avg"].get(b) or 50
-            reg[a, b] = (0.1, (lambda r: lambda y: y * r)(rb / ra))
+                vals[m["id"]][k] = (max(0.0, min(100.0, (v + 500) / 2500 * 100))
+                                    if k == "gdpval-aa" else float(v))
+    reg = fit_regressions(vals, allk)
     imp = {}
     for m in models:
-        own = vals[m["id"]]
-        have = [k for k in keys if k in own]
-        src = have + [HLE_BRIDGE] if "hle-diamond" not in own and HLE_BRIDGE in own else have
+        own = vals.get(m["id"]) or {}
+        present = [k for k in keys if k in own]
+        src = present + [HLE_BRIDGE] if "hle-diamond" not in own and HLE_BRIDGE in own else present
         if not src:
             continue
+        positive = [k for k in src if own[k] > 0]
+        pool = positive if positive else src
         imp[m["id"]] = {}
         for k in keys:
             if k in own:
                 imp[m["id"]][k] = {"score": own[k], "imputed": False}
                 continue
             num = den = 0.0
-            for s in src:
-                w, f = reg[s, k]
-                if w > 0:
-                    num += w * f(own[s])
+            for s in pool:
+                r = reg[s][k]
+                if r["weight"] > 0:
+                    w = r["weight"] * r["r2"]
+                    v = unlogit(r["p"] * logit(own[s]) + r["m"])
+                    num += w * v
                     den += w
-            v = num / den if den > 0 else sum(own[s] for s in src) / len(src)
+            v = num / den if den > 0 else sum(own[s] for s in pool) / len(pool)
             imp[m["id"]][k] = {"score": max(0.0, min(100.0, v)), "imputed": True}
     apply_rules(imp, keys, data["rules"], data["aliases"])
     total = sum(KNOWLEDGE_WEIGHTS.values())
@@ -355,10 +426,29 @@ def intelligence_index(data):
     models = [m for m in data["models"] if m["released"]]
     ag, ag_imp = agentic_index(models, data)
     kn, kn_imp = knowledge_index(models, data)
+    pairs = [(m["id"], float(ag[m["id"]]), float(kn[m["id"]]))
+             for m in models
+             if m.get("id") in ag and ag[m["id"]] is not None
+             and m.get("id") in kn and kn[m["id"]] is not None]
+    sd_a, sd_k = VARIANCE_DEFAULTS
+    if len(pairs) >= 10:
+        n = len(pairs)
+        ma = sum(p[1] for p in pairs) / n
+        mk = sum(p[2] for p in pairs) / n
+        va = sum((p[1] - ma) ** 2 for p in pairs) / n
+        vk = sum((p[2] - mk) ** 2 for p in pairs) / n
+        if va > 0 and vk > 0:
+            sd_a, sd_k = math.sqrt(va), math.sqrt(vk)
+    blend = {mid: (a / sd_a * SPLIT[0] + k / sd_k * SPLIT[1]) / sum(SPLIT)
+             for mid, a, k in pairs}
+    anchor = blend.get(INTELLIGENCE_ANCHOR)
+    scale = (INTELLIGENCE_ANCHOR_VALUE / anchor if anchor and anchor > 0
+             else INTELLIGENCE_FALLBACK)
     out = {}
     for m in models:
-        a, k = ag.get(m["id"]), kn.get(m["id"])
-        out[m["id"]] = to_fixed1((SPLIT[0] * a + SPLIT[1] * k) / sum(SPLIT)) if a is not None and k is not None else None
+        v = blend.get(m["id"])
+        out[m["id"]] = (to_fixed1(min(100.0, max(0.5, v * scale)))
+                        if v is not None else None)
     return out, ag, kn, ag_imp, kn_imp
 
 

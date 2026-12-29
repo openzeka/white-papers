@@ -11,7 +11,7 @@ description: >-
   aantal parameters, apparaat, kwantisatie en gelijktijdigheid, en stel uw eigen
   prestatiedoelen in.
 permalink: /llm-inference-benchmarks/
-last_modified_date: 2026-12-18
+last_modified_date: 2026-12-29
 toc: false
 ---
 
@@ -194,10 +194,11 @@ is, omdat alles in het geheugen moet worden gehouden.
 
 **Intelligence Index** — een vaardigheidsscore van
 [ai-leaderboard.dev](https://www.ai-leaderboard.dev), van 0 tot 100; hoger is
-beter. De score bestaat voor 60% uit agentisch programmeren (12 benchmarks voor
-programmeren en agentwerk, zoals Terminal-Bench, DeepSWE en SWE-bench Pro) en
-voor 40% uit wetenschappelijke kennis (7 benchmarks voor redeneren, wetenschap
-en kenniswerk, zoals HLE-Diamond, GPQA Diamond en GDPval). De
+beter. Het is een op variantie gelijkgetrokken mengeling van 60% agentisch
+programmeren (13 benchmarks voor programmeren en agentwerk, zoals Terminal-Bench,
+DeepSWE, SWE-bench Pro en IFBench) en 40% wetenschappelijke kennis (7 benchmarks
+voor redeneren, wetenschap en kenniswerk, zoals HLE-Diamond, GPQA Diamond en
+GDPval). De
 benchmarkresultaten die worden gecombineerd, komen van de uitgevers van de
 benchmarks en van de modelmakers; waar een model niet op een benchmark is
 getest, wordt die score geschat uit de benchmarks waarop het wel is getest. De

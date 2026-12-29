@@ -1,0 +1,44 @@
+{
+  "id": "glm-5.4_8spark_nvfp4_vllm_mtp2",
+  "model": "GLM-5.4",
+  "params": "754B",
+  "intelligence_index": 60.6,
+  "device": "8× DGX Spark",
+  "quantization": "NVFP4",
+  "engine": "vLLM",
+  "mtp": true,
+  "mtp_k": 2,
+  "tp": 8,
+  "notes": "Model: RadixArk/GLM-5.4-NVFP4, 262K context, sm12x patches, Humming W4A16 MoE, MTP k=2, CUDA graphs",
+  "measured": "2026-12-28",
+  "sources": [
+    "https://whitepapers.openzeka.com/papers/glm-5.4-nvfp4-8spark-deployment/"
+  ],
+  "data_points": [
+    {
+      "c": 1,
+      "ttft_ms": 487.49,
+      "tps": 20.42
+    },
+    {
+      "c": 2,
+      "ttft_ms": 673.98,
+      "tps": 16.11
+    },
+    {
+      "c": 4,
+      "ttft_ms": 869.59,
+      "tps": 12.1
+    }
+  ],
+  "dp": null,
+  "pp": null,
+  "kv_bytes_per_token": null,
+  "kv_window_bytes": null,
+  "kv_heads": null,
+  "model_context_length": 1048576,
+  "kv_replicated_bytes_per_token": null,
+  "kv_state_bytes": null,
+  "served_repo": "RadixArk/GLM-5.4-NVFP4",
+  "weights_gb": 466.14
+}

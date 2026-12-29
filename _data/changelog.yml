@@ -25,6 +25,13 @@
 # Check with: python3 _tools/check_changelog.py
 
 - date: 2026-12-29
+  type: benchmarks
+  run: glm-5.4_8spark_nvfp4_vllm_mtp2
+  text:
+    en: "GLM-5.4 (754B) on 8× DGX Spark: NVFP4 weights served with vLLM at TP8, with MTP speculative decoding (k=2), CUDA graphs and a 262K context, measured at C=1/2/4."
+    tr: "GLM-5.4 (754B), 8× DGX Spark üzerinde: NVFP4 ağırlıklar vLLM ile TP8'de sunuldu; MTP spekülatif kod çözme (k=2), CUDA graph'lar ve 262K bağlam ile C=1/2/4'te ölçüldü."
+    nl: "GLM-5.4 (754B) op 8× DGX Spark: NVFP4-gewichten geserveerd met vLLM op TP8, met MTP-speculatieve decodering (k=2), CUDA-graphs en een 262K-context, gemeten op C=1/2/4."
+- date: 2026-12-29
   type: paper
   page: glm-5.4-nvfp4-8spark-deployment
   text:

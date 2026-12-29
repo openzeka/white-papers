@@ -11,7 +11,7 @@ description: >-
   Modele, parametre sayısına, cihaza, kuantizasyona ve eşzamanlılığa göre
   filtreleyin, kendi performans hedeflerinizi girin.
 permalink: /llm-inference-benchmarks/
-last_modified_date: 2026-12-18
+last_modified_date: 2026-12-29
 toc: false
 ---
 
@@ -186,10 +186,11 @@ modellerde, her token için etkin olan kısım değil toplam gösterilir, çünk
 tamamının bellekte tutulması gerekir.
 
 **Zekâ Endeksi** — [ai-leaderboard.dev](https://www.ai-leaderboard.dev)'in
-0–100 arası yetenek puanı; yüksek olan iyidir. %60 agentic kodlama (Terminal-Bench,
-DeepSWE ve SWE-bench Pro gibi 12 kodlama ve agent benchmark'ı) ile %40 bilimsel
-bilgiden (HLE-Diamond, GPQA Diamond ve GDPval gibi 7 akıl yürütme, bilim ve
-bilgi işi benchmark'ı) oluşur. Birleştirdiği benchmark sonuçları benchmark
+0–100 arası yetenek puanı; yüksek olan iyidir. Varyansları eşitlendikten sonra
+%60 agentic kodlama (Terminal-Bench, DeepSWE, SWE-bench Pro ve IFBench gibi 13
+kodlama ve agent benchmark'ı) ile %40 bilimsel bilgiden (HLE-Diamond, GPQA
+Diamond ve GDPval gibi 7 akıl yürütme, bilim ve bilgi işi benchmark'ı) oluşan
+bir bileşimdir. Birleştirdiği benchmark sonuçları benchmark
 yayıncılarından ve model üreticilerinden gelir; bir modelin test edilmediği bir
 benchmark'taki puanı, test edildiği benchmark'lardan tahmin edilir. Modeli
 tanımlar; bu yüzden bir modelin her satırı, donanım ne olursa olsun aynı değeri
