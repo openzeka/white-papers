@@ -24,6 +24,13 @@
 # Running text names no company.
 # Check with: python3 _tools/check_changelog.py
 
+- date: 2026-12-30
+  type: paper
+  page: switchyard-mini-swe-agent-swebench
+  text:
+    en: "Switchyard routing between a paid API model and a local DGX Spark model on 50 SWE-bench Verified tasks: plan-execute solves 45/50 at 62.5% lower total cost than the API-only reference, while auto is both less successful and more expensive."
+    tr: "Ücretli bir API modeli ile yerel bir DGX Spark modeli arasında 50 SWE-bench Verified görevinde Switchyard yönlendirmesi: plan-execute, yalnızca API referansına göre %62.5 daha düşük toplam maliyetle 45/50 görev çözerken auto hem daha başarısız hem daha pahalıdır."
+    nl: "Switchyard-routering tussen een betaald API-model en een lokaal DGX Spark-model op 50 SWE-bench Verified-taken: plan-execute lost 45/50 op tegen 62.5% lagere totale kosten dan de API-only-referentie, terwijl auto zowel minder succesvol als duurder is."
 - date: 2026-12-29
   type: benchmarks
   run: glm-5.4_8spark_nvfp4_vllm_mtp2

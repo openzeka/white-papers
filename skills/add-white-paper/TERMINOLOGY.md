@@ -42,7 +42,10 @@ Copy these **byte for byte** from the English file:
   (`## Ön Koşullar` → `#ön-koşullar`; `## Vereisten` → `#vereisten`). Check
   every in-page link on the built page.
 - **Images** stay the English files, even diagrams with English text in them,
-  unless the paper already has language-specific versions.
+  unless the paper has language-specific versions. A figure with embedded text
+  is generated once per language under `papers/<slug>/images/en/`,
+  `images/tr/` and `images/nl/` (all under the English slug folder); each
+  language links to its own file.
 - **Links between papers** keep their `{{ '/papers/x/' | relative_url }}` form;
   the site adds the language prefix.
 

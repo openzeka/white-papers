@@ -131,6 +131,12 @@ categories:
           tr: "İki düğümlü Jetson AGX Thor kümesi: çekirdek başlıklarından derlenen bağ birleştirme modülü, tek bağda toplanan dört 25GbE portu, dört port için NCCL ayarları ve bir TP=2 modelde ölçülen etki"
           nl: "Een cluster van twee Jetson AGX Thor-nodes: de bondingmodule gebouwd vanuit de kernelheaders, de vier 25GbE-poorten in één link, NCCL-instellingen voor alle vier de poorten en het gemeten effect op een TP=2-model"
         platform: "2× NVIDIA Jetson AGX Thor"
+      - id: switchyard-mini-swe-agent-swebench
+        topic:
+          en: "Switchyard routing between a paid API model and a local DGX Spark model on 50 SWE-bench Verified tasks with mini-swe-agent: success, cost, duration and routing behaviour of big-only, small-only, auto and plan-execute"
+          tr: "Ücretli bir API modeli ile yerel bir DGX Spark modeli arasında, mini-swe-agent ile 50 SWE-bench Verified görevinde Switchyard yönlendirmesi: big-only, small-only, auto ve plan-execute kollarının başarı, maliyet, süre ve yönlendirme davranışı"
+          nl: "Switchyard-routering tussen een betaald API-model en een lokaal DGX Spark-model op 50 SWE-bench Verified-taken met mini-swe-agent: succes, kosten, duur en routeringsgedrag van big-only, small-only, auto en plan-execute"
+        platform: "NVIDIA DGX Spark (GB10), DeepSeek API"
 
   - id: guides
     title:

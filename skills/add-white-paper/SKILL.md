@@ -120,11 +120,16 @@ starts with a digit (`{#4-results}`) is silently ignored. A hand-written table
 of contents links to these ids in every language.
 
 **Images** go in `papers/<slug>/` only — **never** under `tr/papers/` or
-`nl/papers/`. Every language links to the same files:
+`nl/papers/`. When a figure has no text, every language links to the same file:
 
 ```markdown
 ![Alt text]({{ '/papers/<slug>/images/chart.png' | relative_url }})
 ```
+
+When a figure contains text (labels, titles, annotations), generate one version
+per language and put them under `papers/<slug>/images/en/`, `images/tr/` and
+`images/nl/`; each language page links to its own language's file. The
+translation checker treats `images/en|tr|nl/` as the same path.
 
 Links to other pages use the same form,
 `{{ '/papers/other-slug/' | relative_url }}`, so they get the `/tr` or `/nl`

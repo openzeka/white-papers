@@ -45,6 +45,7 @@ Benchmarks, deployment guides, and architecture studies based on real AI infrast
 | [Scaling Qwen3.8-Flash-Next NVFP4 on NVIDIA Jetson AGX Thor](https://whitepapers.openzeka.com/papers/qwen3.8-flash-next-agx-thor-scaling/) | Qwen3.8-Flash-Next NVFP4 scaling on Jetson AGX Thor: single-device NEXTN vs. DFlash2 and 2×Thor TP=2 with PLE in GPU, up to 16 concurrent users | 1×/2× NVIDIA Jetson AGX Thor |
 | [Multi-Node LLM Inference on Jetson AGX Thor](https://whitepapers.openzeka.com/papers/jetson-agx-thor-multinode-tp2-inference/) | DeepSeek-V4-Flash-Vision-Exp and GLM-5.3-Flash at TP=2 on 2×Thor without RDMA: setup, SM110 patches, measured performance and memory budget | 2× NVIDIA Jetson AGX Thor |
 | [Bonding the 4×25GbE Ports on Jetson AGX Thor Without a Kernel Build, and Making NCCL Use Them](https://whitepapers.openzeka.com/papers/jetson-agx-thor-4x25gbe-bonding-nccl/) | Bonding module built from the kernel headers, the four 25GbE ports in one link, NCCL settings that spread transfers over all four ports (about 1.9 to 3.4 GB/s), and the measured effect on a TP=2 model | 2× NVIDIA Jetson AGX Thor |
+| [Switchyard + mini-swe-agent: Success–Cost Comparison on 50 SWE-bench Verified Tasks](https://whitepapers.openzeka.com/papers/switchyard-mini-swe-agent-swebench/) | Switchyard routing between a paid API model and a local DGX Spark model on 50 SWE-bench Verified tasks with mini-swe-agent: success, cost, duration and routing behaviour of big-only, small-only, auto and plan-execute | NVIDIA DGX Spark (GB10), DeepSeek API |
 | [LLM Inference Benchmark Explorer](https://whitepapers.openzeka.com/llm-inference-benchmarks/) | Interactive table of every LLM configuration we have measured: filter, set your own latency and speed targets, read the supported concurrency and estimated user capacity | DGX Spark (1–8 nodes), DGX B300, RTX PRO 6000, Jetson Thor |
 | [CV Inference Benchmark Explorer](https://whitepapers.openzeka.com/cv-inference-benchmarks/) | Interactive computer-vision benchmark: sustained FPS per device and model, and how many cameras it carries at your target FPS | DGX Spark (GB10), Jetson AGX Thor, Jetson Orin Nano, RTX 3060, RTX 3090 |
 | [VLM Inference Benchmark Explorer](https://whitepapers.openzeka.com/vlm-inference-benchmarks/) | Interactive vision-language model benchmark: how many cameras each configuration keeps up with at your target response time, by image size | Jetson AGX Thor, DGX Spark, RTX PRO 6000 Blackwell, Jetson AGX Orin 32GB, Jetson Orin NX 16GB |
@@ -170,6 +171,16 @@ tested at. The timeline is a projection, not a running system.
 ---
 
 # Featured Research
+
+## Switchyard + mini-swe-agent on 50 SWE-bench Verified Tasks
+
+**Four Switchyard routing strategies on 50 tasks · plan-execute: 45/50 at $1.60 vs big-only 48/50 at $4.26 · 62.5% lower total cost, similar duration (82.0 vs 75.5 min)**
+
+This study compares four NVIDIA NeMo Switchyard routing configurations on 50 SWE-bench Verified tasks run with mini-swe-agent: strong API only (`big-only`), local Muse-Glimmer model only (`small-only`), `auto` (efficient-first) and `plan-execute` (capable-first + efficient_sticky), with DeepSeek-V4.1-Flash-1214 as the paid API model and Muse-Glimmer-1.5-30B-NVFP4 on a DGX Spark as the local model. `plan-execute` preserves success close to the API-only arm (45/50 vs 48/50; not statistically significant) while cutting total cost by 62.5%, and `auto` proves both less successful and more expensive; raw token counts, routing decision counters and matched failure analysis are included.
+
+**[Read the Switchyard routing study →](https://whitepapers.openzeka.com/papers/switchyard-mini-swe-agent-swebench/)**
+
+---
 
 ## GLM-5.4 754B NVFP4 on 8× DGX Spark
 
@@ -657,6 +668,12 @@ For example:
 
 ```text
 papers/
+├── switchyard-mini-swe-agent-swebench/
+│   └── images/
+│       ├── en/
+│       ├── tr/
+│       └── nl/
+│
 ├── kimi-k3-dgx-b300-inference-benchmark/
 │   ├── karsilastirma/
 │   └── karsilastirma-en/

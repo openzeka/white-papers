@@ -11,7 +11,8 @@ papers, the papers index and the two explorers — this compares:
 
   code         fenced code blocks, in order, identical (indentation aside)
   liquid       every {% … %} and {{ … }} tag, as a multiset
-  images       image paths, as a multiset
+  images       image paths, as a multiset (a language folder
+               .../images/en|tr|nl/ is treated as the same path)
   links        link and href URLs other than in-page #anchors, as a multiset
   tables       number of tables and rows in each, in order
   headings     heading levels, in order
@@ -41,8 +42,13 @@ SAME = ["parent", "nav_order", "page_id", "date", "permalink", "layout"]
 
 FENCE = re.compile(r"^([ \t]*)(```|~~~)")
 LIQUID = re.compile(r"\{%-?.*?-?%\}|\{\{-?.*?-?\}\}", re.S)
-IMG_MD = re.compile(r"!\[[^\]]*\]\(\s*([^)\s]+)")
-IMG_HTML = re.compile(r"<img\b[^>]*\bsrc=\"([^\"]+)\"", re.I)
+IMG_MD = re.compile(r"!\[[^\]]*\]\(\s*(?:\{\{\s*)?['\"]?([^'\"\s)}|]+)")
+IMG_HTML = re.compile(r"<img\b[^>]*\bsrc=[\"'](?:\{\{\s*)?['\"]?([^'\"\s}|]+)", re.I)
+LANG_IMG = re.compile(r"(/papers/[^/]+/images)/(?:en|tr|nl)(/)")
+
+
+def canonical_images(counter):
+    return Counter(LANG_IMG.sub(r"\1/<lang>\2", u) for u in counter.elements())
 LINK_MD = re.compile(r"(?<!!)\[[^\]]*\]\(\s*([^)\s]+)")
 LINK_HTML = re.compile(r"<a\b[^>]*\bhref=\"([^\"]+)\"", re.I)
 AUTOLINK = re.compile(r"<(https?://[^>\s]+)>")
@@ -176,6 +182,11 @@ def compare(en_path, tr_path, lang):
                            ("links", [LINK_MD, LINK_HTML, AUTOLINK], True)):
         x = urls(rx, strip_inline_code(a_prose), skip) if name != "liquid" else Counter(" ".join(t.split()) for t in LIQUID.findall(a_prose))
         y = urls(rx, strip_inline_code(b_prose), skip) if name != "liquid" else Counter(" ".join(t.split()) for t in LIQUID.findall(b_prose))
+        if name == "images":
+            x, y = canonical_images(x), canonical_images(y)
+        if name == "liquid":
+            x = Counter(LANG_IMG.sub(r"\1/<lang>\2", t) for t in x.elements())
+            y = Counter(LANG_IMG.sub(r"\1/<lang>\2", t) for t in y.elements())
         if x != y:
             miss, extra = x - y, y - x
             problems.append(f"{name}: " + "; ".join(
