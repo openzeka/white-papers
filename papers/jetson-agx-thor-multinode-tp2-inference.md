@@ -128,7 +128,7 @@ The values below belong to the reference lab environment in this study; adapt th
 # Management network (SSH and API access)
 NODE0=192.168.1.111          # rank 0: API + TP0
 NODE1=192.168.1.110          # rank 1: headless TP1
-SSH_USER=openzeka
+SSH_USER=nvidia
 
 # 25G data path (TP traffic and master address)
 DATA_IP0=192.168.10.10       # rank 0 mgbe0_0
@@ -594,7 +594,7 @@ Large MoE models that do not fit on a single Jetson AGX Thor can be served on tw
 
 | Variable / Item | Reference value |
 |---|---|
-| `NODE0` (rank 0, API) / `NODE1` (rank 1, headless) | `192.168.1.111` / `192.168.1.110` (`SSH_USER=openzeka`) |
+| `NODE0` (rank 0, API) / `NODE1` (rank 1, headless) | `192.168.1.111` / `192.168.1.110` (`SSH_USER=nvidia`) |
 | `mgbe0_0` data path | rank 0: `192.168.10.10/24` · rank 1: `192.168.10.11/24` |
 | Coalescing & services | `rx-usecs 16, tx-usecs 32` · `thor-net-tune.service`, `thor-mgbe-coalesce.service` |
 | DeepSeek-V4 | Image: `deepseek-v4-flash-vision:runtime-0.3.1-arm64` · Port: `29679` · Container: `dsv4-vision` |
