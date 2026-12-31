@@ -129,7 +129,7 @@ Aşağıdaki değerler bu çalışmadaki referans laboratuvar ortamına aittir; 
 # Management network (SSH and API access)
 NODE0=192.168.1.111          # rank 0: API + TP0
 NODE1=192.168.1.110          # rank 1: headless TP1
-SSH_USER=openzeka
+SSH_USER=nvidia
 
 # 25G data path (TP traffic and master address)
 DATA_IP0=192.168.10.10       # rank 0 mgbe0_0
@@ -595,7 +595,7 @@ Tek bir Jetson AGX Thor'a sığmayan büyük MoE modelleri, ağ gecikmesi optimi
 
 | Değişken / Öğe | Referans Değer |
 |---|---|
-| `NODE0` (rank 0, API) / `NODE1` (rank 1, headless) | `192.168.1.111` / `192.168.1.110` (`SSH_USER=openzeka`) |
+| `NODE0` (rank 0, API) / `NODE1` (rank 1, headless) | `192.168.1.111` / `192.168.1.110` (`SSH_USER=nvidia`) |
 | `mgbe0_0` veri yolu | rank 0: `192.168.10.10/24` · rank 1: `192.168.10.11/24` |
 | Coalescing & Servisler | `rx-usecs 16, tx-usecs 32` · `thor-net-tune.service`, `thor-mgbe-coalesce.service` |
 | DeepSeek-V4 | İmaj: `deepseek-v4-flash-vision:runtime-0.3.1-arm64` · Port: `29679` · Konteyner: `dsv4-vision` |
